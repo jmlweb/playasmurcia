@@ -42,6 +42,9 @@ jobs:
 
       - run: pnpm check
 
+      # The only guard for editorial beach data, and every push to main deploys
+      - run: node scripts/validate-beaches.js
+
       # Tests compare data/*.json with the DB, so seed a fresh local one from the JSON
       - name: Seed test database
         env:

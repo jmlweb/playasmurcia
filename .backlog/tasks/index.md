@@ -4,10 +4,10 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 10 |
+| Pending | 9 |
 | Active | 0 |
 | Blocked | 2 |
-| Complete | 184 |
+| Complete | 185 |
 
 ## Active Tasks
 
@@ -27,12 +27,12 @@
 | TSK-190 | Monthly sea temperature normals from Copernicus Marine | P4 | data, weather, external-source | 2026-11-08 |
 | TSK-191 | Mar Menor latest IEO-CSIC report card | P4 | feature, external-source | 2026-11-08 |
 | TSK-197 | Paginate or collapse long municipality pages | P4 | ui, listing, performance | 2026-11-09 |
-| TSK-199 | Fix: CI never runs validate-beaches.js, so invalid beach data deploys | P3 |  | 2026-11-23 |
 
 ## Recently Completed
 
 | ID | Title | Completed |
 |----|-------|-----------|
+| TSK-199 | Fix: CI never runs validate-beaches.js, so invalid beach data deploys | 2026-11-29 |
 | TSK-196 | Cache card weather per coordinate instead of per set of beach codes | 2026-11-26 |
 | TSK-195 | Normalise the HTML cache key and cache 404s briefly | 2026-11-23 |
 | TSK-192 | Rewrite the 65 descriptions that quote the OSM length | 2026-11-15 |
@@ -42,4 +42,3 @@
 | TSK-132 | Fix: Three beaches tagged Chiringuito lack the chiringuito service and miss the Con chiringuito collection | 2026-11-08 |
 | TSK-136 | Expose address and postalCode fields | 2026-11-08 |
 | TSK-138 | Expand aemetId coverage | 2026-11-08 |
-| TSK-139 | Sunrise and sunset per beach; derive puesta-sol tag | 2026-11-08 |

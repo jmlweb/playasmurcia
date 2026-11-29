@@ -77,7 +77,7 @@ Copy `.env.example` to `.env` and set real Turso credentials.
 
 #### CI and deployment
 
-`.github/workflows/ci.yml` runs on pull requests (check, test, build) and on pushes to `main` (same, then `wrangler deploy`). It needs these GitHub repository settings:
+`.github/workflows/ci.yml` runs on pull requests (build, check, `node scripts/validate-beaches.js`, test) and on pushes to `main` (same, then `wrangler deploy`). CI enforces the beach data validator: data it rejects fails the run and never deploys. It needs these GitHub repository settings:
 
 | Name                     | Kind     | Purpose                                                      |
 | ------------------------ | -------- | ------------------------------------------------------------ |
@@ -163,7 +163,7 @@ pnpm tsx scripts/script-name.ts
 | `validate-migration.ts`          | Validate database migration                                                                       | After migration                                       |
 | `add-certifications.js`          | Update Blue Flag, Q Quality, Ecoplayas and their season years (see below)                         | Annual (spring)                                       |
 | `add-lifeguard-info.js`          | Update COPLA lifeguard data                                                                       | Seasonal (summer)                                     |
-| `validate-beaches.js`            | Validate all beach data                                                                           | Before releases                                       |
+| `validate-beaches.js`            | Validate all beach data                                                                           | Every CI run (enforced); locally after JSON edits     |
 | `generate-sitemap.ts`            | Generate `public/sitemap.xml` from database                                                       | Every build (automatic)                               |
 | `score-beach-picture-quality.ts` | Set `pictureQualityScore` in `beaches.json` from image dimensions                                 | After adding or replacing files in `public/pictures/` |
 | `prune-small-beach-pictures.ts`  | Remove `pictures` entries with missing/unreadable or short side under 600px; optional file delete | After auditing thumbnails; then re-score + migrate    |
