@@ -12,7 +12,7 @@ Scripts that exist in `scripts/` and require periodic execution:
 | `add-lifeguard-info.js`        | Update COPLA lifeguard data                                               | Seasonal (pre-summer)                |
 | `add-bathing-water-quality.ts` | Set official EU bathing-water class from EEA / NÁYADE sampling points     | Annual (after EEA release, ~June)    |
 | `assign-zones.ts`              | Set `zone` from ITREM locality labels and the curation in `zones.json`    | After adding beaches or zone edits   |
-| `validate-beaches.js`          | Validate all beach data integrity                                         | Before releases                      |
+| `validate-beaches.js`          | Validate all beach data integrity                                         | Every CI run (enforced)              |
 | `migrate-to-database.ts`       | Migrate JSON data to SQLite/Turso                                         | Once (or after JSON changes)         |
 | `validate-migration.ts`        | Validate database matches JSON source                                     | After migration                      |
 | `sync-pictures-to-r2.sh`       | Mirror `public/pictures/` to the R2 bucket serving `img.playasmurcia.com` | After picture changes, before deploy |
