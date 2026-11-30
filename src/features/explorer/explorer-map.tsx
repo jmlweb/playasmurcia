@@ -1,7 +1,6 @@
 import 'leaflet/dist/leaflet.css'
-import 'leaflet.markercluster/dist/MarkerCluster.css'
 import L from 'leaflet'
-import 'leaflet.markercluster'
+import { type MarkerCluster, MarkerClusterGroup } from 'leaflet.markercluster'
 import { useEffect, useRef } from 'react'
 
 import {
@@ -31,19 +30,24 @@ function escapeHtml(text: string): string {
 const ClusterClass =
   'flex! items-center justify-center rounded-full bg-ocean-600 text-sm font-semibold text-white tabular-nums shadow-md ring-2 ring-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean-500'
 
-function clusterIcon(cluster: L.MarkerCluster) {
-  const count = cluster.getChildCount()
+function clusterIcon(cluster: MarkerCluster) {
   return L.divIcon({
     className: ClusterClass,
     iconSize: L.point(44, 44),
-    html: `<span aria-hidden="true">${count}</span><span class="sr-only">${count} playas, ampliar zona</span>`,
+    html: `<span aria-hidden="true">${cluster.getChildCount()}</span>`,
   })
+}
+
+// The plugin sets this as the cluster icon's aria-label, which replaces any
+// screen-reader text inside the icon, so the Spanish name has to live here
+function clusterLabel(cluster: MarkerCluster) {
+  return `${cluster.getChildCount()} playas, ampliar zona`
 }
 
 export function ExplorerMap({ markers }: { markers: ExplorerMapMarker[] }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
-  const layerRef = useRef<L.MarkerClusterGroup | null>(null)
+  const layerRef = useRef<MarkerClusterGroup | null>(null)
 
   useEffect(() => {
     if (!containerRef.current) return
@@ -59,9 +63,10 @@ export function ExplorerMap({ markers }: { markers: ExplorerMapMarker[] }) {
       maxZoom: 19,
       detectRetina: true,
     }).addTo(map)
-    layerRef.current = L.markerClusterGroup({
+    layerRef.current = new MarkerClusterGroup({
       maxClusterRadius: 50,
       iconCreateFunction: clusterIcon,
+      clusterLabel,
     }).addTo(map)
     mapRef.current = map
     return () => {

@@ -106,13 +106,12 @@ function useOptionCounts({
   | 'activities'
   | 'tags'
 >): OptionCounts {
-  const sizes = [
-    municipalities.length,
-    seas.length,
-    services.length,
-    activities.length,
-    tags.length,
-  ] as const
+  // Only the option counts matter, and they stay stable while the arrays may not
+  const municipalityCount = municipalities.length
+  const seaCount = seas.length
+  const serviceCount = services.length
+  const activityCount = activities.length
+  const tagCount = tags.length
 
   return useMemo(() => {
     const countWith = (patch: Partial<BeachSearchParams>) =>
@@ -144,16 +143,23 @@ function useOptionCounts({
         flagKeys.map((key) => [key, countWith({ [key]: true })]),
       ),
       indexed: {
-        municipality: alone('municipality', sizes[0]),
-        sea: alone('sea', sizes[1]),
-        services: added('services', sizes[2]),
-        activities: added('activities', sizes[3]),
-        tags: added('tags', sizes[4]),
+        municipality: alone('municipality', municipalityCount),
+        sea: alone('sea', seaCount),
+        services: added('services', serviceCount),
+        activities: added('activities', activityCount),
+        tags: added('tags', tagCount),
       },
     }
-    // sizes is a fresh array each render, so its members are listed instead
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [beaches, context, filters, ...sizes])
+  }, [
+    beaches,
+    context,
+    filters,
+    municipalityCount,
+    seaCount,
+    serviceCount,
+    activityCount,
+    tagCount,
+  ])
 }
 
 function CountBadge({ count }: { count: number }) {
