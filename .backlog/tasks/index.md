@@ -4,10 +4,10 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 10 |
+| Pending | 9 |
 | Active | 0 |
 | Blocked | 2 |
-| Complete | 185 |
+| Complete | 186 |
 
 ## Active Tasks
 
@@ -27,12 +27,12 @@
 | TSK-190 | Monthly sea temperature normals from Copernicus Marine | P4 | data, weather, external-source | 2026-11-08 |
 | TSK-191 | Mar Menor latest IEO-CSIC report card | P4 | feature, external-source | 2026-11-08 |
 | TSK-197 | Paginate or collapse long municipality pages | P4 | ui, listing, performance | 2026-11-09 |
-| TSK-200 | Fix: validate-beaches.js never checks services, activities or tags indices | P3 |  | 2026-11-29 |
 
 ## Recently Completed
 
 | ID | Title | Completed |
 |----|-------|-----------|
+| TSK-200 | Fix: validate-beaches.js never checks services, activities or tags indices | 2026-12-02 |
 | TSK-199 | Fix: CI never runs validate-beaches.js, so invalid beach data deploys | 2026-11-29 |
 | TSK-196 | Cache card weather per coordinate instead of per set of beach codes | 2026-11-26 |
 | TSK-195 | Normalise the HTML cache key and cache 404s briefly | 2026-11-23 |
@@ -42,4 +42,3 @@
 | TSK-130 | Fix: WebMCP search_beaches accepts prototype keys as accessDifficulty and occupancy | 2026-11-08 |
 | TSK-132 | Fix: Three beaches tagged Chiringuito lack the chiringuito service and miss the Con chiringuito collection | 2026-11-08 |
 | TSK-136 | Expose address and postalCode fields | 2026-11-08 |
-| TSK-138 | Expand aemetId coverage | 2026-11-08 |

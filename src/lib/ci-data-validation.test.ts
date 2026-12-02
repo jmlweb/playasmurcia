@@ -27,6 +27,9 @@ type EditableBeach = {
   shoreBearing?: number
   description: string
   access?: string
+  services?: unknown
+  activities?: unknown
+  tags?: unknown
 }
 
 const findStepIndex = (steps: readonly string[], marker: string) =>
@@ -88,6 +91,59 @@ describe('CI beach data validation', () => {
       expect(result.stdout).toContain('shoreBearing must be an integer')
       expect(result.stdout).toContain("unpaired '**' marker")
       expect(result.stdout).toContain("unsupported markdown ('* ' or '#')")
+    })
+
+    const writeBeaches = (
+      dir: string,
+      edit: (beaches: readonly EditableBeach[]) => EditableBeach[],
+    ) => {
+      const beachesPath = join(dir, 'data/beaches.json')
+      const beaches = JSON.parse(
+        readFileSync(beachesPath, 'utf-8'),
+      ) as EditableBeach[]
+      writeFileSync(beachesPath, `${JSON.stringify(edit(beaches), null, 2)}\n`)
+    }
+
+    // An unknown index is dropped by migrate-to-database.ts; a missing array crashes it after the tables are cleared
+    it('fails on the bad relation indices reproduced in RPT-083', () => {
+      const dir = copyDataTo()
+      // JSON.stringify omits undefined, so the second beach loses its services array
+      writeBeaches(dir, ([first, second, ...rest]) => [
+        {
+          ...first,
+          services: [...(first.services as number[]), 99],
+          tags: [...(first.tags as number[]), 42],
+          activities: [...(first.activities as number[]), -1],
+        },
+        { ...second, services: undefined },
+        ...rest,
+      ])
+
+      const result = runValidator(dir)
+
+      expect(result.status).toBe(1)
+      expect(result.stdout).toContain("invalid services index '99'")
+      expect(result.stdout).toContain("invalid tags index '42'")
+      expect(result.stdout).toContain("invalid activities index '-1'")
+      expect(result.stdout).toContain("'services' must be an array")
+    })
+
+    it('fails when a relation field is not an array of integer indices', () => {
+      const dir = copyDataTo()
+      writeBeaches(dir, ([first, second, third, ...rest]) => [
+        { ...first, activities: '1' },
+        { ...second, tags: null },
+        { ...third, services: [1.5, '2'] },
+        ...rest,
+      ])
+
+      const result = runValidator(dir)
+
+      expect(result.status).toBe(1)
+      expect(result.stdout).toContain("'activities' must be an array")
+      expect(result.stdout).toContain("'tags' must be an array")
+      expect(result.stdout).toContain("invalid services index '1.5'")
+      expect(result.stdout).toContain("invalid services index '2'")
     })
   })
 })

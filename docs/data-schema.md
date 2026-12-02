@@ -286,7 +286,7 @@ activities.json (10 elements)
 
 services.json (10 elements)
         ↓
-        └─→ beaches.json[].services (array of indices 0-8)
+        └─→ beaches.json[].services (array of indices 0-9)
 
 tags.json (17 elements)
         ↓
@@ -355,10 +355,12 @@ beaches ──< beach_tags >── tags
 
 - `municipality`: Valid index 0-8
 - `sea`: Valid index 0-1
-- `activities`: Array of valid indices 0-9
-- `services`: Array of valid indices 0-8. `umbrellas` (4) and `sunbeds` (5) are unverified: add them only when the beach text mentions sombrillas or hamacas
-- `tags`: Array of valid indices 0-16
+- `activities`: Array of valid indices 0-9 into `activities.json`
+- `services`: Array of valid indices 0-9 into `services.json`. `umbrellas` (4) and `sunbeds` (5) are unverified: add them only when the beach text mentions sombrillas or hamacas
+- `tags`: Array of valid indices 0-16 into `tags.json`
 - `nearby`: Array of valid beach `code` values
+
+`validate-beaches.js` enforces the `activities`, `services` and `tags` rules: each must be an array (empty is allowed), and every entry must be an integer index within the length of its JSON file. `migrate-to-database.ts` would otherwise drop an unknown index silently and crash on a missing array after clearing every table.
 - `zone`: A zone id from `zones.json` whose `municipalities` include the beach's municipality. Required unless the code is in `zones.json` `unresolved`, which forbids it
 
 ## Editing Guidelines
