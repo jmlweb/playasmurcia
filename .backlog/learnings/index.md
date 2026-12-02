@@ -62,3 +62,4 @@
 | LRN-056 | Local test runs need NODE_ENV=test, a seeded local.db and a prior build | testing, tooling | active | 2026-11-26 |
 | LRN-057 | Workers cap Cache API calls per request, so per-key cache fan-out breaks large batches | cache, weather, cloudflare | active | 2026-11-26 |
 | LRN-058 | validate-beaches.js reads data/ relative to cwd, so tests can run it on a temp copy | testing, data-validation, ci | active | 2026-11-29 |
+| LRN-059 | migrate-to-database.ts targets Turso whenever NODE_ENV=production | database, migration, testing | active | 2026-12-02 |

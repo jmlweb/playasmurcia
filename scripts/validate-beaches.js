@@ -12,6 +12,10 @@ const beachDimensions = JSON.parse(
 ).values
 
 const tags = JSON.parse(readFileSync('./data/tags.json', 'utf-8'))
+const services = JSON.parse(readFileSync('./data/services.json', 'utf-8'))
+const activities = JSON.parse(readFileSync('./data/activities.json', 'utf-8'))
+// migrate-to-database.ts drops an unknown index and crashes on a missing array after clearing every table
+const relationLists = { services, activities, tags }
 const familiarTagIndex = tags.findIndex((tag) => tag.id === 'familiar')
 const sunsetTagIndex = tags.findIndex((tag) => tag.id === 'puesta-sol')
 const MAR_MENOR_SEA = seas.findIndex((sea) => sea.name === 'Mar Menor')
@@ -107,6 +111,20 @@ beaches.forEach((beach, index) => {
   if (beach.sea < 0 || beach.sea >= seas.length) {
     errors.push(`${prefix}: invalid sea index ${beach.sea}`)
   }
+
+  // Relation validation: each entry is an index into data/<field>.json
+  Object.entries(relationLists).forEach(([field, list]) => {
+    const indices = beach[field]
+    if (!Array.isArray(indices)) {
+      errors.push(`${prefix}: '${field}' must be an array`)
+      return
+    }
+    indices.forEach((entry) => {
+      if (!Number.isInteger(entry) || entry < 0 || entry >= list.length) {
+        errors.push(`${prefix}: invalid ${field} index '${entry}'`)
+      }
+    })
+  })
 
   // Nearby validation
   if (beach.nearby) {
