@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 9 |
+| Pending | 10 |
 | Active | 0 |
 | Blocked | 2 |
 | Complete | 186 |
@@ -27,6 +27,7 @@
 | TSK-190 | Monthly sea temperature normals from Copernicus Marine | P4 | data, weather, external-source | 2026-11-08 |
 | TSK-191 | Mar Menor latest IEO-CSIC report card | P4 | feature, external-source | 2026-11-08 |
 | TSK-197 | Paginate or collapse long municipality pages | P4 | ui, listing, performance | 2026-11-09 |
+| TSK-201 | Fix: COPLA batch flag fetch has no timeout, so a hung 112 feed stalls card flags and the home coast strip | P3 |  | 2026-12-02 |
 
 ## Recently Completed
 
