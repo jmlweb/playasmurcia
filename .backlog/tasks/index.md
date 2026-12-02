@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 10 |
+| Pending | 11 |
 | Active | 0 |
 | Blocked | 2 |
 | Complete | 185 |
@@ -28,6 +28,7 @@
 | TSK-191 | Mar Menor latest IEO-CSIC report card | P4 | feature, external-source | 2026-11-08 |
 | TSK-197 | Paginate or collapse long municipality pages | P4 | ui, listing, performance | 2026-11-09 |
 | TSK-200 | Fix: validate-beaches.js never checks services, activities or tags indices | P3 |  | 2026-11-29 |
+| TSK-201 | Fix: COPLA batch flag fetch has no timeout, so a hung 112 feed stalls card flags and the home coast strip | P3 |  | 2026-12-02 |
 
 ## Recently Completed
 
