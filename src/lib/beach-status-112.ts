@@ -4,6 +4,8 @@ const COPLA_URL = 'https://www.112rmurcia.es/copla/copla.xml'
 const CACHE_TTL_SECONDS = 15 * 60 // 15 minutes
 const CACHE_NS = 'copla-112'
 const STALE_DAYS = 2
+// A hung feed would otherwise keep card flags and the home coast strip pending
+const COPLA_FETCH_TIMEOUT_MS = 3000
 
 // ---------------------------------------------------------------------------
 // Types
@@ -276,15 +278,29 @@ function toSeaState(value: string): SeaState {
 // Fetch & cache
 // ---------------------------------------------------------------------------
 
+// A timer-driven AbortController rather than AbortSignal.timeout, whose
+// internal timer fake timers cannot advance in the regression tests
+async function fetchCoplaXml(): Promise<string> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => {
+    controller.abort(new Error('112 COPLA fetch timed out'))
+  }, COPLA_FETCH_TIMEOUT_MS)
+  try {
+    const response = await fetch(COPLA_URL, { signal: controller.signal })
+    if (!response.ok) {
+      throw new Error(`112 COPLA fetch failed: ${response.status}`)
+    }
+    return await response.text()
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 async function fetchAndCacheEntries(): Promise<CoplaEntry[]> {
   const cached = await edgeCacheGet<CoplaEntry[]>(CACHE_NS, 'all')
   if (cached !== undefined) return cached
 
-  const response = await fetch(COPLA_URL)
-  if (!response.ok) {
-    throw new Error(`112 COPLA fetch failed: ${response.status}`)
-  }
-  const xml = await response.text()
+  const xml = await fetchCoplaXml()
   const entries = parseCoplaXml(xml)
 
   await edgeCacheSet(CACHE_NS, 'all', entries, CACHE_TTL_SECONDS)
