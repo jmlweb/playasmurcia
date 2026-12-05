@@ -718,3 +718,66 @@ describe('getTodayBeachFlags', () => {
     expect((await getTodayBeachFlags(beaches, now)).flags.size).toBe(0)
   })
 })
+
+describe('hung 112 feed', () => {
+  const beaches = [
+    { code: 'A', name: 'Calabardina', municipalityName: 'Aguilas' },
+  ]
+
+  // Like the real fetch, it never settles on its own and rejects only on abort
+  function hangUntilAborted(_url: string, init?: RequestInit) {
+    return new Promise((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => {
+        reject(new Error('aborted'))
+      })
+    })
+  }
+
+  async function settlesWithin<T>(promise: Promise<T>, ms: number) {
+    let settled = false
+    const tracked = promise.finally(() => {
+      settled = true
+    })
+    await vi.advanceTimersByTimeAsync(ms)
+    expect(settled).toBe(true)
+    return tracked
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    mockFetch.mockReset()
+    mockFetch.mockImplementation(hangUntilAborted)
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.resetModules()
+  })
+
+  it('passes an abort signal to the COPLA fetch', async () => {
+    const { getBatchBeachFlags } = await freshModule()
+
+    await settlesWithin(getBatchBeachFlags(beaches), 10_000)
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    )
+  })
+
+  it('getBatchBeachFlags returns an empty map once the fetch times out', async () => {
+    const { getBatchBeachFlags } = await freshModule()
+
+    const result = await settlesWithin(getBatchBeachFlags(beaches), 10_000)
+
+    expect(result.size).toBe(0)
+  })
+
+  it('getTodayBeachFlags returns no flags once the fetch times out', async () => {
+    const { getTodayBeachFlags } = await freshModule()
+
+    const result = await settlesWithin(getTodayBeachFlags(beaches), 10_000)
+
+    expect(result).toEqual({ flags: new Map() })
+  })
+})
