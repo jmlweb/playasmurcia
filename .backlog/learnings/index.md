@@ -63,3 +63,5 @@
 | LRN-057 | Workers cap Cache API calls per request, so per-key cache fan-out breaks large batches | cache, weather, cloudflare | active | 2026-11-26 |
 | LRN-058 | validate-beaches.js reads data/ relative to cwd, so tests can run it on a temp copy | testing, data-validation, ci | active | 2026-11-29 |
 | LRN-059 | migrate-to-database.ts targets Turso whenever NODE_ENV=production | database, migration, testing | active | 2026-12-02 |
+| LRN-060 | Use an AbortController with setTimeout, not AbortSignal.timeout, when a fetch timeout needs a fake-timer test | testing, vitest, fetch, timeout | active | 2026-12-05 |
+| LRN-061 | Server-function handlers that lazy-import modules need vi.waitFor before advancing fake timers | testing, vitest, tanstack-start | active | 2026-12-05 |
