@@ -81,6 +81,9 @@ const requiredFields = [
   'nearby',
 ]
 
+const isIndexInto = (list, value) =>
+  Number.isInteger(value) && value >= 0 && value < list.length
+
 beaches.forEach((beach, index) => {
   const prefix = `Beach ${beach.code || index}`
 
@@ -104,12 +107,12 @@ beaches.forEach((beach, index) => {
     errors.push(`${prefix}: longitude ${lon} out of bounds [-1.7, -0.6]`)
   }
 
-  // Reference validation
-  if (beach.municipality < 0 || beach.municipality >= municipalities.length) {
-    errors.push(`${prefix}: invalid municipality index ${beach.municipality}`)
+  // Reference validation: a non-integer index makes migrate-to-database.ts throw after it clears the tables
+  if (!isIndexInto(municipalities, beach.municipality)) {
+    errors.push(`${prefix}: invalid municipality index '${beach.municipality}'`)
   }
-  if (beach.sea < 0 || beach.sea >= seas.length) {
-    errors.push(`${prefix}: invalid sea index ${beach.sea}`)
+  if (!isIndexInto(seas, beach.sea)) {
+    errors.push(`${prefix}: invalid sea index '${beach.sea}'`)
   }
 
   // Relation validation: each entry is an index into data/<field>.json
@@ -120,7 +123,7 @@ beaches.forEach((beach, index) => {
       return
     }
     indices.forEach((entry) => {
-      if (!Number.isInteger(entry) || entry < 0 || entry >= list.length) {
+      if (!isIndexInto(list, entry)) {
         errors.push(`${prefix}: invalid ${field} index '${entry}'`)
       }
     })
