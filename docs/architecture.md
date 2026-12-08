@@ -85,6 +85,7 @@ playasmurcia/
 │   │   ├── security-headers.ts  # Response security headers + CSP
 │   │   ├── cn.ts           # clsx + tailwind-merge helper
 │   │   ├── slugs.ts        # Slug generation
+│   │   ├── mar-menor-report.ts # Latest IEO-CSIC Mar Menor report from data/mar-menor-report.json
 │   │   ├── municipality-facts.ts # Population, appraised value and tourist offices from data/municipality-facts.json
 │   │   ├── zones.ts        # Beach zones from data/zones.json: lookup, ITREM label mapping, grouping
 │   │   ├── status-styles.ts     # Badge Tailwind class maps
@@ -256,6 +257,8 @@ Runtime reads use a network-accessible libSQL URL (`TURSO_DATABASE_URL` / `DATAB
 Authoritative **editorial source** for bulk fields; after edits, run migration so Turso stays in sync. Schemas: [data-schema.md](./data-schema.md).
 
 Exception: `data/certification-seasons.json` is not migrated. `src/lib/certification-seasons.ts` imports it statically (`resolveJsonModule`), so a new season year ships with the next deploy without a DB migration.
+
+`data/mar-menor-report.json` is bundled by `src/lib/mar-menor-report.ts` and rendered by `src/features/collections/mar-menor-report-card.tsx` on `/colecciones/mar-menor` only.
 
 `data/municipality-facts.json` is bundled the same way by `src/lib/municipality-facts.ts` and rendered by `src/features/municipalities/municipality-facts-panel.tsx`, keyed by INE code. It needs no DB column or migration.
 

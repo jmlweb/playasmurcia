@@ -25,6 +25,7 @@ This document describes the data structure for beaches in the Region of Murcia, 
 | `protected-areas.json` | Natura 2000 sites (EEA, end-2024 release) and regional Espacios Naturales Protegidos (CARM WFS) within 200 m of each beach, keyed by beach code (`{ natura2000: [{ code, name, type }], regional: [{ code, name, figure, norm }] }`). Written by `scripts/fetch-protected-areas.ts`; bundled by `src/lib/protected-areas.ts`, which also marks the marine-only sites; not migrated | 158 codes |
 | `beach-dimensions.json` | Official length and average width per beach from the ITREM sheet ("Características"), keyed by beach code (`{ officialLength?, officialWidth?, officialWidthRange?: [min, max], sourceUrl }`). Written by `scripts/fetch-itrem-dimensions.ts`; bundled by `src/lib/beach-dimensions.ts`; not migrated. `length` in `beaches.json` stays the OSM value | 154 codes |
 | `municipality-facts.json` | Official facts per municipality, keyed by INE code (see [Municipality facts](#municipality-facts)). Bundled by `src/lib/municipality-facts.ts` at build time; not migrated to the DB | 5 blocks |
+| `mar-menor-report.json` | The latest IEO-CSIC (BELICH) report on the Mar Menor: date, period, one-sentence conclusion and links (see [Mar Menor report](#mar-menor-report)). Bundled by `src/lib/mar-menor-report.ts` at build time; not migrated to the DB | 1 object |
 | `source/itrem-localities.json` | Raw ITREM locality labels per beach code, fetched on 2026-11-06 by `scripts/assign-zones.ts --fetch`. Evidence for `zone`; not migrated, not bundled | 193 codes |
 
 ## Data Sources
@@ -155,6 +156,23 @@ interface Sea {
   jellyfishRisk: string // Risk level: "low" | "moderate"
 }
 ```
+
+### Mar Menor report
+
+`data/mar-menor-report.json` holds one object, the newest report listed at <https://belich.ieo.csic.es/publicaciones/> by the period it covers (the page is not in date order: older reports are uploaded late).
+
+| Field | Meaning |
+| ----- | ------- |
+| `title` | Report title as printed on its cover |
+| `publisher` | Shown in the card ("IEO-CSIC, proyecto BELICH2") |
+| `publishedOn` | ISO date of the report PDF |
+| `period` | Period the report covers, as Spanish prose |
+| `conclusion` | One Spanish sentence paraphrasing the report's own conclusion; never a judgement of ours |
+| `url` | `https` link to the PDF |
+| `indexUrl` | The publications page |
+| `checkedOn` | ISO date the publications page was last checked for a newer report |
+
+No public real-time feed exists (RPT-079), so the card always names the report date and the check date.
 
 ### Municipality facts
 

@@ -227,6 +227,10 @@ node scripts/validate-beaches.js
 
 Sets `waterQuality` and `waterQualitySource` in `data/beaches.json` from the EEA bathing water map service (the EEA republishes the NÁYADE data of the Ministerio de Sanidad). It picks the newest bathing season the EEA publishes, so run it once a year after the release (around June). No API key or env var is needed. Beaches without a classified Región de Murcia sampling point within 500 m lose their class. The matching rules are in [business-rules.md](./business-rules.md#bathing-water-quality). Afterwards run the Turso migration (see [Keeping remote DB in sync](#keeping-remote-db-in-sync)).
 
+#### Mar Menor report (`data/mar-menor-report.json`)
+
+Edited by hand, no script. Monthly, and after any heavy rain on the Campo de Cartagena: open <https://belich.ieo.csic.es/publicaciones/>, find the report covering the most recent period, and update `title`, `publishedOn`, `period`, `url` and `conclusion` (one sentence paraphrasing the report's conclusion). Set `checkedOn` to the day of the check even when no newer report exists. The file ships with the next deploy; no DB migration. Details: [data-schema.md](./data-schema.md#mar-menor-report).
+
 #### Municipality facts (`data/municipality-facts.json`)
 
 Edited by hand, no script. Yearly: refetch `https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/2883?tip=AM&nult=1` and update `population`. Quarterly: update `appraisedValue` from the CREM `sec71.pdf` ("Total vivienda libre" block). Offices: re-check each municipality's site. The file ships with the next deploy; no DB migration. Details: [data-schema.md](./data-schema.md#municipality-facts).
