@@ -10,10 +10,10 @@ const beaches = [
   { code: '656', name: 'Playa La Caleta', zone: 'isla-plana' },
 ]
 
-const renderSections = () =>
+const renderSections = (list = beaches) =>
   render(
     <ZoneSections
-      beaches={beaches}
+      beaches={list}
       renderBeach={(beach) => <span>{beach.name}</span>}
     />,
   )
@@ -38,5 +38,47 @@ describe('ZoneSections', () => {
     expect(within(section).getByText('2 playas')).toBeTruthy()
     const capeSection = screen.getByRole('region', { name: 'Cabo de Palos' })
     expect(within(capeSection).getByText('1 playa')).toBeTruthy()
+  })
+
+  it('folds the beaches after the third of a long zone into a native disclosure', () => {
+    renderSections(
+      Array.from({ length: 7 }, (_, index) => ({
+        code: String(index),
+        name: `Cala ${String(index + 1)}`,
+        zone: 'calblanque',
+      })),
+    )
+    const section = screen.getByRole('region', { name: 'Calblanque' })
+    const disclosure = section.querySelector('details')
+    if (!disclosure) throw new Error('The long zone has no disclosure')
+
+    expect(disclosure.open).toBe(false)
+    expect(
+      within(disclosure).getByText('Ver 4 playas más de Calblanque'),
+    ).toBeTruthy()
+    expect(
+      [...disclosure.querySelectorAll('li')].map((item) => item.textContent),
+    ).toEqual(['Cala 4', 'Cala 5', 'Cala 6', 'Cala 7'])
+    // Every beach is in the document, folded or not
+    expect(
+      [...section.querySelectorAll('li')].map((item) => item.textContent),
+    ).toEqual(
+      Array.from({ length: 7 }, (_, index) => `Cala ${String(index + 1)}`),
+    )
+    expect(within(section).getByText('7 playas')).toBeTruthy()
+  })
+
+  it('shows a zone whole when folding would hide fewer than three beaches', () => {
+    renderSections(
+      Array.from({ length: 5 }, (_, index) => ({
+        code: String(index),
+        name: `Cala ${String(index + 1)}`,
+        zone: 'calblanque',
+      })),
+    )
+    const section = screen.getByRole('region', { name: 'Calblanque' })
+
+    expect(section.querySelector('details')).toBeNull()
+    expect(section.querySelectorAll('li')).toHaveLength(5)
   })
 })

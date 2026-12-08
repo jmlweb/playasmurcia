@@ -305,6 +305,12 @@ Editorial JSON and the database store **machine-oriented** values (English enums
 - Prefer CSS-based responsive techniques over JavaScript-driven layout changes
 - Test layouts at common breakpoints: 375px (mobile), 768px (tablet), 1280px (desktop)
 
+### Municipality zone sections
+
+- A zone with six or more beaches shows its first three cards (`ZONE_PREVIEW_COUNT` in `src/features/listing/zone-sections.tsx`) and folds the rest into a native `<details>`, so the page stays short on phones and every beach still opens without JavaScript. Shorter zones show whole: a control that hides one or two cards costs more than it saves.
+- The summary is an outline pill at least 44px tall that names the count and the zone ("Ver 9 playas más de Calblanque") and swaps to "Ver menos playas de …" when open, with CSS only (`group-open`).
+- The zone heading keeps the full count, and the "Hoy en …" strip and the jump bar stay the index of the zones.
+
 ### Site footer
 
 - Colophon on `ocean-900`, not a sitemap: brand with the shared `WaveMarkIcon`, one factual line computed from the data (never hard-coded), then the link groups, then the mapped sources, the personal and ad-free line and the copyright, all at 14px.

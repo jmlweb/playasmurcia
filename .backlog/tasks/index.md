@@ -4,10 +4,10 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 9 |
+| Pending | 8 |
 | Active | 0 |
 | Blocked | 2 |
-| Complete | 189 |
+| Complete | 190 |
 
 ## Active Tasks
 
@@ -26,12 +26,12 @@
 | TSK-189 | Coastal summer health points (SUAP, UME, SVAE) 2026 | P4 | data, external-source | 2026-11-08 |
 | TSK-190 | Monthly sea temperature normals from Copernicus Marine | P4 | data, weather, external-source | 2026-11-08 |
 | TSK-191 | Mar Menor latest IEO-CSIC report card | P4 | feature, external-source | 2026-11-08 |
-| TSK-197 | Paginate or collapse long municipality pages | P4 | ui, listing, performance | 2026-11-09 |
 
 ## Recently Completed
 
 | ID | Title | Completed |
 |----|-------|-----------|
+| TSK-197 | Paginate or collapse long municipality pages | 2026-12-08 |
 | TSK-202 | Fix: validate-beaches.js accepts non-integer municipality and sea indices | 2026-12-08 |
 | TSK-203 | Fix: Marine-weather server function calls Open-Meteo without a timeout | 2026-12-08 |
 | TSK-201 | Fix: COPLA batch flag fetch has no timeout, so a hung 112 feed stalls card flags and the home coast strip | 2026-12-05 |
@@ -41,4 +41,3 @@
 | TSK-195 | Normalise the HTML cache key and cache 404s briefly | 2026-11-23 |
 | TSK-192 | Rewrite the 65 descriptions that quote the OSM length | 2026-11-15 |
 | TSK-193 | Review activities data: Natación, Kayak, Snorkel and Pesca are on nearly every beach | 2026-11-14 |
-| TSK-147 | Official beach width and length from ITREM; review OSM length | 2026-11-09 |
