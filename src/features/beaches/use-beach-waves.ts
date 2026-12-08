@@ -6,14 +6,20 @@ import { parseBeachCodeInput } from './beach-code-input'
 export const fetchMarineWeatherFn = createServerFn({ method: 'GET' })
   .validator(parseBeachCodeInput)
   .handler(async ({ data }) => {
-    const [{ getBeachWeatherTargets }, { fetchMarineWeather }] =
-      await Promise.all([
-        import('@/lib/db-data/beach-queries'),
-        import('@/lib/open-meteo'),
-      ])
+    const [
+      { getBeachWeatherTargets },
+      { fetchMarineWeather },
+      { withTimeout },
+    ] = await Promise.all([
+      import('@/lib/db-data/beach-queries'),
+      import('@/lib/open-meteo'),
+      import('@/lib/beach-forecast'),
+    ])
     const target = (await getBeachWeatherTargets([data.code])).at(0)
     if (!target) return null
-    return fetchMarineWeather(...target.coordinates)
+    return withTimeout(fetchMarineWeather(...target.coordinates)).catch(
+      () => null,
+    )
   })
 
 /** Current wave height in metres, undefined until known or when missing. */
