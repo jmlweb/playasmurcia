@@ -353,14 +353,14 @@ beaches ──< beach_tags >── tags
 
 ### References
 
-- `municipality`: Valid index 0-8
-- `sea`: Valid index 0-1
+- `municipality`: Integer index 0-7 into `municipalities.json`
+- `sea`: Integer index 0-1 into `seas.json`
 - `activities`: Array of valid indices 0-9 into `activities.json`
 - `services`: Array of valid indices 0-9 into `services.json`. `umbrellas` (4) and `sunbeds` (5) are unverified: add them only when the beach text mentions sombrillas or hamacas
 - `tags`: Array of valid indices 0-16 into `tags.json`
 - `nearby`: Array of valid beach `code` values
 
-`validate-beaches.js` enforces the `activities`, `services` and `tags` rules: each must be an array (empty is allowed), and every entry must be an integer index within the length of its JSON file. `migrate-to-database.ts` would otherwise drop an unknown index silently and crash on a missing array after clearing every table.
+`validate-beaches.js` enforces the `activities`, `services` and `tags` rules: each must be an array (empty is allowed), and every entry must be an integer index within the length of its JSON file. `migrate-to-database.ts` would otherwise drop an unknown index silently and crash on a missing array after clearing every table. It also rejects a `municipality` or `sea` that is not an integer index within `municipalities.json` or `seas.json` (a string such as `"0"` or a fraction such as `0.5`), which would make `migrate-to-database.ts` throw after clearing every table.
 - `zone`: A zone id from `zones.json` whose `municipalities` include the beach's municipality. Required unless the code is in `zones.json` `unresolved`, which forbids it
 
 ## Editing Guidelines

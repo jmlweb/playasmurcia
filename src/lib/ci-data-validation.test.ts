@@ -24,6 +24,9 @@ const ciSteps = () => {
 }
 
 type EditableBeach = {
+  code?: string
+  municipality?: unknown
+  sea?: unknown
   shoreBearing?: number
   description: string
   access?: string
@@ -144,6 +147,25 @@ describe('CI beach data validation', () => {
       expect(result.stdout).toContain("'tags' must be an array")
       expect(result.stdout).toContain("invalid services index '1.5'")
       expect(result.stdout).toContain("invalid services index '2'")
+    })
+
+    // Beaches without a zone skip the zone-municipality check, so only the index check catches a string there
+    it('fails when a municipality or sea is not an integer index', () => {
+      const dir = copyDataTo()
+      writeBeaches(dir, ([first, ...rest]) => [
+        { ...first, sea: 0.5 },
+        ...rest.map((beach) =>
+          beach.code === '528'
+            ? { ...beach, municipality: String(beach.municipality) }
+            : beach,
+        ),
+      ])
+
+      const result = runValidator(dir)
+
+      expect(result.status).toBe(1)
+      expect(result.stdout).toContain("Beach 528: invalid municipality index '")
+      expect(result.stdout).toContain("invalid sea index '0.5'")
     })
   })
 })
