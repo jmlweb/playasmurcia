@@ -227,9 +227,25 @@ node scripts/validate-beaches.js
 
 Sets `waterQuality` and `waterQualitySource` in `data/beaches.json` from the EEA bathing water map service (the EEA republishes the NÁYADE data of the Ministerio de Sanidad). It picks the newest bathing season the EEA publishes, so run it once a year after the release (around June). No API key or env var is needed. Beaches without a classified Región de Murcia sampling point within 500 m lose their class. The matching rules are in [business-rules.md](./business-rules.md#bathing-water-quality). Afterwards run the Turso migration (see [Keeping remote DB in sync](#keeping-remote-db-in-sync)).
 
+#### Train access (`data/train-access.json`)
+
+`scripts/cercanias-cartagena-timetable.ts` reads the Renfe Cercanías GTFS (no key; CC BY 4.0) and prints the stations of Cercanías Cartagena line 1, the journey time, the trains per direction for every date in the feed and the distance from each listed beach to its nearest station. Copy the figures into `data/train-access.json` by hand, with the feed's first and last dates. The feed covers about a month, so run it when Renfe announces a timetable change and at least at the start of summer and of autumn:
+
+```bash
+curl -L -o /tmp/cer.zip https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip
+unzip -o /tmp/cer.zip -d /tmp/cer
+pnpm tsx scripts/cercanias-cartagena-timetable.ts /tmp/cer
+```
+
+The file ships with the next deploy; no DB migration.
+
+#### Mar Menor report (`data/mar-menor-report.json`)
+
+Edited by hand, no script. Monthly, and after any heavy rain on the Campo de Cartagena: open <https://belich.ieo.csic.es/publicaciones/>, find the report covering the most recent period, and update `title`, `publishedOn`, `period`, `url` and `conclusion` (one sentence paraphrasing the report's conclusion). Set `checkedOn` to the day of the check even when no newer report exists. The file ships with the next deploy; no DB migration. Details: [data-schema.md](./data-schema.md#mar-menor-report).
+
 #### Municipality facts (`data/municipality-facts.json`)
 
-Edited by hand, no script. Yearly: refetch `https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/2883?tip=AM&nult=1` and update `population`. Quarterly: update `appraisedValue` from the CREM `sec71.pdf` ("Total vivienda libre" block). Offices: re-check each municipality's site. The file ships with the next deploy; no DB migration. Details: [data-schema.md](./data-schema.md#municipality-facts).
+Edited by hand, no script. Fiestas: when ITREM updates its lists (the PDFs carry an "Actualizado" line), compare them with the `fiestas` block and add the BOE or BORM reference of any new declaration after reading it in the gazette. Each summer, when the Servicio Murciano de Salud publishes its summer plan note (end of June): replace the `summerHealth` block (`season`, `publishedOn`, `planEndsOn`, `sourceUrl` and the points per municipality), keeping only what the note says. Yearly: refetch `https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/2883?tip=AM&nult=1` and update `population`. Quarterly: update `appraisedValue` from the CREM `sec71.pdf` ("Total vivienda libre" block). Offices: re-check each municipality's site. The file ships with the next deploy; no DB migration. Details: [data-schema.md](./data-schema.md#municipality-facts).
 
 #### Beach zones (`assign-zones.ts`)
 

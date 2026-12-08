@@ -24,7 +24,10 @@ This document describes the data structure for beaches in the Region of Murcia, 
 | `marine-reserves.json` | Marine reserves shown at zone level (`zones` lists the zone ids): area, creation year, summary, integral zone and the diving authorisation rule, with sources. Bundled by `src/lib/marine-reserves.ts`; not migrated | 1 reserve |
 | `protected-areas.json` | Natura 2000 sites (EEA, end-2024 release) and regional Espacios Naturales Protegidos (CARM WFS) within 200 m of each beach, keyed by beach code (`{ natura2000: [{ code, name, type }], regional: [{ code, name, figure, norm }] }`). Written by `scripts/fetch-protected-areas.ts`; bundled by `src/lib/protected-areas.ts`, which also marks the marine-only sites; not migrated | 158 codes |
 | `beach-dimensions.json` | Official length and average width per beach from the ITREM sheet ("Características"), keyed by beach code (`{ officialLength?, officialWidth?, officialWidthRange?: [min, max], sourceUrl }`). Written by `scripts/fetch-itrem-dimensions.ts`; bundled by `src/lib/beach-dimensions.ts`; not migrated. `length` in `beaches.json` stays the OSM value | 154 codes |
-| `municipality-facts.json` | Official facts per municipality, keyed by INE code (see [Municipality facts](#municipality-facts)). Bundled by `src/lib/municipality-facts.ts` at build time; not migrated to the DB | 5 blocks |
+| `municipality-facts.json` | Official facts per municipality, keyed by INE code (see [Municipality facts](#municipality-facts)). Bundled by `src/lib/municipality-facts.ts` at build time; not migrated to the DB | 7 blocks |
+| `mar-menor-report.json` | The latest IEO-CSIC (BELICH) report on the Mar Menor: date, period, one-sentence conclusion and links (see [Mar Menor report](#mar-menor-report)). Bundled by `src/lib/mar-menor-report.ts` at build time; not migrated to the DB | 1 object |
+| `gr92.json` | GR-92 coastal trail: length, the nine stages and the beaches at stage points, from the ITREM guide (see [GR-92 trail](#gr-92-trail)). Bundled by `src/lib/gr92.ts` at build time; not migrated to the DB | 9 stages, 6 beaches |
+| `train-access.json` | Renfe Cercanías Cartagena line 1: stations, journey time, trains per day and the beaches near its Mar Menor stations (see [Train access](#train-access)). Bundled by `src/lib/train-access.ts` at build time; not migrated to the DB | 2 beaches |
 | `source/itrem-localities.json` | Raw ITREM locality labels per beach code, fetched on 2026-11-06 by `scripts/assign-zones.ts --fetch`. Evidence for `zone`; not migrated, not bundled | 193 codes |
 
 ## Data Sources
@@ -156,9 +159,58 @@ interface Sea {
 }
 ```
 
+### Mar Menor report
+
+`data/mar-menor-report.json` holds one object, the newest report listed at <https://belich.ieo.csic.es/publicaciones/> by the period it covers (the page is not in date order: older reports are uploaded late).
+
+| Field | Meaning |
+| ----- | ------- |
+| `title` | Report title as printed on its cover |
+| `publisher` | Shown in the card ("IEO-CSIC, proyecto BELICH2") |
+| `publishedOn` | ISO date of the report PDF |
+| `period` | Period the report covers, as Spanish prose |
+| `conclusion` | One Spanish sentence paraphrasing the report's own conclusion; never a judgement of ours |
+| `url` | `https` link to the PDF |
+| `indexUrl` | The publications page |
+| `checkedOn` | ISO date the publications page was last checked for a newer report |
+
+No public real-time feed exists (RPT-079), so the card always names the report date and the check date.
+
+### GR-92 trail
+
+`data/gr92.json` holds the trail copy for `/gr-92` and the notices on beach pages.
+
+| Field | Meaning |
+| ----- | ------- |
+| `source`, `sourceUrl`, `sourceYear` | The ITREM brochure "Aventuras al aire libre" (`PTMDOC_1_1432016.pdf`, 2016), section "El sendero de la Costa Cálida" |
+| `stagesBy` | Who proposed the stage split (Natursport, as the guide says) |
+| `lengthText` | The guide's wording, "casi 180 km". The stages add up to 179.55 km. Never use the unsourced 163 km figure |
+| `start`, `end` | Trail ends in the region, as Spanish prose |
+| `stages` | `{ number, route, km, difficulty, duration }[]`, copied from the guide's table |
+| `beaches` | Beach code → one Spanish sentence on what the guide says of the trail there |
+
+Only beaches or localities the guide names as stage points get a notice: El Mojón (666), Estrella de Mar (570), Portmán (560), La Azohía (582), La Calera (524) and Cabezo de la Pelea (639). The guide's "Playa de la Hita" and "Playa El Arenal (Los Urrutias)" are not in `beaches.json` under those names; our "Playa El Arenal" (561) is in La Manga and our "Cala Cerrada" (658) is in Cabo Tiñoso, so neither is linked. Keep the code order of `gr92BeachCodes` in `src/lib/gr92.ts` in step with this map.
+
+### Train access
+
+`data/train-access.json` describes Renfe Cercanías Cartagena line 1 (Cartagena–Los Nietos) for the beach pages near its Mar Menor stations.
+
+| Field | Meaning |
+| ----- | ------- |
+| `line`, `operator` | Line name as shown, and Renfe |
+| `stationCount` | 15, on the Renfe map of September 2025 and in the GTFS |
+| `journeyMinutes` | End-to-end time in the GTFS |
+| `trainsPerDirection` | Trains each way on a working day, a Saturday and a Sunday, counted in the GTFS |
+| `weekdayFirstFromCartagena`, `weekdayLastFromLosNietos` | First and last working-day departures in the GTFS |
+| `timetableFrom`, `timetableUntil` | ISO dates the GTFS feed covers; shown on the page so the frequency reads as dated |
+| `mapLabel`, `mapUrl`, `timetableLabel`, `timetableUrl` | The two Renfe sources cited |
+| `beaches` | Beach code → `{ station, distanceMeters }`: nearest Mar Menor station and the straight-line distance from the beach coordinates |
+
+Every figure comes from `scripts/cercanias-cartagena-timetable.ts`, never from memory or third-party sites. Only Playa Los Nietos (684, about 300 m) and Playa de Islas Menores (530, about 1.6 km) are within 2.5 km of a station. The `access` copy in `beaches.json` is unchanged, so no DB migration is needed.
+
 ### Municipality facts
 
-`data/municipality-facts.json` has five blocks. Each `values` map is keyed by the 5-digit INE code from `municipalities.json`. A municipality without a key shows nothing for that block (no estimate).
+`data/municipality-facts.json` has seven blocks. Each `values` map is keyed by the 5-digit INE code from `municipalities.json`. A municipality without a key shows nothing for that block (no estimate).
 
 ```typescript
 {
@@ -202,12 +254,39 @@ interface Sea {
       { name: string; address: string; phone: string; url: string }[]
     >
   }
+  summerHealth: {
+    source: string
+    sourceUrl: string
+    season: number // Summer the plan belongs to
+    publishedOn: string // ISO date of the note
+    planEndsOn: string // ISO date the summer plan as a whole ends
+    values: Record<
+      string,
+      { name: string; detail: string; from?: string; until?: string }[] // from/until only when the note dates that point
+    >
+  }
+  fiestas: {
+    source: string
+    sourceUrl: string
+    updated: string // "Actualizado" line of the ITREM lists, as Spanish prose
+    values: Record<
+      string,
+      {
+        name: string
+        level: "internacional" | "nacional" | "regional" // The ITREM list the fiesta is on
+        reference: string // Gazette issue: "BOE n.º 202, 21-08-2018" or "BORM n.º 73, 28-03-1995"
+        referenceUrl: string // boe.es document or borm.es anuncio PDF
+      }[]
+    >
+  }
 }
 ```
 
 - **Population**: INE table 2883, 1 January 2025, all 8 municipalities. API: `https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/2883?tip=AM&nult=1` (series "<Municipality>. Total. Total habitantes. Personas.").
 - **Appraised value**: mean appraised value of free-market housing ("Total vivienda libre" block only, not "up to 5 years old"), Ministry of Transport, published by CREM (`sec71.pdf`), Q2 2026. Only Águilas, Cartagena, Lorca, Mazarrón and San Javier appear in the table; San Pedro del Pinatar, La Unión and Los Alcázares have no figure. It is municipality-wide, so Lorca's value mostly reflects inland housing. It is not a median or a sale price, and the page says so. Notarial (Penotariado) data is excluded: no documented API or reuse terms.
 - **Tourist offices**: the CARM open dataset `OficinasdeTurismo.json` (22 entries for our municipalities, last updated Feb 2024) was only a lead. On 2026-11-07 each office was re-checked on the municipality's own site and the file stores the current values. The dataset was stale for Lorca (moved to Palacio de Guevara), Mazarrón (new phone), La Unión (now at the Museo Minero) and San Javier (Plaza de España). Cartagena and San Pedro del Pinatar show no office until their official pages are readable; the Águilas information points (Calabardina, La Colonia, Las Delicias) and the La Manga points are not listed for the same reason.
+- **Summer health points**: the Servicio Murciano de Salud note of 30 June 2026 (`https://www.murciasalud.es/-/la-asistencia-sanitaria-de-la-región-de-murcia-se-refuerza-este-verano-con-455-médicos-más`), read on 2026-12-08. It names the stable coastal SUAP and UME by municipality and the summer reinforcements; only Los Alcázares (26 June to 18 October) and the Puerto de Mazarrón SVAE (to 1 September) carry their own dates, and the plan as a whole ran to 30 September 2026. The La Manga-Centro UME and the La Manga Norte SVAE are listed under both Cartagena and San Javier, because the note places them on La Manga without naming a municipality. Torre Pacheco is in the note but is not one of our municipalities. The Veneziola summer consultorio named in RPT-079 is not in the note and is left out. The note gives no addresses or phone numbers, so none are shown.
+- **Fiestas**: the three ITREM lists of fiestas declared of tourist interest (Internacional `DOCUMENTOS_4_1896.pdf`, Nacional `_1897.pdf`, Regional `_1899.pdf`, each "Actualizado: septiembre 2026"), linked from `https://www.itrem.es/itrem/fiestas_interes_turistico/`. The lists give the level but no gazette, so each declaration was located and read in the BOE or the BORM on 2026-12-08: 15 fiestas in seven municipalities; Mazarrón has none. `level` follows the ITREM list. Two fiestas on the Regional list were declared by the State as plain "Fiesta de Interés Turístico" and have no regional order in the BORM, so their reference is the BOE: Virgen del Carmen, San Pedro del Pinatar (BOE-A-1965-14675) and Semana de la Huerta, Los Alcázares (BOE-A-1986-1027, which omits "Internacional" from the name). The San Clemente order is headed 6 November 1995 but signed 16 November; the page cites the BORM issue, not the order date.
 
 ### Zones
 

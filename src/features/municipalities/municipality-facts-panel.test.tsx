@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { MunicipalityFactsPanel } from './municipality-facts-panel'
@@ -43,5 +43,61 @@ describe('MunicipalityFactsPanel', () => {
       <MunicipalityFactsPanel ineCode="00000" name="Nowhere" />,
     )
     expect(container.innerHTML).toBe('')
+  })
+
+  it('lists the summer urgent-care points with the dates the note gives', () => {
+    render(<MunicipalityFactsPanel ineCode="30902" name="Los Alcázares" />)
+    expect(
+      screen.getByRole('heading', {
+        name: 'Urgencias sanitarias en el verano de 2026',
+      }),
+    ).toBeTruthy()
+    expect(screen.getByText('UME de Los Alcázares')).toBeTruthy()
+    expect(
+      screen.getByText(/Del 26 de junio de 2026 al 18 de octubre de 2026\./),
+    ).toBeTruthy()
+    expect(
+      screen.getByText(/previsto hasta el 30 de septiembre de 2026/),
+    ).toBeTruthy()
+    expect(
+      screen
+        .getByRole('link', {
+          name: /Servicio Murciano de Salud, nota de prensa/,
+        })
+        .getAttribute('href'),
+    ).toMatch(/^https:\/\/www\.murciasalud\.es\//)
+  })
+
+  it('shows each fiesta with its level and the gazette that declared it', () => {
+    render(<MunicipalityFactsPanel ineCode="30035" name="San Javier" />)
+    const heading = screen.getByRole('heading', {
+      name: 'Fiestas de interés turístico',
+    })
+    const list = heading.parentElement
+    if (!list) throw new Error('The fiestas block has no container')
+    expect(
+      within(list)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual([
+      'Festival Internacional de Jazz de San JavierInterés Turístico NacionalDeclaración: BOE n.º 202, 21-08-2018',
+      'Festival de Teatro, Música y DanzaInterés Turístico RegionalDeclaración: BORM n.º 73, 28-03-1995',
+      'Romería de San Blas (Santiago de la Ribera)Interés Turístico RegionalDeclaración: BORM n.º 102, 5-05-2004',
+    ])
+    expect(
+      screen
+        .getByRole('link', { name: 'BOE n.º 202, 21-08-2018' })
+        .getAttribute('href'),
+    ).toBe('https://www.boe.es/buscar/doc.php?id=BOE-A-2018-11767')
+    expect(
+      screen.getByRole('link', { name: /Instituto de Turismo de la Región/ }),
+    ).toBeTruthy()
+  })
+
+  it('shows no fiestas block for Mazarrón, which has none declared', () => {
+    render(<MunicipalityFactsPanel ineCode="30026" name="Mazarrón" />)
+    expect(screen.getByText('35.449 habitantes')).toBeTruthy()
+    expect(screen.queryByText('Fiestas de interés turístico')).toBeNull()
+    expect(screen.queryByText(/Interés Turístico/)).toBeNull()
   })
 })

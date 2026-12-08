@@ -1,12 +1,14 @@
 ---
 id: TSK-203
 title: Fix: Marine-weather server function calls Open-Meteo without a timeout
-status: pending
+status: complete
 priority: P4
 tags: []
 created: 2026-12-08
 source: report/RPT-086
 depends-on: []
+started: 2026-12-08
+completed: 2026-12-08
 ---
 
 # Fix: Marine-weather server function calls Open-Meteo without a timeout
@@ -25,9 +27,9 @@ Import `withTimeout` lazily from `@/lib/beach-forecast` like `use-beach-status.t
 
 ## Acceptance Criteria
 
-- [ ] fetchMarineWeatherFn in src/features/beaches/use-beach-waves.ts wraps fetchMarineWeather in withTimeout and resolves to null on timeout or error
-- [ ] A unit test with a never-resolving fetchMarineWeather mock and fake timers shows the server function settles after the timeout
-- [ ] pnpm build, pnpm test and pnpm check pass
+- [x] fetchMarineWeatherFn in src/features/beaches/use-beach-waves.ts wraps fetchMarineWeather in withTimeout and resolves to null on timeout or error — evidence: src/features/beaches/use-beach-waves.ts handler returns withTimeout(fetchMarineWeather(...)).catch(() => null) (2026-12-08) (2026-12-08)
+- [x] A unit test with a never-resolving fetchMarineWeather mock and fake timers shows the server function settles after the timeout — evidence: pnpm vitest run src/features/beaches/use-beach-waves.test.ts → "resolves to null when Open-Meteo never answers" passes with fake timers and a never-settling mock (2026-12-08) (2026-12-08)
+- [x] pnpm build, pnpm test and pnpm check pass — evidence: pnpm check exit 0; pnpm test 94 files / 753 tests passed plus tz suite; pnpm build exit 0 (2026-12-08) (2026-12-08)
 
 ## Notes
 
@@ -36,3 +38,5 @@ Import `withTimeout` lazily from `@/lib/beach-forecast` like `use-beach-status.t
 ## Progress Log
 
 - [2026-12-08] Created
+- [2026-12-08] Started
+- [2026-12-08] Completed

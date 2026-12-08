@@ -1,0 +1,19 @@
+{
+  "line": "Cercanías Cartagena, línea 1 (Cartagena–Los Nietos)",
+  "operator": "Renfe",
+  "stationCount": 15,
+  "journeyMinutes": 33,
+  "trainsPerDirection": { "weekday": 22, "saturday": 14, "sunday": 13 },
+  "weekdayFirstFromCartagena": "6:25",
+  "weekdayLastFromLosNietos": "21:40",
+  "timetableFrom": "2026-12-08",
+  "timetableUntil": "2027-01-06",
+  "mapLabel": "Renfe, plano de Cercanías Cartagena (septiembre de 2025)",
+  "mapUrl": "https://www.renfe.com/content/dam/renfe-viajeros/cercanias/mapas/pdf/plano-cercanias-cartagena-sep2025.pdf",
+  "timetableLabel": "Renfe, horarios de Cercanías en datos abiertos (GTFS)",
+  "timetableUrl": "https://data.renfe.com/dataset/horarios-cercanias",
+  "beaches": {
+    "684": { "station": "Los Nietos Pescadería", "distanceMeters": 285 },
+    "530": { "station": "Los Nietos Pescadería", "distanceMeters": 1586 }
+  }
+}

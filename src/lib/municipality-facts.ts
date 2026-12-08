@@ -15,6 +15,36 @@ export type TouristHousing = {
   sharePercent: number
 }
 
+export type SummerHealthPoint = {
+  name: string
+  detail: string
+  /** ISO dates, only when the source gives them for this point */
+  from?: string
+  until?: string
+}
+
+export const FiestaLevel = {
+  INTERNACIONAL: 'internacional',
+  NACIONAL: 'nacional',
+  REGIONAL: 'regional',
+} as const
+export type FiestaLevel = (typeof FiestaLevel)[keyof typeof FiestaLevel]
+
+export type Fiesta = {
+  name: string
+  /** Level on the ITREM list the fiesta appears in */
+  level: FiestaLevel
+  /** Gazette issue that published the declaration */
+  reference: string
+  referenceUrl: string
+}
+
+export const fiestaLevelLabels: Record<FiestaLevel, string> = {
+  internacional: 'Interés Turístico Internacional',
+  nacional: 'Interés Turístico Nacional',
+  regional: 'Interés Turístico Regional',
+}
+
 export type MunicipalityFacts = {
   population?: { value: number; year: number }
   appraisedValue?: { eurPerM2: number; quarter: string }
@@ -22,6 +52,10 @@ export type MunicipalityFacts = {
   income?: { eurPerPerson: number; year: number }
   touristHousing?: TouristHousing & { period: string }
   touristOffices: TouristOffice[]
+  /** Urgent-care points of the summer plan, empty when the note names none */
+  summerHealth: SummerHealthPoint[]
+  /** Fiestas declared of tourist interest, empty when the lists name none */
+  fiestas: Fiesta[]
 }
 
 export type FactSources = {
@@ -36,6 +70,14 @@ export type FactSources = {
     nationalSharePercent: number
   }
   touristOfficesVerifiedOn: string
+  summerHealth: {
+    label: string
+    url: string
+    season: number
+    /** ISO date the summer plan as a whole ends */
+    planEndsOn: string
+  }
+  fiestas: { label: string; url: string; updated: string }
 }
 
 const populationValues: Record<string, number> = facts.population.values
@@ -45,6 +87,14 @@ const touristHousingValues: Record<string, TouristHousing> =
   facts.touristHousing.values
 const officeValues: Record<string, TouristOffice[]> =
   facts.touristOffices.values
+const summerHealthValues: Record<string, SummerHealthPoint[]> =
+  facts.summerHealth.values
+const isFiestaLevel = (level: string): level is FiestaLevel =>
+  Object.values<string>(FiestaLevel).includes(level)
+const fiestaEntries: Record<
+  string,
+  (Omit<Fiesta, 'level'> & { level: string })[]
+> = facts.fiestas.values
 
 export const factSources: FactSources = {
   population: {
@@ -69,7 +119,33 @@ export const factSources: FactSources = {
     nationalSharePercent: facts.touristHousing.nationalSharePercent,
   },
   touristOfficesVerifiedOn: facts.touristOffices.verifiedOn,
+  summerHealth: {
+    label: facts.summerHealth.source,
+    url: facts.summerHealth.sourceUrl,
+    season: facts.summerHealth.season,
+    planEndsOn: facts.summerHealth.planEndsOn,
+  },
+  fiestas: {
+    label: facts.fiestas.source,
+    url: facts.fiestas.sourceUrl,
+    updated: facts.fiestas.updated,
+  },
 }
+
+class UnknownFiestaLevelError extends Error {
+  constructor(name: string, level: string) {
+    super(`Unknown fiesta level "${level}" for "${name}"`)
+    this.name = 'UnknownFiestaLevelError'
+  }
+}
+
+const getFiestas = (ineCode: string): Fiesta[] =>
+  (fiestaEntries[ineCode] ?? []).map(({ level, ...fiesta }) => {
+    if (!isFiestaLevel(level)) {
+      throw new UnknownFiestaLevelError(fiesta.name, level)
+    }
+    return { ...fiesta, level }
+  })
 
 // Missing figures stay absent: the page shows nothing rather than an estimate
 export const getMunicipalityFacts = (ineCode: string): MunicipalityFacts => {
@@ -98,6 +174,8 @@ export const getMunicipalityFacts = (ineCode: string): MunicipalityFacts => {
           touristHousing: { ...housing, period: facts.touristHousing.period },
         }),
     touristOffices: officeValues[ineCode] ?? [],
+    summerHealth: summerHealthValues[ineCode] ?? [],
+    fiestas: getFiestas(ineCode),
   }
 }
 
@@ -118,3 +196,27 @@ export const formatEuros = (value: number): string =>
 
 export const formatPercent = (value: number): string =>
   `${value.toFixed(2).replace('.', ',')} %`
+
+const longDate = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+/** "18 de octubre de 2026" from an ISO date, the same in every time zone. */
+export const formatFactDate = (isoDate: string): string =>
+  longDate.format(new Date(`${isoDate}T00:00:00Z`))
+
+/** The dates the source gives for one point, or undefined when it gives none. */
+export const summerHealthPeriod = ({
+  from,
+  until,
+}: Pick<SummerHealthPoint, 'from' | 'until'>): string | undefined => {
+  if (from && until) {
+    return `Del ${formatFactDate(from)} al ${formatFactDate(until)}`
+  }
+  if (until) return `Hasta el ${formatFactDate(until)}`
+  if (from) return `Desde el ${formatFactDate(from)}`
+  return undefined
+}

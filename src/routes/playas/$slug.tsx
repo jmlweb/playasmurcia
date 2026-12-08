@@ -18,6 +18,7 @@ import { BeachHero } from '@/features/beaches/beach-hero'
 import { BeachRichText } from '@/features/beaches/beach-rich-text'
 import { CertificationsBadge } from '@/features/beaches/certifications-badge'
 import { ContactInfo } from '@/features/beaches/contact-info'
+import { Gr92Notice } from '@/features/beaches/gr92-notice'
 import { LocationMap } from '@/features/beaches/location-map'
 import { MarineReserveNotice } from '@/features/beaches/marine-reserve-notice'
 import { NearbyCarousel } from '@/features/beaches/nearby-carousel'
@@ -43,6 +44,7 @@ import { getMarineReserveForZone } from '@/lib/marine-reserves'
 import { getProtectedAreas } from '@/lib/protected-areas'
 import { generateBeachSchema } from '@/lib/schema'
 import { beachToSlug, municipalityToSlug } from '@/lib/slugs'
+import { getTrainAccess } from '@/lib/train-access'
 
 const SWIPE_THRESHOLD_PX = 48
 
@@ -275,6 +277,7 @@ function BeachPage() {
                 {marineReserve && (
                   <MarineReserveNotice reserve={marineReserve} />
                 )}
+                <Gr92Notice beachCode={beach.code} />
               </div>
             </section>
 
@@ -336,6 +339,7 @@ function BeachPage() {
               coordinates={beach.coordinates}
               nearestMarina={getNearestMarina(beach.coordinates)}
               postalCode={beach.postalCode}
+              trainAccess={getTrainAccess(beach.code)}
             />
 
             <ContactInfo

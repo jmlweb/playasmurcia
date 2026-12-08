@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { ChevronDownIcon } from '@/components/ui/icons'
 import { UNZONED_HEADING, zoneAnchorId } from '@/lib/zone-today'
 import { groupBeachesByZone } from '@/lib/zones'
 
@@ -9,8 +10,35 @@ type ZoneSectionsProps<T extends { code: string; zone?: string }> = {
   renderBeach: (beach: T) => ReactNode
 }
 
+/** Cards a long zone shows before the rest folds away */
+export const ZONE_PREVIEW_COUNT = 3
+/** Folding fewer cards than this saves less than the control costs */
+const MIN_FOLDED_COUNT = 3
+
 const countLabel = (count: number) =>
   count === 1 ? '1 playa' : `${count} playas`
+
+const gridClass =
+  'grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6'
+
+function BeachGrid<T extends { code: string }>({
+  beaches,
+  renderBeach,
+}: {
+  beaches: T[]
+  renderBeach: (beach: T) => ReactNode
+}) {
+  return (
+    <ul className={gridClass}>
+      {beaches.map((beach) => (
+        // grid stretches the card to the row height, like a direct grid child
+        <li key={beach.code} className="grid">
+          {renderBeach(beach)}
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 export function ZoneSections<T extends { code: string; zone?: string }>({
   beaches,
@@ -20,6 +48,15 @@ export function ZoneSections<T extends { code: string; zone?: string }>({
     <div className="space-y-12">
       {groupBeachesByZone(beaches).map(({ zone, beaches: zoneBeaches }) => {
         const headingId = zoneAnchorId(zone?.id)
+        const zoneName = zone?.name ?? UNZONED_HEADING
+        const isFolded =
+          zoneBeaches.length >= ZONE_PREVIEW_COUNT + MIN_FOLDED_COUNT
+        const previewBeaches = isFolded
+          ? zoneBeaches.slice(0, ZONE_PREVIEW_COUNT)
+          : zoneBeaches
+        const foldedBeaches = isFolded
+          ? zoneBeaches.slice(ZONE_PREVIEW_COUNT)
+          : []
         return (
           <section key={headingId} aria-labelledby={headingId}>
             <div className="mb-5 flex items-baseline gap-3">
@@ -28,20 +65,34 @@ export function ZoneSections<T extends { code: string; zone?: string }>({
                 className="text-2xl font-normal text-gray-900 max-lg:scroll-mt-14"
                 id={headingId}
               >
-                {zone?.name ?? UNZONED_HEADING}
+                {zoneName}
               </h2>
               <span className="text-sm text-gray-600">
                 {countLabel(zoneBeaches.length)}
               </span>
             </div>
-            <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6">
-              {zoneBeaches.map((beach) => (
-                // grid stretches the card to the row height, like a direct grid child
-                <li key={beach.code} className="grid">
-                  {renderBeach(beach)}
-                </li>
-              ))}
-            </ul>
+            <BeachGrid beaches={previewBeaches} renderBeach={renderBeach} />
+            {foldedBeaches.length > 0 && (
+              // Native disclosure: the folded beaches open without JavaScript
+              // and stay in the HTML for crawlers and find-in-page
+              <details className="group/zone mt-5 xl:mt-6">
+                <summary className="inline-flex min-h-11 list-none items-center gap-1.5 rounded-full border border-ocean-200 px-5 text-sm font-medium text-ocean-600 transition-colors hover:cursor-pointer hover:bg-ocean-50 hover:text-ocean-700 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:ring-offset-sand-50 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+                  <span className="group-open/zone:hidden">
+                    Ver {foldedBeaches.length} playas más de {zoneName}
+                  </span>
+                  <span className="hidden group-open/zone:inline">
+                    Ver menos playas de {zoneName}
+                  </span>
+                  <ChevronDownIcon className="h-4 w-4 shrink-0 group-open/zone:rotate-180 motion-safe:transition-transform" />
+                </summary>
+                <div className="mt-5 xl:mt-6">
+                  <BeachGrid
+                    beaches={foldedBeaches}
+                    renderBeach={renderBeach}
+                  />
+                </div>
+              </details>
+            )}
           </section>
         )
       })}
