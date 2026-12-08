@@ -6,13 +6,12 @@
 |--------|-------|
 | Pending | 7 |
 | Active | 0 |
-| Blocked | 2 |
-| Complete | 191 |
+| Blocked | 1 |
+| Complete | 192 |
 
 ## Active Tasks
 
 - TSK-194: Photos for the 55 beaches that still have none (P3) [BLOCKED: Needs a human with R2 access and photo licences: public/pictures is empty in a fresh clone (originals live only in R2), so pnpm score:picture-quality has no files to score; pnpm sync:pictures needs R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and rclone; non-Wikimedia sources (ITREM, municipal sites) need reuse permission obtained by a person; TSK-142 already used up Wikimedia Commons]
-- TSK-198: Fix unverified sunbeds and umbrellas services (P2) [BLOCKED: Criteria 3-4 need the production Turso migration run by hand with prod credentials (NODE_ENV=production pnpm tsx scripts/migrate-to-database.ts, then validate counts per LRN-046) and a check that /playas La Reya (code 648) no longer shows Hamacas; the unattended run has no prod access]
 
 ## Pending Tasks
 
@@ -32,6 +31,7 @@
 |----|-------|-----------|
 | TSK-191 | Mar Menor latest IEO-CSIC report card | 2026-12-08 |
 | TSK-197 | Paginate or collapse long municipality pages | 2026-12-08 |
+| TSK-198 | Fix unverified sunbeds and umbrellas services | 2026-12-08 |
 | TSK-202 | Fix: validate-beaches.js accepts non-integer municipality and sea indices | 2026-12-08 |
 | TSK-203 | Fix: Marine-weather server function calls Open-Meteo without a timeout | 2026-12-08 |
 | TSK-201 | Fix: COPLA batch flag fetch has no timeout, so a hung 112 feed stalls card flags and the home coast strip | 2026-12-05 |
@@ -39,4 +39,3 @@
 | TSK-199 | Fix: CI never runs validate-beaches.js, so invalid beach data deploys | 2026-11-29 |
 | TSK-196 | Cache card weather per coordinate instead of per set of beach codes | 2026-11-26 |
 | TSK-195 | Normalise the HTML cache key and cache 404s briefly | 2026-11-23 |
-| TSK-192 | Rewrite the 65 descriptions that quote the OSM length | 2026-11-15 |
