@@ -26,6 +26,7 @@ This document describes the data structure for beaches in the Region of Murcia, 
 | `beach-dimensions.json` | Official length and average width per beach from the ITREM sheet ("Características"), keyed by beach code (`{ officialLength?, officialWidth?, officialWidthRange?: [min, max], sourceUrl }`). Written by `scripts/fetch-itrem-dimensions.ts`; bundled by `src/lib/beach-dimensions.ts`; not migrated. `length` in `beaches.json` stays the OSM value | 154 codes |
 | `municipality-facts.json` | Official facts per municipality, keyed by INE code (see [Municipality facts](#municipality-facts)). Bundled by `src/lib/municipality-facts.ts` at build time; not migrated to the DB | 7 blocks |
 | `mar-menor-report.json` | The latest IEO-CSIC (BELICH) report on the Mar Menor: date, period, one-sentence conclusion and links (see [Mar Menor report](#mar-menor-report)). Bundled by `src/lib/mar-menor-report.ts` at build time; not migrated to the DB | 1 object |
+| `gr92.json` | GR-92 coastal trail: length, the nine stages and the beaches at stage points, from the ITREM guide (see [GR-92 trail](#gr-92-trail)). Bundled by `src/lib/gr92.ts` at build time; not migrated to the DB | 9 stages, 6 beaches |
 | `source/itrem-localities.json` | Raw ITREM locality labels per beach code, fetched on 2026-11-06 by `scripts/assign-zones.ts --fetch`. Evidence for `zone`; not migrated, not bundled | 193 codes |
 
 ## Data Sources
@@ -173,6 +174,21 @@ interface Sea {
 | `checkedOn` | ISO date the publications page was last checked for a newer report |
 
 No public real-time feed exists (RPT-079), so the card always names the report date and the check date.
+
+### GR-92 trail
+
+`data/gr92.json` holds the trail copy for `/gr-92` and the notices on beach pages.
+
+| Field | Meaning |
+| ----- | ------- |
+| `source`, `sourceUrl`, `sourceYear` | The ITREM brochure "Aventuras al aire libre" (`PTMDOC_1_1432016.pdf`, 2016), section "El sendero de la Costa Cálida" |
+| `stagesBy` | Who proposed the stage split (Natursport, as the guide says) |
+| `lengthText` | The guide's wording, "casi 180 km". The stages add up to 179.55 km. Never use the unsourced 163 km figure |
+| `start`, `end` | Trail ends in the region, as Spanish prose |
+| `stages` | `{ number, route, km, difficulty, duration }[]`, copied from the guide's table |
+| `beaches` | Beach code → one Spanish sentence on what the guide says of the trail there |
+
+Only beaches or localities the guide names as stage points get a notice: El Mojón (666), Estrella de Mar (570), Portmán (560), La Azohía (582), La Calera (524) and Cabezo de la Pelea (639). The guide's "Playa de la Hita" and "Playa El Arenal (Los Urrutias)" are not in `beaches.json` under those names; our "Playa El Arenal" (561) is in La Manga and our "Cala Cerrada" (658) is in Cabo Tiñoso, so neither is linked. Keep the code order of `gr92BeachCodes` in `src/lib/gr92.ts` in step with this map.
 
 ### Municipality facts
 

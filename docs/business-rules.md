@@ -219,6 +219,10 @@ The municipality page shows a "Datos de <municipio>" panel above the beaches: po
 
 `/colecciones/mar-menor` shows, after the beaches, an "Estado del Mar Menor" card with the latest IEO-CSIC (BELICH) report: its date, the period covered, one sentence paraphrasing the report's conclusion and the link to the PDF. The site never states the lagoon's condition on its own authority and never presents the card as live data: it names the report date and the day the publications page was last checked. Refresh the copy with each new report ([development.md](./development.md)).
 
+## GR-92 Trail
+
+`/gr-92` publishes the GR-92 in the region as "casi 180 km" in 9 stages from El Mojón to Cala Cerrada, with each stage's distance, difficulty and time. Length and stages are cited to the ITREM guide, and the stage split is attributed to Natursport, as the guide does. The 163 km figure found elsewhere has no source and must not be used. A beach page shows a "Sendero GR-92" notice linking to `/gr-92` only when the guide names that beach or its locality as a stage point; the site does not infer which other beaches the trail passes.
+
 ## Municipality Order
 
 Every municipality list (home, `/municipios`, header and footer navigation) is alphabetical by name, using `Intl.Collator('es')` through `sortMunicipalitiesAlphabetically` in `src/lib/nav-builders.ts`. Accented initials sort with their base letter (Águilas first). Decision 2026-11-07: the earlier north-to-south coast order was hard to scan. Zones inside one municipality keep their coastal order (`data/zones.json`); that is a separate rule.

@@ -1,0 +1,82 @@
+{
+  "source": "Instituto de Turismo de la Región de Murcia, folleto «Aventuras al aire libre», apartado «El sendero de la Costa Cálida»",
+  "sourceUrl": "https://www.murciaturistica.es/webs/murciaturistica/folletos/1/PTMDOC_1_1432016.pdf",
+  "sourceYear": 2016,
+  "stagesBy": "Natursport",
+  "lengthText": "casi 180 km",
+  "start": "playa del Mojón, en San Pedro del Pinatar",
+  "end": "Cala Cerrada, en Águilas",
+  "stages": [
+    {
+      "number": 1,
+      "route": "Playa del Mojón (San Pedro del Pinatar) – Playa de la Hita y Punta Calera (Los Alcázares y Los Narejos)",
+      "km": 14.6,
+      "difficulty": "Baja",
+      "duration": "3:40 h"
+    },
+    {
+      "number": 2,
+      "route": "Playa de la Hita y Punta Calera (Los Alcázares y Los Narejos) – Urbanización Estrella de Mar y playa El Arenal (Los Urrutias, Cartagena)",
+      "km": 12.3,
+      "difficulty": "Baja",
+      "duration": "3:17 h"
+    },
+    {
+      "number": 3,
+      "route": "Playa El Arenal (Los Urrutias, Cartagena) – Cabo de Palos – Portmán",
+      "km": 37.9,
+      "difficulty": "Baja-media",
+      "duration": "12:56 h"
+    },
+    {
+      "number": 4,
+      "route": "Portmán – Cuatro Caminos (Tentegorra, Cartagena)",
+      "km": 26.9,
+      "difficulty": "Alta",
+      "duration": "8:50 h"
+    },
+    {
+      "number": 5,
+      "route": "Cuatro Caminos (Tentegorra, Cartagena) – La Azohía (Cartagena)",
+      "km": 31.9,
+      "difficulty": "Alta",
+      "duration": "11:25 h"
+    },
+    {
+      "number": 6,
+      "route": "La Azohía (Cartagena) – Playa de la Calera (Isla Plana) – Punta Benza (Mazarrón)",
+      "km": 17.4,
+      "difficulty": "Baja",
+      "duration": "4:25 h"
+    },
+    {
+      "number": 7,
+      "route": "Punta Benza (Mazarrón) – Playa Cabezo de la Pelea (Cañada de Gallego, Mazarrón) – Punta del Siscal (Lorca)",
+      "km": 10.75,
+      "difficulty": "Baja",
+      "duration": "2:40 h"
+    },
+    {
+      "number": 8,
+      "route": "Punta del Siscal (Lorca) – Cabo Cope (Águilas)",
+      "km": 16.7,
+      "difficulty": "Baja",
+      "duration": "4:10 h"
+    },
+    {
+      "number": 9,
+      "route": "Cabo Cope (Águilas) – Cala Cerrada (Águilas)",
+      "km": 11.1,
+      "difficulty": "Baja",
+      "duration": "2:25 h"
+    }
+  ],
+  "beaches": {
+    "666": "Aquí empieza la etapa 1 del sendero en la Región de Murcia.",
+    "570": "La etapa 2 termina y la 3 empieza en Los Urrutias, entre la urbanización Estrella de Mar y la playa El Arenal.",
+    "560": "En Portmán termina la etapa 3 y empieza la 4.",
+    "582": "En La Azohía termina la etapa 5 y empieza la 6.",
+    "524": "La etapa 6 pasa por esta playa, entre La Azohía y Punta Benza.",
+    "639": "La etapa 7 pasa por esta playa, entre Punta Benza y Punta del Siscal."
+  }
+}

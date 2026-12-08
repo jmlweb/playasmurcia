@@ -85,6 +85,7 @@ playasmurcia/
 │   │   ├── security-headers.ts  # Response security headers + CSP
 │   │   ├── cn.ts           # clsx + tailwind-merge helper
 │   │   ├── slugs.ts        # Slug generation
+│   │   ├── gr92.ts            # GR-92 trail stages and beach notes from data/gr92.json
 │   │   ├── mar-menor-report.ts # Latest IEO-CSIC Mar Menor report from data/mar-menor-report.json
 │   │   ├── municipality-facts.ts # Population, appraised value and tourist offices from data/municipality-facts.json
 │   │   ├── zones.ts        # Beach zones from data/zones.json: lookup, ITREM label mapping, grouping
@@ -129,6 +130,7 @@ TanStack Router — files under `src/routes/`:
 | `/municipios/:slug`  | `municipios/$slug.tsx`  | Beaches in one municipality                     |
 | `/colecciones`       | `colecciones/index.tsx` | Thematic collections index                      |
 | `/colecciones/:slug` | `colecciones/$slug.tsx` | One collection                                  |
+| `/gr-92`             | `gr-92.tsx`             | GR-92 coastal trail: length, stages and sources |
 | any unmatched URL    | `$.tsx`                 | 404 with its own title                          |
 
 Root layout in `__root.tsx` provides document shell, meta, and global styles.
@@ -257,6 +259,8 @@ Runtime reads use a network-accessible libSQL URL (`TURSO_DATABASE_URL` / `DATAB
 Authoritative **editorial source** for bulk fields; after edits, run migration so Turso stays in sync. Schemas: [data-schema.md](./data-schema.md).
 
 Exception: `data/certification-seasons.json` is not migrated. `src/lib/certification-seasons.ts` imports it statically (`resolveJsonModule`), so a new season year ships with the next deploy without a DB migration.
+
+`data/gr92.json` is bundled by `src/lib/gr92.ts`; `src/routes/gr-92.tsx` renders the trail page and `src/features/beaches/gr92-notice.tsx` the notice on the beaches at stage points. `scripts/generate-sitemap.ts` lists `/gr-92`.
 
 `data/mar-menor-report.json` is bundled by `src/lib/mar-menor-report.ts` and rendered by `src/features/collections/mar-menor-report-card.tsx` on `/colecciones/mar-menor` only.
 

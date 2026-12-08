@@ -18,6 +18,7 @@ import { BeachHero } from '@/features/beaches/beach-hero'
 import { BeachRichText } from '@/features/beaches/beach-rich-text'
 import { CertificationsBadge } from '@/features/beaches/certifications-badge'
 import { ContactInfo } from '@/features/beaches/contact-info'
+import { Gr92Notice } from '@/features/beaches/gr92-notice'
 import { LocationMap } from '@/features/beaches/location-map'
 import { MarineReserveNotice } from '@/features/beaches/marine-reserve-notice'
 import { NearbyCarousel } from '@/features/beaches/nearby-carousel'
@@ -275,6 +276,7 @@ function BeachPage() {
                 {marineReserve && (
                   <MarineReserveNotice reserve={marineReserve} />
                 )}
+                <Gr92Notice beachCode={beach.code} />
               </div>
             </section>
 

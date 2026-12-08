@@ -60,6 +60,12 @@ async function generateSitemap() {
     <priority>0.7</priority>
   </url>`,
     ),
+    `  <url>
+    <loc>${BASE_URL}/gr-92</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>`,
     ...beaches.map(
       (beach) => `  <url>
     <loc>${BASE_URL}/playas/${beachToSlug(beach)}</loc>
