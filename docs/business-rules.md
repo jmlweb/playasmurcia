@@ -223,6 +223,10 @@ The municipality page shows a "Datos de <municipio>" panel above the beaches: po
 
 `/gr-92` publishes the GR-92 in the region as "casi 180 km" in 9 stages from El Mojón to Cala Cerrada, with each stage's distance, difficulty and time. Length and stages are cited to the ITREM guide, and the stage split is attributed to Natursport, as the guide does. The 163 km figure found elsewhere has no source and must not be used. A beach page shows a "Sendero GR-92" notice linking to `/gr-92` only when the guide names that beach or its locality as a stage point; the site does not infer which other beaches the trail passes.
 
+## Train Access
+
+Beach pages near the Los Nietos stations show an "En tren" note under the directions: the nearest station of Renfe Cercanías Cartagena line 1, the straight-line distance, the 15 stations, the journey time and the trains per direction by day type. Frequency is stated only as counted in the Renfe GTFS, with the dates the feed covers, and the note cites the Renfe map and the Renfe open-data timetable. Refresh with `scripts/cercanias-cartagena-timetable.ts` ([development.md](./development.md)).
+
 ## Municipality Order
 
 Every municipality list (home, `/municipios`, header and footer navigation) is alphabetical by name, using `Intl.Collator('es')` through `sortMunicipalitiesAlphabetically` in `src/lib/nav-builders.ts`. Accented initials sort with their base letter (Águilas first). Decision 2026-11-07: the earlier north-to-south coast order was hard to scan. Zones inside one municipality keep their coastal order (`data/zones.json`); that is a separate rule.

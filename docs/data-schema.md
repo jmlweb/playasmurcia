@@ -27,6 +27,7 @@ This document describes the data structure for beaches in the Region of Murcia, 
 | `municipality-facts.json` | Official facts per municipality, keyed by INE code (see [Municipality facts](#municipality-facts)). Bundled by `src/lib/municipality-facts.ts` at build time; not migrated to the DB | 7 blocks |
 | `mar-menor-report.json` | The latest IEO-CSIC (BELICH) report on the Mar Menor: date, period, one-sentence conclusion and links (see [Mar Menor report](#mar-menor-report)). Bundled by `src/lib/mar-menor-report.ts` at build time; not migrated to the DB | 1 object |
 | `gr92.json` | GR-92 coastal trail: length, the nine stages and the beaches at stage points, from the ITREM guide (see [GR-92 trail](#gr-92-trail)). Bundled by `src/lib/gr92.ts` at build time; not migrated to the DB | 9 stages, 6 beaches |
+| `train-access.json` | Renfe Cercanías Cartagena line 1: stations, journey time, trains per day and the beaches near its Mar Menor stations (see [Train access](#train-access)). Bundled by `src/lib/train-access.ts` at build time; not migrated to the DB | 2 beaches |
 | `source/itrem-localities.json` | Raw ITREM locality labels per beach code, fetched on 2026-11-06 by `scripts/assign-zones.ts --fetch`. Evidence for `zone`; not migrated, not bundled | 193 codes |
 
 ## Data Sources
@@ -189,6 +190,23 @@ No public real-time feed exists (RPT-079), so the card always names the report d
 | `beaches` | Beach code → one Spanish sentence on what the guide says of the trail there |
 
 Only beaches or localities the guide names as stage points get a notice: El Mojón (666), Estrella de Mar (570), Portmán (560), La Azohía (582), La Calera (524) and Cabezo de la Pelea (639). The guide's "Playa de la Hita" and "Playa El Arenal (Los Urrutias)" are not in `beaches.json` under those names; our "Playa El Arenal" (561) is in La Manga and our "Cala Cerrada" (658) is in Cabo Tiñoso, so neither is linked. Keep the code order of `gr92BeachCodes` in `src/lib/gr92.ts` in step with this map.
+
+### Train access
+
+`data/train-access.json` describes Renfe Cercanías Cartagena line 1 (Cartagena–Los Nietos) for the beach pages near its Mar Menor stations.
+
+| Field | Meaning |
+| ----- | ------- |
+| `line`, `operator` | Line name as shown, and Renfe |
+| `stationCount` | 15, on the Renfe map of September 2025 and in the GTFS |
+| `journeyMinutes` | End-to-end time in the GTFS |
+| `trainsPerDirection` | Trains each way on a working day, a Saturday and a Sunday, counted in the GTFS |
+| `weekdayFirstFromCartagena`, `weekdayLastFromLosNietos` | First and last working-day departures in the GTFS |
+| `timetableFrom`, `timetableUntil` | ISO dates the GTFS feed covers; shown on the page so the frequency reads as dated |
+| `mapLabel`, `mapUrl`, `timetableLabel`, `timetableUrl` | The two Renfe sources cited |
+| `beaches` | Beach code → `{ station, distanceMeters }`: nearest Mar Menor station and the straight-line distance from the beach coordinates |
+
+Every figure comes from `scripts/cercanias-cartagena-timetable.ts`, never from memory or third-party sites. Only Playa Los Nietos (684, about 300 m) and Playa de Islas Menores (530, about 1.6 km) are within 2.5 km of a station. The `access` copy in `beaches.json` is unchanged, so no DB migration is needed.
 
 ### Municipality facts
 

@@ -87,6 +87,7 @@ playasmurcia/
 │   │   ├── slugs.ts        # Slug generation
 │   │   ├── gr92.ts            # GR-92 trail stages and beach notes from data/gr92.json
 │   │   ├── mar-menor-report.ts # Latest IEO-CSIC Mar Menor report from data/mar-menor-report.json
+│   │   ├── train-access.ts    # Cercanías Cartagena line 1 for beaches near its stations, from data/train-access.json
 │   │   ├── municipality-facts.ts # Population, appraised value and tourist offices from data/municipality-facts.json
 │   │   ├── zones.ts        # Beach zones from data/zones.json: lookup, ITREM label mapping, grouping
 │   │   ├── status-styles.ts     # Badge Tailwind class maps
@@ -261,6 +262,8 @@ Authoritative **editorial source** for bulk fields; after edits, run migration s
 Exception: `data/certification-seasons.json` is not migrated. `src/lib/certification-seasons.ts` imports it statically (`resolveJsonModule`), so a new season year ships with the next deploy without a DB migration.
 
 `data/gr92.json` is bundled by `src/lib/gr92.ts`; `src/routes/gr-92.tsx` renders the trail page and `src/features/beaches/gr92-notice.tsx` the notice on the beaches at stage points. `scripts/generate-sitemap.ts` lists `/gr-92`.
+
+`data/train-access.json` is bundled by `src/lib/train-access.ts` and rendered by `src/features/beaches/train-access-notice.tsx` inside the "Cómo llegar" section.
 
 `data/mar-menor-report.json` is bundled by `src/lib/mar-menor-report.ts` and rendered by `src/features/collections/mar-menor-report-card.tsx` on `/colecciones/mar-menor` only.
 

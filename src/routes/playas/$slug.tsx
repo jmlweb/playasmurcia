@@ -44,6 +44,7 @@ import { getMarineReserveForZone } from '@/lib/marine-reserves'
 import { getProtectedAreas } from '@/lib/protected-areas'
 import { generateBeachSchema } from '@/lib/schema'
 import { beachToSlug, municipalityToSlug } from '@/lib/slugs'
+import { getTrainAccess } from '@/lib/train-access'
 
 const SWIPE_THRESHOLD_PX = 48
 
@@ -338,6 +339,7 @@ function BeachPage() {
               coordinates={beach.coordinates}
               nearestMarina={getNearestMarina(beach.coordinates)}
               postalCode={beach.postalCode}
+              trainAccess={getTrainAccess(beach.code)}
             />
 
             <ContactInfo

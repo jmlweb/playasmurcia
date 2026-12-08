@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 
 import type { AccessRestriction } from '@/lib/beach-notices'
 import type { NearestMarina } from '@/lib/marinas'
+import type { TrainAccess } from '@/lib/train-access'
 
 import { BeachRichText } from '@/features/beaches/beach-rich-text'
 import {
@@ -13,6 +14,7 @@ import { MAPBOX_STYLE } from '@/features/beaches/map-style'
 import { formatDistance } from '@/lib/geo'
 
 import { AccessRestrictionNotice } from './access-restriction-notice'
+import { TrainAccessNotice } from './train-access-notice'
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN
 
@@ -29,6 +31,8 @@ type LocationMapProps = {
   postalCode?: string
   /** Published summer vehicle limits, shown under the directions */
   accessRestriction?: AccessRestriction
+  /** Train line with a station near the beach */
+  trainAccess?: TrainAccess
   /** Straight-line nearest leisure port, for visitors arriving by boat */
   nearestMarina?: NearestMarina
 }
@@ -130,6 +134,7 @@ export function LocationMap({
   address,
   postalCode,
   accessRestriction,
+  trainAccess,
   nearestMarina,
 }: LocationMapProps) {
   const [lat, lng] = coordinates
@@ -153,6 +158,11 @@ export function LocationMap({
       {accessRestriction && (
         <div className="mb-6">
           <AccessRestrictionNotice restriction={accessRestriction} />
+        </div>
+      )}
+      {trainAccess && (
+        <div className="mb-6">
+          <TrainAccessNotice trainAccess={trainAccess} />
         </div>
       )}
       {(address !== undefined || postalCode !== undefined) && (
