@@ -42,6 +42,7 @@ describe('getMunicipalityFacts', () => {
     expect(getMunicipalityFacts('00000')).toEqual({
       touristOffices: [],
       summerHealth: [],
+      fiestas: [],
     })
   })
 })
@@ -92,5 +93,27 @@ describe('summer health points', () => {
         expect(point.detail.trim()).not.toBe('')
       }
     }
+  })
+})
+
+describe('fiestas', () => {
+  it('gives every fiesta a known level and an official gazette link', () => {
+    const fiestas = municipalities.flatMap(
+      ({ id }) => getMunicipalityFacts(id).fiestas,
+    )
+    expect(fiestas).toHaveLength(15)
+    for (const fiesta of fiestas) {
+      expect(['internacional', 'nacional', 'regional']).toContain(fiesta.level)
+      expect(fiesta.reference).toMatch(
+        /^(BOE|BORM) n\.º \d+, \d{1,2}-\d{2}-\d{4}$/,
+      )
+      expect(fiesta.referenceUrl).toMatch(
+        /^https:\/\/www\.(boe\.es\/buscar\/doc\.php\?id=BOE-A-\d{4}-\d+|borm\.es\/services\/anuncio\/\d+\/pdf)$/,
+      )
+    }
+  })
+
+  it('lists none for Mazarrón', () => {
+    expect(getMunicipalityFacts('30026').fiestas).toEqual([])
   })
 })

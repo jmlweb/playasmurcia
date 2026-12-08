@@ -272,5 +272,116 @@
         }
       ]
     }
+  },
+  "fiestas": {
+    "source": "Instituto de Turismo de la Región de Murcia, listas de fiestas declaradas de interés turístico",
+    "sourceUrl": "https://www.itrem.es/itrem/fiestas_interes_turistico/",
+    "updated": "septiembre de 2026",
+    "values": {
+      "30003": [
+        {
+          "name": "Carnaval",
+          "level": "internacional",
+          "reference": "BOE n.º 31, 5-02-2015",
+          "referenceUrl": "https://www.boe.es/buscar/doc.php?id=BOE-A-2015-1086"
+        }
+      ],
+      "30016": [
+        {
+          "name": "Semana Santa",
+          "level": "internacional",
+          "reference": "BOE n.º 305, 22-12-2005",
+          "referenceUrl": "https://www.boe.es/buscar/doc.php?id=BOE-A-2005-21086"
+        },
+        {
+          "name": "Carthagineses y Romanos",
+          "level": "internacional",
+          "reference": "BOE n.º 152, 27-06-2017",
+          "referenceUrl": "https://www.boe.es/buscar/doc.php?id=BOE-A-2017-7373"
+        },
+        {
+          "name": "Carnavales",
+          "level": "regional",
+          "reference": "BORM n.º 102, 5-05-1993",
+          "referenceUrl": "https://www.borm.es/services/anuncio/573372/pdf"
+        }
+      ],
+      "30024": [
+        {
+          "name": "Semana Santa",
+          "level": "internacional",
+          "reference": "BOE n.º 53, 2-03-2007",
+          "referenceUrl": "https://www.boe.es/buscar/doc.php?id=BOE-A-2007-4443"
+        },
+        {
+          "name": "Fiestas de San Clemente",
+          "level": "regional",
+          "reference": "BORM n.º 286, 13-12-1995",
+          "referenceUrl": "https://www.borm.es/services/anuncio/519267/pdf"
+        }
+      ],
+      "30035": [
+        {
+          "name": "Festival Internacional de Jazz de San Javier",
+          "level": "nacional",
+          "reference": "BOE n.º 202, 21-08-2018",
+          "referenceUrl": "https://www.boe.es/buscar/doc.php?id=BOE-A-2018-11767"
+        },
+        {
+          "name": "Festival de Teatro, Música y Danza",
+          "level": "regional",
+          "reference": "BORM n.º 73, 28-03-1995",
+          "referenceUrl": "https://www.borm.es/services/anuncio/506364/pdf"
+        },
+        {
+          "name": "Romería de San Blas (Santiago de la Ribera)",
+          "level": "regional",
+          "reference": "BORM n.º 102, 5-05-2004",
+          "referenceUrl": "https://www.borm.es/services/anuncio/27082/pdf"
+        }
+      ],
+      "30036": [
+        {
+          "name": "Fiestas de la Virgen del Carmen",
+          "level": "regional",
+          "reference": "BOE n.º 179, 28-07-1965",
+          "referenceUrl": "https://www.boe.es/buscar/doc.php?id=BOE-A-1965-14675"
+        },
+        {
+          "name": "Semana Santa del Mar Menor",
+          "level": "regional",
+          "reference": "BORM n.º 102, 5-05-1993",
+          "referenceUrl": "https://www.borm.es/services/anuncio/573373/pdf"
+        }
+      ],
+      "30041": [
+        {
+          "name": "Festival del Cante de las Minas",
+          "level": "internacional",
+          "reference": "BOE n.º 283, 27-11-2006",
+          "referenceUrl": "https://www.boe.es/buscar/doc.php?id=BOE-A-2006-20641"
+        },
+        {
+          "name": "Procesión del Cristo de los Mineros",
+          "level": "regional",
+          "reference": "BORM n.º 73, 28-03-1995",
+          "referenceUrl": "https://www.borm.es/services/anuncio/506357/pdf"
+        }
+      ],
+      "30902": [
+        {
+          "name": "Semana Internacional de la Huerta",
+          "level": "regional",
+          "reference": "BOE n.º 12, 14-01-1986",
+          "referenceUrl": "https://www.boe.es/buscar/doc.php?id=BOE-A-1986-1027"
+        },
+        {
+          "name": "Incursiones Berberiscas en el Mar Menor",
+          "level": "regional",
+          "reference": "BORM n.º 75, 1-04-2026",
+          "referenceUrl": "https://www.borm.es/services/anuncio/842079/pdf"
+        }
+      ]
+    }
   }
 }

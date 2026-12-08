@@ -1,5 +1,6 @@
 import {
   factSources,
+  fiestaLevelLabels,
   formatEurPerM2,
   formatEuros,
   formatFactDate,
@@ -28,6 +29,7 @@ export function MunicipalityFactsPanel({
     touristHousing,
     touristOffices,
     summerHealth,
+    fiestas,
   } = getMunicipalityFacts(ineCode)
   if (
     !population &&
@@ -35,7 +37,8 @@ export function MunicipalityFactsPanel({
     !income &&
     !touristHousing &&
     touristOffices.length === 0 &&
-    summerHealth.length === 0
+    summerHealth.length === 0 &&
+    fiestas.length === 0
   ) {
     return null
   }
@@ -173,6 +176,50 @@ export function MunicipalityFactsPanel({
           <p className="mt-2 text-xs text-gray-600">
             Datos comprobados en la web oficial del ayuntamiento el{' '}
             {factSources.touristOfficesVerifiedOn}.
+          </p>
+        </div>
+      )}
+      {fiestas.length > 0 && (
+        <div className="mt-6">
+          <h3 className="mb-2 text-base font-medium text-gray-900">
+            Fiestas de interés turístico
+          </h3>
+          <ul className="space-y-2 text-sm text-gray-700">
+            {fiestas.map((fiesta) => (
+              <li key={fiesta.name}>
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="font-medium text-gray-900">
+                    {fiesta.name}
+                  </span>
+                  <span className="rounded-full border border-ocean-200 bg-ocean-50 px-2 py-0.5 text-xs font-medium text-ocean-800">
+                    {fiestaLevelLabels[fiesta.level]}
+                  </span>
+                </span>
+                <span className="block text-xs text-gray-600">
+                  Declaración:{' '}
+                  <a
+                    className={linkClass}
+                    href={fiesta.referenceUrl}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    {fiesta.reference}
+                  </a>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-gray-600">
+            Fuente:{' '}
+            <a
+              className={linkClass}
+              href={factSources.fiestas.url}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              {factSources.fiestas.label}
+            </a>{' '}
+            (actualizadas en {factSources.fiestas.updated}).
           </p>
         </div>
       )}
