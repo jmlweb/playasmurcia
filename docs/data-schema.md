@@ -24,7 +24,7 @@ This document describes the data structure for beaches in the Region of Murcia, 
 | `marine-reserves.json` | Marine reserves shown at zone level (`zones` lists the zone ids): area, creation year, summary, integral zone and the diving authorisation rule, with sources. Bundled by `src/lib/marine-reserves.ts`; not migrated | 1 reserve |
 | `protected-areas.json` | Natura 2000 sites (EEA, end-2024 release) and regional Espacios Naturales Protegidos (CARM WFS) within 200 m of each beach, keyed by beach code (`{ natura2000: [{ code, name, type }], regional: [{ code, name, figure, norm }] }`). Written by `scripts/fetch-protected-areas.ts`; bundled by `src/lib/protected-areas.ts`, which also marks the marine-only sites; not migrated | 158 codes |
 | `beach-dimensions.json` | Official length and average width per beach from the ITREM sheet ("Características"), keyed by beach code (`{ officialLength?, officialWidth?, officialWidthRange?: [min, max], sourceUrl }`). Written by `scripts/fetch-itrem-dimensions.ts`; bundled by `src/lib/beach-dimensions.ts`; not migrated. `length` in `beaches.json` stays the OSM value | 154 codes |
-| `municipality-facts.json` | Official facts per municipality, keyed by INE code (see [Municipality facts](#municipality-facts)). Bundled by `src/lib/municipality-facts.ts` at build time; not migrated to the DB | 5 blocks |
+| `municipality-facts.json` | Official facts per municipality, keyed by INE code (see [Municipality facts](#municipality-facts)). Bundled by `src/lib/municipality-facts.ts` at build time; not migrated to the DB | 6 blocks |
 | `mar-menor-report.json` | The latest IEO-CSIC (BELICH) report on the Mar Menor: date, period, one-sentence conclusion and links (see [Mar Menor report](#mar-menor-report)). Bundled by `src/lib/mar-menor-report.ts` at build time; not migrated to the DB | 1 object |
 | `source/itrem-localities.json` | Raw ITREM locality labels per beach code, fetched on 2026-11-06 by `scripts/assign-zones.ts --fetch`. Evidence for `zone`; not migrated, not bundled | 193 codes |
 
@@ -176,7 +176,7 @@ No public real-time feed exists (RPT-079), so the card always names the report d
 
 ### Municipality facts
 
-`data/municipality-facts.json` has five blocks. Each `values` map is keyed by the 5-digit INE code from `municipalities.json`. A municipality without a key shows nothing for that block (no estimate).
+`data/municipality-facts.json` has six blocks. Each `values` map is keyed by the 5-digit INE code from `municipalities.json`. A municipality without a key shows nothing for that block (no estimate).
 
 ```typescript
 {
@@ -220,12 +220,24 @@ No public real-time feed exists (RPT-079), so the card always names the report d
       { name: string; address: string; phone: string; url: string }[]
     >
   }
+  summerHealth: {
+    source: string
+    sourceUrl: string
+    season: number // Summer the plan belongs to
+    publishedOn: string // ISO date of the note
+    planEndsOn: string // ISO date the summer plan as a whole ends
+    values: Record<
+      string,
+      { name: string; detail: string; from?: string; until?: string }[] // from/until only when the note dates that point
+    >
+  }
 }
 ```
 
 - **Population**: INE table 2883, 1 January 2025, all 8 municipalities. API: `https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/2883?tip=AM&nult=1` (series "<Municipality>. Total. Total habitantes. Personas.").
 - **Appraised value**: mean appraised value of free-market housing ("Total vivienda libre" block only, not "up to 5 years old"), Ministry of Transport, published by CREM (`sec71.pdf`), Q2 2026. Only Águilas, Cartagena, Lorca, Mazarrón and San Javier appear in the table; San Pedro del Pinatar, La Unión and Los Alcázares have no figure. It is municipality-wide, so Lorca's value mostly reflects inland housing. It is not a median or a sale price, and the page says so. Notarial (Penotariado) data is excluded: no documented API or reuse terms.
 - **Tourist offices**: the CARM open dataset `OficinasdeTurismo.json` (22 entries for our municipalities, last updated Feb 2024) was only a lead. On 2026-11-07 each office was re-checked on the municipality's own site and the file stores the current values. The dataset was stale for Lorca (moved to Palacio de Guevara), Mazarrón (new phone), La Unión (now at the Museo Minero) and San Javier (Plaza de España). Cartagena and San Pedro del Pinatar show no office until their official pages are readable; the Águilas information points (Calabardina, La Colonia, Las Delicias) and the La Manga points are not listed for the same reason.
+- **Summer health points**: the Servicio Murciano de Salud note of 30 June 2026 (`https://www.murciasalud.es/-/la-asistencia-sanitaria-de-la-región-de-murcia-se-refuerza-este-verano-con-455-médicos-más`), read on 2026-12-08. It names the stable coastal SUAP and UME by municipality and the summer reinforcements; only Los Alcázares (26 June to 18 October) and the Puerto de Mazarrón SVAE (to 1 September) carry their own dates, and the plan as a whole ran to 30 September 2026. The La Manga-Centro UME and the La Manga Norte SVAE are listed under both Cartagena and San Javier, because the note places them on La Manga without naming a municipality. Torre Pacheco is in the note but is not one of our municipalities. The Veneziola summer consultorio named in RPT-079 is not in the note and is left out. The note gives no addresses or phone numbers, so none are shown.
 
 ### Zones
 

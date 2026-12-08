@@ -233,7 +233,7 @@ Edited by hand, no script. Monthly, and after any heavy rain on the Campo de Car
 
 #### Municipality facts (`data/municipality-facts.json`)
 
-Edited by hand, no script. Yearly: refetch `https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/2883?tip=AM&nult=1` and update `population`. Quarterly: update `appraisedValue` from the CREM `sec71.pdf` ("Total vivienda libre" block). Offices: re-check each municipality's site. The file ships with the next deploy; no DB migration. Details: [data-schema.md](./data-schema.md#municipality-facts).
+Edited by hand, no script. Each summer, when the Servicio Murciano de Salud publishes its summer plan note (end of June): replace the `summerHealth` block (`season`, `publishedOn`, `planEndsOn`, `sourceUrl` and the points per municipality), keeping only what the note says. Yearly: refetch `https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/2883?tip=AM&nult=1` and update `population`. Quarterly: update `appraisedValue` from the CREM `sec71.pdf` ("Total vivienda libre" block). Offices: re-check each municipality's site. The file ships with the next deploy; no DB migration. Details: [data-schema.md](./data-schema.md#municipality-facts).
 
 #### Beach zones (`assign-zones.ts`)
 

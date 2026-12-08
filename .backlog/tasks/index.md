@@ -4,10 +4,10 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 7 |
+| Pending | 6 |
 | Active | 0 |
 | Blocked | 1 |
-| Complete | 192 |
+| Complete | 193 |
 
 ## Active Tasks
 
@@ -22,13 +22,13 @@
 | TSK-186 | GR-92 Costa Cálida trail: length and stages copy | P4 | content, data | 2026-11-08 |
 | TSK-187 | Cercanías Cartagena line 1 stations near Mar Menor beaches | P4 | data, access | 2026-11-08 |
 | TSK-188 | Lifeguard season per beach from the COPLA 2025 BORM annex | P4 | data, beach-status | 2026-11-08 |
-| TSK-189 | Coastal summer health points (SUAP, UME, SVAE) 2026 | P4 | data, external-source | 2026-11-08 |
 | TSK-190 | Monthly sea temperature normals from Copernicus Marine | P4 | data, weather, external-source | 2026-11-08 |
 
 ## Recently Completed
 
 | ID | Title | Completed |
 |----|-------|-----------|
+| TSK-189 | Coastal summer health points (SUAP, UME, SVAE) 2026 | 2026-12-08 |
 | TSK-191 | Mar Menor latest IEO-CSIC report card | 2026-12-08 |
 | TSK-197 | Paginate or collapse long municipality pages | 2026-12-08 |
 | TSK-198 | Fix unverified sunbeds and umbrellas services | 2026-12-08 |
@@ -38,4 +38,3 @@
 | TSK-200 | Fix: validate-beaches.js never checks services, activities or tags indices | 2026-12-02 |
 | TSK-199 | Fix: CI never runs validate-beaches.js, so invalid beach data deploys | 2026-11-29 |
 | TSK-196 | Cache card weather per coordinate instead of per set of beach codes | 2026-11-26 |
-| TSK-195 | Normalise the HTML cache key and cache 404s briefly | 2026-11-23 |

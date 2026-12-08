@@ -7,6 +7,7 @@ import {
   formatPercent,
   formatPopulation,
   getMunicipalityFacts,
+  summerHealthPeriod,
 } from './municipality-facts'
 
 describe('getMunicipalityFacts', () => {
@@ -38,7 +39,10 @@ describe('getMunicipalityFacts', () => {
   it('returns nothing for a missing figure', () => {
     const facts = getMunicipalityFacts('30036')
     expect(facts.appraisedValue).toBeUndefined()
-    expect(getMunicipalityFacts('00000')).toEqual({ touristOffices: [] })
+    expect(getMunicipalityFacts('00000')).toEqual({
+      touristOffices: [],
+      summerHealth: [],
+    })
   })
 })
 
@@ -54,5 +58,39 @@ describe('formatEuros and formatPercent', () => {
     expect(formatEuros(13902)).toBe('13.902 €')
     expect(formatPercent(2.27)).toBe('2,27 %')
     expect(formatPercent(1)).toBe('1,00 %')
+  })
+})
+
+describe('summerHealthPeriod', () => {
+  it('writes only the dates the source gives', () => {
+    expect(
+      summerHealthPeriod({ from: '2026-06-26', until: '2026-10-18' }),
+    ).toBe('Del 26 de junio de 2026 al 18 de octubre de 2026')
+    expect(summerHealthPeriod({ until: '2026-09-01' })).toBe(
+      'Hasta el 1 de septiembre de 2026',
+    )
+    expect(summerHealthPeriod({})).toBeUndefined()
+  })
+})
+
+describe('summer health points', () => {
+  it('gives every coastal municipality at least one point with a name and a detail', () => {
+    for (const ineCode of [
+      '30003',
+      '30016',
+      '30024',
+      '30026',
+      '30035',
+      '30036',
+      '30041',
+      '30902',
+    ]) {
+      const { summerHealth } = getMunicipalityFacts(ineCode)
+      expect(summerHealth.length).toBeGreaterThan(0)
+      for (const point of summerHealth) {
+        expect(point.name.trim()).not.toBe('')
+        expect(point.detail.trim()).not.toBe('')
+      }
+    }
   })
 })

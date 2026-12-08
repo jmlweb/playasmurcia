@@ -152,5 +152,125 @@
         "sharePercent": 2.27
       }
     }
+  },
+  "summerHealth": {
+    "source": "Servicio Murciano de Salud, nota de prensa del 30 de junio de 2026",
+    "sourceUrl": "https://www.murciasalud.es/-/la-asistencia-sanitaria-de-la-regi%C3%B3n-de-murcia-se-refuerza-este-verano-con-455-m%C3%A9dicos-m%C3%A1s",
+    "season": 2026,
+    "publishedOn": "2026-06-30",
+    "planEndsOn": "2026-09-30",
+    "values": {
+      "30003": [
+        {
+          "name": "SUAP de Águilas",
+          "detail": "Servicio de Urgencias de Atención Primaria estable, reforzado en verano todos los días de 15:00 a 8:00, festivos incluidos."
+        },
+        {
+          "name": "UME de Águilas",
+          "detail": "Unidad Móvil de Emergencias estable."
+        }
+      ],
+      "30016": [
+        {
+          "name": "SUAP de Cartagena",
+          "detail": "Dos Servicios de Urgencias de Atención Primaria estables."
+        },
+        {
+          "name": "UME de Cartagena",
+          "detail": "Dos Unidades Móviles de Emergencias estables."
+        },
+        {
+          "name": "UME de La Manga-Centro",
+          "detail": "Unidad Móvil de Emergencias estable."
+        },
+        {
+          "name": "SVAE de La Manga Norte",
+          "detail": "Soporte Vital Avanzado Enfermero de refuerzo, con seis enfermeros y seis técnicos."
+        }
+      ],
+      "30024": [
+        {
+          "name": "Ambulancia en Puntas de Calnegre",
+          "detail": "Ambulancia no asistencial de refuerzo del 061."
+        }
+      ],
+      "30026": [
+        {
+          "name": "SUAP de Mazarrón",
+          "detail": "Servicio de Urgencias de Atención Primaria estable."
+        },
+        {
+          "name": "UME de Mazarrón",
+          "detail": "Unidad Móvil de Emergencias estable."
+        },
+        {
+          "name": "Puerto de Mazarrón",
+          "detail": "Personal médico y de enfermería todas las noches y las 24 horas en festivos."
+        },
+        {
+          "name": "SVAE de Puerto de Mazarrón",
+          "detail": "Soporte Vital Avanzado Enfermero las 24 horas.",
+          "until": "2026-09-01"
+        },
+        {
+          "name": "Ambulancia de Cruz Roja",
+          "detail": "Soporte Vital Básico en Mazarrón."
+        }
+      ],
+      "30035": [
+        {
+          "name": "SUAP de San Javier",
+          "detail": "Servicio de Urgencias de Atención Primaria estable."
+        },
+        {
+          "name": "UME de San Javier-San Pedro del Pinatar",
+          "detail": "Unidad Móvil de Emergencias estable."
+        },
+        {
+          "name": "UME de La Manga-Centro",
+          "detail": "Unidad Móvil de Emergencias estable."
+        },
+        {
+          "name": "SVAE de La Manga Norte",
+          "detail": "Soporte Vital Avanzado Enfermero de refuerzo, con seis enfermeros y seis técnicos."
+        },
+        {
+          "name": "Ambulancia de Protección Civil",
+          "detail": "Ambulancia de refuerzo en San Javier."
+        }
+      ],
+      "30036": [
+        {
+          "name": "SUAP de San Pedro del Pinatar",
+          "detail": "Servicio de Urgencias de Atención Primaria estable."
+        },
+        {
+          "name": "UME de San Javier-San Pedro del Pinatar",
+          "detail": "Unidad Móvil de Emergencias estable."
+        },
+        {
+          "name": "Ambulancia de Protección Civil",
+          "detail": "Ambulancia de refuerzo en San Pedro del Pinatar."
+        }
+      ],
+      "30041": [
+        {
+          "name": "SUAP de La Unión",
+          "detail": "Servicio de Urgencias de Atención Primaria estable."
+        }
+      ],
+      "30902": [
+        {
+          "name": "UME de Los Alcázares",
+          "detail": "Unidad Móvil de Emergencias con médico, enfermero y dos técnicos.",
+          "from": "2026-06-26",
+          "until": "2026-10-18"
+        },
+        {
+          "name": "Ambulancia de Protección Civil",
+          "detail": "Ambulancia de refuerzo en Los Alcázares."
+        }
+      ]
+    }
   }
 }

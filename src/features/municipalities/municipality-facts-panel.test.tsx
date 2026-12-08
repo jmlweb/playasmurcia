@@ -44,4 +44,27 @@ describe('MunicipalityFactsPanel', () => {
     )
     expect(container.innerHTML).toBe('')
   })
+
+  it('lists the summer urgent-care points with the dates the note gives', () => {
+    render(<MunicipalityFactsPanel ineCode="30902" name="Los Alcázares" />)
+    expect(
+      screen.getByRole('heading', {
+        name: 'Urgencias sanitarias en el verano de 2026',
+      }),
+    ).toBeTruthy()
+    expect(screen.getByText('UME de Los Alcázares')).toBeTruthy()
+    expect(
+      screen.getByText(/Del 26 de junio de 2026 al 18 de octubre de 2026\./),
+    ).toBeTruthy()
+    expect(
+      screen.getByText(/previsto hasta el 30 de septiembre de 2026/),
+    ).toBeTruthy()
+    expect(
+      screen
+        .getByRole('link', {
+          name: /Servicio Murciano de Salud, nota de prensa/,
+        })
+        .getAttribute('href'),
+    ).toMatch(/^https:\/\/www\.murciasalud\.es\//)
+  })
 })
