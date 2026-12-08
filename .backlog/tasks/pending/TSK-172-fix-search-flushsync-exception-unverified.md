@@ -1,12 +1,13 @@
 ---
 id: TSK-172
 title: Fix: Search flushSync exception unverified on real phones
-status: pending
+status: blocked
 priority: P4
 tags: [bug, navbar, needs-device]
 created: 2026-11-06
 source: report/RPT-071
 depends-on: []
+blocked-by: Needs a person with a real iPhone (Safari) and a real Android phone (Chrome): the acceptance criteria are whether the soft keyboard opens after tapping search with the phone menu open on /explorar, for the flushSync and the requestAnimationFrame variants. Emulation and Playwright cannot show a soft keyboard (checked again 2026-12-08)
 ---
 
 # Fix: Search flushSync exception unverified on real phones
@@ -43,3 +44,4 @@ Source report: `.backlog/reports/complete/RPT-071-search-flushsync-exception-unv
 
 - [2026-11-06] Created
 - [2026-11-07] Tagged in 2026-11-07 grooming. Navbar tasks run in order 175, 176, 174, 177, 171 because they edit the same file.
+- [2026-12-08] Blocked: Needs a person with a real iPhone (Safari) and a real Android phone (Chrome): the acceptance criteria are whether the soft keyboard opens after tapping search with the phone menu open on /explorar, for the flushSync and the requestAnimationFrame variants. Emulation and Playwright cannot show a soft keyboard (checked again 2026-12-08)
