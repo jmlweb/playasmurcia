@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 3 |
+| Pending | 4 |
 | Active | 0 |
 | Blocked | 1 |
 | Complete | 196 |
@@ -20,6 +20,7 @@
 | TSK-172 | Fix: Search flushSync exception unverified on real phones | P4 | bug, navbar, needs-device | 2026-11-06 |
 | TSK-188 | Lifeguard season per beach from the COPLA 2025 BORM annex | P4 | data, beach-status | 2026-11-08 |
 | TSK-190 | Monthly sea temperature normals from Copernicus Marine | P4 | data, weather, external-source | 2026-11-08 |
+| TSK-204 | Fix: COPLA staleness check treats unparseable or future dia values as fresh | P4 |  | 2026-12-11 |
 
 ## Recently Completed
 
