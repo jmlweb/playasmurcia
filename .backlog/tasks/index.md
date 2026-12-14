@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 4 |
+| Pending | 6 |
 | Active | 0 |
 | Blocked | 1 |
 | Complete | 196 |
@@ -21,6 +21,8 @@
 | TSK-188 | Lifeguard season per beach from the COPLA 2025 BORM annex | P4 | data, beach-status | 2026-11-08 |
 | TSK-190 | Monthly sea temperature normals from Copernicus Marine | P4 | data, weather, external-source | 2026-11-08 |
 | TSK-204 | Fix: COPLA staleness check treats unparseable or future dia values as fresh | P4 |  | 2026-12-11 |
+| TSK-205 | Fix: COPLA segment match picks a stale closure over a fresh red flag | P2 |  | 2026-12-14 |
+| TSK-206 | Fix: Null marine sea temperature becomes 0 °C and blocks the AEMET fallback | P4 |  | 2026-12-14 |
 
 ## Recently Completed
 
