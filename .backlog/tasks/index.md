@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 0 |
+| Pending | 2 |
 | Active | 0 |
 | Blocked | 4 |
 | Complete | 197 |
@@ -20,6 +20,8 @@
 | TSK-172 | Fix: Search flushSync exception unverified on real phones | P4 | bug, navbar, needs-device | 2026-11-06 |
 | TSK-188 | Lifeguard season per beach from the COPLA 2025 BORM annex | P4 | data, beach-status | 2026-11-08 |
 | TSK-190 | Monthly sea temperature normals from Copernicus Marine | P4 | data, weather, external-source | 2026-11-08 |
+| TSK-205 | Fix: COPLA segment match picks a stale closure over a fresh red flag | P2 |  | 2026-12-14 |
+| TSK-206 | Fix: Null marine sea temperature becomes 0 °C and blocks the AEMET fallback | P4 |  | 2026-12-14 |
 
 ## Recently Completed
 
