@@ -58,8 +58,22 @@ function recentDate() {
 }
 
 function staleDate() {
+  return dateDaysFromToday(-10)
+}
+
+// A day past the end of last month that `new Date` silently rolls to today
+function overflowingDayThatRollsToToday() {
+  const today = new Date()
+  const lastMonth = new Date(today.getFullYear(), today.getMonth(), 0)
+  const day = String(lastMonth.getDate() + today.getDate())
+  const month = String(lastMonth.getMonth() + 1).padStart(2, '0')
+  const year = String(lastMonth.getFullYear())
+  return `${day}/${month}/${year}`
+}
+
+function dateDaysFromToday(offsetDays: number) {
   const d = new Date()
-  d.setDate(d.getDate() - 10)
+  d.setDate(d.getDate() + offsetDays)
   const day = String(d.getDate()).padStart(2, '0')
   const month = String(d.getMonth() + 1).padStart(2, '0')
   const year = String(d.getFullYear())
@@ -146,6 +160,34 @@ describe('getBeachStatus', () => {
     const result = await getBeachStatus('Calabardina', 'Aguilas')
     expect(result).not.toBeNull()
     expect(result?.isOffSeason).toBe(true)
+  })
+
+  it.each([
+    ['an unparseable', 'aa/bb/cccc'],
+    ['an out-of-range day', overflowingDayThatRollsToToday()],
+    ['a future', dateDaysFromToday(3)],
+  ])('marks %s dia as off-season', async (_label, dia) => {
+    const xml = buildXml([
+      { playa: 'CALABARDINA', municipio: 'AGUILAS', bandera: 'ROJA', dia },
+    ])
+    mockFetch.mockResolvedValueOnce({ ok: true, text: async () => xml })
+    const { getBeachStatus } = await freshModule()
+    const result = await getBeachStatus('Calabardina', 'Aguilas')
+    expect(result?.isOffSeason).toBe(true)
+  })
+
+  it("keeps tomorrow's dia current to absorb time-zone skew", async () => {
+    const xml = buildXml([
+      {
+        playa: 'CALABARDINA',
+        municipio: 'AGUILAS',
+        dia: dateDaysFromToday(1),
+      },
+    ])
+    mockFetch.mockResolvedValueOnce({ ok: true, text: async () => xml })
+    const { getBeachStatus } = await freshModule()
+    const result = await getBeachStatus('Calabardina', 'Aguilas')
+    expect(result?.isOffSeason).toBe(false)
   })
 
   it('returns red flag data correctly', async () => {
@@ -611,6 +653,19 @@ describe('getBatchBeachFlags', () => {
         bandera: 'SIN BANDERA',
         dia: recentDate(),
       },
+    ])
+    mockFetch.mockResolvedValueOnce({ ok: true, text: async () => xml })
+    const { getBatchBeachFlags } = await freshModule()
+
+    expect((await getBatchBeachFlags(beaches)).size).toBe(0)
+  })
+
+  it.each([
+    ['an unparseable', 'aa/bb/cccc'],
+    ['a future', dateDaysFromToday(3)],
+  ])('omits entries with %s dia', async (_label, dia) => {
+    const xml = buildXml([
+      { playa: 'CALABARDINA', municipio: 'AGUILAS', bandera: 'ROJA', dia },
     ])
     mockFetch.mockResolvedValueOnce({ ok: true, text: async () => xml })
     const { getBatchBeachFlags } = await freshModule()

@@ -4,10 +4,10 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 4 |
+| Pending | 0 |
 | Active | 0 |
-| Blocked | 1 |
-| Complete | 196 |
+| Blocked | 4 |
+| Complete | 197 |
 
 ## Active Tasks
 
@@ -20,12 +20,12 @@
 | TSK-172 | Fix: Search flushSync exception unverified on real phones | P4 | bug, navbar, needs-device | 2026-11-06 |
 | TSK-188 | Lifeguard season per beach from the COPLA 2025 BORM annex | P4 | data, beach-status | 2026-11-08 |
 | TSK-190 | Monthly sea temperature normals from Copernicus Marine | P4 | data, weather, external-source | 2026-11-08 |
-| TSK-204 | Fix: COPLA staleness check treats unparseable or future dia values as fresh | P4 |  | 2026-12-11 |
 
 ## Recently Completed
 
 | ID | Title | Completed |
 |----|-------|-----------|
+| TSK-204 | Fix: COPLA staleness check treats unparseable or future dia values as fresh | 2026-12-14 |
 | TSK-185 | Fiesta de interés turístico badges per coastal municipality | 2026-12-08 |
 | TSK-186 | GR-92 Costa Cálida trail: length and stages copy | 2026-12-08 |
 | TSK-187 | Cercanías Cartagena line 1 stations near Mar Menor beaches | 2026-12-08 |
@@ -35,4 +35,3 @@
 | TSK-198 | Fix unverified sunbeds and umbrellas services | 2026-12-08 |
 | TSK-202 | Fix: validate-beaches.js accepts non-integer municipality and sea indices | 2026-12-08 |
 | TSK-203 | Fix: Marine-weather server function calls Open-Meteo without a timeout | 2026-12-08 |
-| TSK-201 | Fix: COPLA batch flag fetch has no timeout, so a hung 112 feed stalls card flags and the home coast strip | 2026-12-05 |

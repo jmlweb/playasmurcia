@@ -4,6 +4,7 @@ const COPLA_URL = 'https://www.112rmurcia.es/copla/copla.xml'
 const CACHE_TTL_SECONDS = 15 * 60 // 15 minutes
 const CACHE_NS = 'copla-112'
 const STALE_DAYS = 2
+const MAX_FUTURE_DAYS = 1
 // A hung feed would otherwise keep card flags and the home coast strip pending
 const COPLA_FETCH_TIMEOUT_MS = 3000
 
@@ -221,24 +222,36 @@ function findCoplaEntry(
 // Staleness check
 // ---------------------------------------------------------------------------
 
+const DIA_PATTERN = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/
+const MS_PER_DAY = 1000 * 60 * 60 * 24
+
 /**
- * Returns true if the date string (dd/MM/yyyy) is more than STALE_DAYS old.
+ * Parses a COPLA `dia` (dd/MM/yyyy) as a local date, or returns null when it
+ * is malformed or names a day the calendar does not have (e.g. 31/02).
+ */
+function parseDia(dia: string): Date | null {
+  const match = DIA_PATTERN.exec(dia.trim())
+  if (!match) return null
+  const [, day, month, year] = match.map(Number)
+  const date = new Date(year, month - 1, day)
+  const isRealCalendarDay =
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
+  return isRealCalendarDay ? date : null
+}
+
+/**
+ * Returns true unless `dia` is a real date from the last STALE_DAYS days.
  * Off-season: data from 112 may have old dates from the previous summer.
+ * Fails closed: an unreadable date, or one more than MAX_FUTURE_DAYS ahead
+ * (beyond time-zone skew between the feed and the worker), is not trusted.
  */
 function isDataStale(dia: string): boolean {
-  // Format: dd/MM/yyyy
-  const parts = dia.split('/')
-  if (parts.length !== 3) return true
-  const [day, month, year] = parts
-  const dataDate = new Date(
-    parseInt(year, 10),
-    parseInt(month, 10) - 1,
-    parseInt(day, 10),
-  )
-  const now = new Date()
-  const diffMs = now.getTime() - dataDate.getTime()
-  const diffDays = diffMs / (1000 * 60 * 60 * 24)
-  return diffDays > STALE_DAYS
+  const dataDate = parseDia(dia)
+  if (!dataDate) return true
+  const ageDays = (Date.now() - dataDate.getTime()) / MS_PER_DAY
+  return ageDays > STALE_DAYS || ageDays < -MAX_FUTURE_DAYS
 }
 
 // ---------------------------------------------------------------------------
