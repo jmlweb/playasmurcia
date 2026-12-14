@@ -66,3 +66,5 @@
 | LRN-060 | Use an AbortController with setTimeout, not AbortSignal.timeout, when a fetch timeout needs a fake-timer test | testing, vitest, fetch, timeout | active | 2026-12-05 |
 | LRN-061 | Server-function handlers that lazy-import modules need vi.waitFor before advancing fake timers | testing, vitest, tanstack-start | active | 2026-12-05 |
 | LRN-062 | NODE_ENV=production in the shell breaks local seeding and React tests | testing, database, environment | active | 2026-12-08 |
+| LRN-063 | Local verification needs NODE_ENV unset and a seeded local.db | testing, ci, environment | active | 2026-12-14 |
+| LRN-064 | new Date(y, m, d) silently rolls invalid dd/MM/yyyy into a real date | dates, validation, copla | active | 2026-12-14 |
