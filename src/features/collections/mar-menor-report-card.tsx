@@ -14,10 +14,10 @@ export function MarMenorReportCard({ report }: MarMenorReportCardProps) {
   return (
     <section
       aria-labelledby="informe-mar-menor"
-      className="rounded-2xl border border-sand-200 bg-white p-5 sm:p-6"
+      className="border-t border-gray-200 pt-12"
     >
       <h2
-        className="mb-1 text-xl font-normal text-gray-900"
+        className="mb-2 text-2xl font-normal tracking-tight text-gray-900"
         id="informe-mar-menor"
       >
         Estado del Mar Menor

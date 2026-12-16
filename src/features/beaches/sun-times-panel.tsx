@@ -31,7 +31,7 @@ export function SunTimesPanel({
       className="rounded-2xl bg-ocean-50 px-5 py-4"
     >
       <h2
-        className="text-sm font-semibold tracking-wider text-ocean-700 uppercase"
+        className="font-sans text-xs font-semibold tracking-wider text-gray-600 uppercase"
         id="sun-times-heading"
       >
         Sol hoy

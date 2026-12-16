@@ -52,7 +52,7 @@ export function MunicipalityCard({
           aria-hidden="true"
           className="absolute inset-0 bg-linear-to-t from-black/80 via-black/55 via-30% to-transparent to-60%"
         />
-        <h3 className="absolute inset-x-0 bottom-0 p-5 text-xl font-semibold text-white">
+        <h3 className="absolute inset-x-0 bottom-0 p-5 text-lg font-semibold text-white">
           {name}
         </h3>
       </div>

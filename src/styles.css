@@ -1,9 +1,12 @@
 @import 'tailwindcss';
 
 @theme {
-  --default-font-family:
+  /* --font-sans too: without it the `font-sans` utility falls back to the
+     system stack and h2/h3 overrides render outside Inter */
+  --font-sans:
     'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI',
     Roboto, sans-serif;
+  --default-font-family: var(--font-sans);
   --font-family-display: 'DM Serif Display', Georgia, 'Times New Roman', serif;
 
   /* Coastal palette */

@@ -15,7 +15,7 @@ export function HeroSection({ totalBeaches }: { totalBeaches: number }) {
       optimizedName="hero"
       size="home"
     >
-      <p className="animate-fade-up mb-3 text-xs font-semibold tracking-[0.2em] text-white uppercase sm:text-sm">
+      <p className="animate-fade-up mb-3 text-xs font-semibold tracking-widest text-white uppercase sm:text-sm">
         Costa Cálida &middot; Región de Murcia
       </p>
       <h1 className="animate-fade-up mb-3 text-4xl font-normal tracking-tight text-balance text-white [animation-delay:75ms] sm:text-5xl lg:text-6xl">

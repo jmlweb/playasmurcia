@@ -96,7 +96,7 @@ export function BeachCard({
         )}
         {occupancy && (
           <span
-            className={`absolute top-3 right-3 rounded-full px-2.5 py-1 text-xs font-medium backdrop-blur-sm ${OccupancyStyles[occupancy].solid}`}
+            className={`absolute top-3 right-3 rounded-full px-2.5 py-1 text-xs font-medium ${OccupancyStyles[occupancy].solid}`}
           >
             {OccupancyStyles[occupancy].label}
           </span>
@@ -107,7 +107,7 @@ export function BeachCard({
             {overlayTags.map((tag) => (
               <span
                 key={tag.id}
-                className="truncate rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-gray-900 shadow-sm backdrop-blur-sm"
+                className="truncate rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-gray-900 shadow-sm"
               >
                 {tag.name}
               </span>

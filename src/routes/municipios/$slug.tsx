@@ -344,7 +344,7 @@ function MunicipalityPage() {
             className="inline-flex items-center gap-1.5 rounded-full border border-ocean-200 px-5 py-2.5 text-sm font-medium text-ocean-600 transition-colors hover:bg-ocean-50 hover:text-ocean-700 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:outline-none"
             to="/municipios"
           >
-            Ver otros municipios
+            ← Volver a municipios
           </Link>
         </div>
       </div>

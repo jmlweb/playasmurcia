@@ -46,10 +46,10 @@ export function MunicipalityFactsPanel({
   return (
     <section
       aria-labelledby="datos-municipio"
-      className="mb-10 rounded-2xl border border-sand-200 bg-white p-5 sm:p-6"
+      className="mb-10 border-t border-gray-200 pt-12"
     >
       <h2
-        className="mb-4 text-xl font-normal text-gray-900"
+        className="mb-6 text-2xl font-normal tracking-tight text-gray-900"
         id="datos-municipio"
       >
         Datos de {name}

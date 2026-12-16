@@ -30,7 +30,7 @@ export function NotFound() {
           Volver al inicio
         </Link>
         <Link
-          className="rounded-full border border-gray-300 px-6 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="rounded-full border border-ocean-200 px-6 py-2.5 text-sm font-semibold text-ocean-600 transition-colors hover:bg-ocean-50 hover:text-ocean-700 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:outline-none"
           to="/explorar"
         >
           Todas las playas

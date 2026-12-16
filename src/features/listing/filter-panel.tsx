@@ -441,7 +441,7 @@ function FilterContent({
         )}
       >
         {showHeading && (
-          <h2 className="font-(family-name:--default-font-family) text-base font-semibold text-gray-900">
+          <h2 className="font-sans text-base font-semibold text-gray-900">
             Filtros
           </h2>
         )}
@@ -839,7 +839,7 @@ export function FilterPanel(
               className="animate-slide-in-left fixed inset-y-0 left-0 w-80 max-w-[85vw] overflow-y-auto bg-white px-6 pt-6 shadow-2xl"
             >
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="font-(family-name:--default-font-family) text-lg font-semibold text-gray-900">
+                <h2 className="font-sans text-lg font-semibold text-gray-900">
                   Filtros
                 </h2>
                 <button

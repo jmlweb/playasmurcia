@@ -109,7 +109,7 @@ const fetchBeachData = createServerFn({ method: 'GET' })
 function BeachErrorComponent({ reset }: ErrorComponentProps) {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-sand-50 px-4 text-center">
-      <p className="mb-3 text-7xl font-extrabold text-ocean-200">!</p>
+      <p className="mb-3 text-7xl font-normal text-ocean-700">!</p>
       <h1 className="mb-2 text-2xl font-normal text-gray-900">
         No pudimos cargar esta playa
       </h1>
@@ -244,7 +244,7 @@ function BeachPage() {
         zone={beach.zone}
       />
 
-      <div className="mx-auto max-w-7xl px-4 pt-8 pb-8 sm:px-6 sm:pt-12 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12 sm:pb-20 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-3">
           {/* Today's decision first: above the description on phones, pinned beside it on desktop */}
           <div className="space-y-4 lg:sticky lg:top-20 lg:col-start-3 lg:row-start-1 lg:self-start">
@@ -484,13 +484,13 @@ function BeachGallery({
       </div>
       {/* Phones stack a wide tile over a row of two, so panoramas keep their shape; from sm the mosaic is 2fr/1fr */}
       <div
-        className={`grid gap-2 sm:h-80 sm:gap-3 ${stacked.length > 0 ? 'sm:grid-cols-[2fr_1fr]' : ''}`}
+        className={`grid grid-cols-1 gap-2 sm:h-80 sm:gap-3 ${stacked.length > 0 ? 'sm:grid-cols-[2fr_1fr]' : ''}`}
       >
         <div className="aspect-[16/9] sm:aspect-auto sm:h-full sm:min-h-0">
           {mosaicButton(1)}
         </div>
         {stacked.length > 0 && (
-          <div className="grid grid-cols-2 gap-2 sm:min-h-0 sm:grid-cols-1 sm:grid-rows-2 sm:gap-3">
+          <div className="grid min-w-0 grid-cols-2 gap-2 sm:min-h-0 sm:grid-cols-1 sm:grid-rows-2 sm:gap-3">
             {stacked.map((_, i) => (
               <div
                 key={parsedPictures[i + 2].baseName}

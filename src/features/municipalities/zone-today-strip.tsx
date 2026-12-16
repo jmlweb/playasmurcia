@@ -28,26 +28,31 @@ function ZoneRowBody({
   expectsFlags: boolean
 }) {
   return (
-    <span className="block min-w-0">
-      <span className="flex flex-wrap items-baseline gap-x-2">
-        <span
-          className={`text-base font-semibold transition-colors duration-150 sm:text-lg ${row.shownCount > 0 ? 'text-gray-900 group-hover:text-ocean-600' : 'text-gray-600'}`}
-        >
-          {row.name}
+    <span className="block min-w-0 max-sm:flex-1">
+      {/* Phones: one row per zone, weather beside the name, so rows stay even */}
+      <span className="flex items-start justify-between gap-x-3 sm:block">
+        <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+          <span
+            className={`text-base font-semibold transition-colors duration-150 sm:text-lg ${row.shownCount > 0 ? 'text-gray-900 group-hover:text-ocean-600' : 'text-gray-600'}`}
+          >
+            {row.name}
+          </span>
+          <span className="text-[13px] text-gray-600 tabular-nums">
+            {/* Same width as the plain count, so filtering never reflows the rows */}
+            {row.shownCount === row.beachCount
+              ? countLabel(row.beachCount)
+              : `${String(row.shownCount)} de ${String(row.beachCount)}`}
+          </span>
         </span>
-        <span className="text-[13px] text-gray-600 tabular-nums">
-          {/* Same width as the plain count, so filtering never reflows the rows */}
-          {row.shownCount === row.beachCount
-            ? countLabel(row.beachCount)
-            : `${String(row.shownCount)} de ${String(row.beachCount)}`}
+        {/* Weather lands after mount: hold its line so rows do not jump */}
+        <span className="shrink-0">
+          {row.weather ? (
+            <WeatherLine weather={row.weather} />
+          ) : (
+            <span className="block h-6" />
+          )}
         </span>
       </span>
-      {/* Weather lands after mount: hold its line so rows do not jump */}
-      {row.weather ? (
-        <WeatherLine weather={row.weather} />
-      ) : (
-        <span className="block h-6" />
-      )}
       {row.flags ? (
         <FlagLine flags={row.flags} />
       ) : (
@@ -80,7 +85,7 @@ export function ZoneTodayStrip({
       >
         Hoy en {municipalityName}
       </h2>
-      <ul className="mt-2 grid grid-cols-2 gap-x-4 border-b border-gray-200 sm:mt-3 sm:gap-x-8 lg:grid-cols-3 lg:gap-x-12">
+      <ul className="mt-2 grid grid-cols-1 border-b border-gray-200 sm:mt-3 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3 lg:gap-x-12">
         {today.rows.map((row) => (
           <li key={row.anchorId} className="border-t border-gray-200">
             {row.shownCount > 0 ? (

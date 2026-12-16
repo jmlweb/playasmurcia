@@ -77,7 +77,7 @@ export function FlagPill({
 
   return (
     <span
-      className={`flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-0.5 text-sm font-medium whitespace-nowrap text-gray-900 shadow-sm backdrop-blur-sm ${className}`}
+      className={`flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-0.5 text-sm font-medium whitespace-nowrap text-gray-900 shadow-sm ${className}`}
     >
       <span
         aria-hidden="true"

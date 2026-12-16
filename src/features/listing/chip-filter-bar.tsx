@@ -29,7 +29,7 @@ function ChipGroup({
       className="flex flex-wrap items-center gap-2"
       role="group"
     >
-      <span className="text-xs font-semibold tracking-wide text-gray-500 uppercase">
+      <span className="text-xs font-semibold tracking-wider text-gray-600 uppercase">
         {label}
       </span>
       {children}

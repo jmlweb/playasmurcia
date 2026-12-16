@@ -62,7 +62,7 @@ export function ZoneSections<T extends { code: string; zone?: string }>({
             <div className="mb-5 flex items-baseline gap-3">
               <h2
                 // Below lg the zone jump bar also sticks under the navbar
-                className="text-2xl font-normal text-gray-900 max-lg:scroll-mt-14"
+                className="text-2xl font-normal tracking-tight text-gray-900 max-lg:scroll-mt-14"
                 id={headingId}
               >
                 {zoneName}

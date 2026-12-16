@@ -153,10 +153,13 @@ function TodayCard({ day, forecast }: TodayCardProps) {
         <WeatherIcon className="h-12 w-12 flex-shrink-0" type={iconType} />
         <div className="tabular-nums">
           {day.tMaxima !== undefined && (
-            <p className="text-3xl font-light tracking-tight text-gray-900">
+            <p className="text-3xl font-semibold tracking-tight text-gray-900">
               {day.tMaxima}°
               {day.tMinima !== undefined && (
-                <span className="text-lg text-gray-600"> / {day.tMinima}°</span>
+                <span className="text-lg font-normal text-gray-600">
+                  {' '}
+                  / {day.tMinima}°
+                </span>
               )}
             </p>
           )}

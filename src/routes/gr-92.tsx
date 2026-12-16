@@ -66,83 +66,85 @@ function Gr92Page() {
         </p>
       </PageHero>
 
-      <div className="mx-auto max-w-3xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12 sm:pb-20 lg:px-8">
-        <p className="text-base text-gray-800">
-          El GR-92 bordea la costa mediterránea española. En la Región de Murcia
-          recorre {gr92.lengthText}, desde la {gr92.start}, hasta {gr92.end}, y
-          pasa por San Pedro del Pinatar, San Javier, Los Alcázares, La Unión,
-          Cartagena, Mazarrón, Lorca y Águilas.
-        </p>
-
-        <section aria-labelledby="etapas-gr92" className="mt-10">
-          <h2
-            className="mb-4 text-2xl font-normal text-gray-900"
-            id="etapas-gr92"
-          >
-            Las {gr92.stages.length} etapas
-          </h2>
-          <ol className="divide-y divide-gray-200 border-y border-gray-200">
-            {gr92.stages.map((stage) => (
-              <li key={stage.number} className="py-4">
-                <p className="text-sm font-semibold tracking-wider text-ocean-600 uppercase">
-                  Etapa {stage.number}
-                </p>
-                <p className="mt-1 text-base font-medium text-gray-900">
-                  {stage.route}
-                </p>
-                <p className="mt-1 text-sm text-gray-600 tabular-nums">
-                  {formatStageKm(stage.km)} · Dificultad{' '}
-                  {stage.difficulty.toLowerCase()} · {stage.duration}
-                </p>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-3 text-xs text-gray-600">
-            Longitud y etapas según el{' '}
-            <a
-              className={linkClass}
-              href={gr92.source.url}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              {gr92.source.label}
-            </a>{' '}
-            ({gr92.source.year}). El reparto en etapas es la propuesta de la
-            editorial {gr92.stagesBy}. Los tiempos son aproximados y la guía
-            recomienda las etapas de dificultad alta solo a personas expertas.
+      <div className="mx-auto max-w-7xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12 sm:pb-20 lg:px-8">
+        <div className="max-w-3xl">
+          <p className="text-base text-gray-800">
+            El GR-92 bordea la costa mediterránea española. En la Región de
+            Murcia recorre {gr92.lengthText}, desde la {gr92.start}, hasta{' '}
+            {gr92.end}, y pasa por San Pedro del Pinatar, San Javier, Los
+            Alcázares, La Unión, Cartagena, Mazarrón, Lorca y Águilas.
           </p>
-        </section>
 
-        {beaches.length > 0 && (
-          <section aria-labelledby="playas-gr92" className="mt-10">
+          <section aria-labelledby="etapas-gr92" className="mt-10">
             <h2
-              className="mb-4 text-2xl font-normal text-gray-900"
-              id="playas-gr92"
+              className="mb-4 text-2xl font-normal tracking-tight text-gray-900"
+              id="etapas-gr92"
             >
-              Playas en los puntos de etapa
+              Las {gr92.stages.length} etapas
             </h2>
-            <ul className="space-y-3 text-sm text-gray-700">
-              {beaches.map((beach) => (
-                <li key={beach.code}>
-                  <Link
-                    className={`text-base font-medium text-gray-900 ${linkClass}`}
-                    params={{ slug: beach.slug }}
-                    to="/playas/$slug"
-                  >
-                    {beach.name}
-                  </Link>
-                  <span className="block">{getGr92Note(beach.code)}</span>
+            <ol className="divide-y divide-gray-200 border-y border-gray-200">
+              {gr92.stages.map((stage) => (
+                <li key={stage.number} className="py-4">
+                  <p className="text-sm font-semibold tracking-wider text-ocean-600 uppercase">
+                    Etapa {stage.number}
+                  </p>
+                  <p className="mt-1 text-base font-medium text-gray-900">
+                    {stage.route}
+                  </p>
+                  <p className="mt-1 text-sm text-gray-600 tabular-nums">
+                    {formatStageKm(stage.km)} · Dificultad{' '}
+                    {stage.difficulty.toLowerCase()} · {stage.duration}
+                  </p>
                 </li>
               ))}
-            </ul>
+            </ol>
             <p className="mt-3 text-xs text-gray-600">
-              Solo figuran las playas y localidades que la guía nombra como
-              punto de etapa; el sendero pasa junto a muchas más.
+              Longitud y etapas según el{' '}
+              <a
+                className={linkClass}
+                href={gr92.source.url}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                {gr92.source.label}
+              </a>{' '}
+              ({gr92.source.year}). El reparto en etapas es la propuesta de la
+              editorial {gr92.stagesBy}. Los tiempos son aproximados y la guía
+              recomienda las etapas de dificultad alta solo a personas expertas.
             </p>
           </section>
-        )}
 
-        <div className="mt-12 text-center">
+          {beaches.length > 0 && (
+            <section aria-labelledby="playas-gr92" className="mt-10">
+              <h2
+                className="mb-4 text-2xl font-normal tracking-tight text-gray-900"
+                id="playas-gr92"
+              >
+                Playas en los puntos de etapa
+              </h2>
+              <ul className="space-y-3 text-sm text-gray-700">
+                {beaches.map((beach) => (
+                  <li key={beach.code}>
+                    <Link
+                      className={`text-base font-medium text-gray-900 ${linkClass}`}
+                      params={{ slug: beach.slug }}
+                      to="/playas/$slug"
+                    >
+                      {beach.name}
+                    </Link>
+                    <span className="block">{getGr92Note(beach.code)}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-xs text-gray-600">
+                Solo figuran las playas y localidades que la guía nombra como
+                punto de etapa; el sendero pasa junto a muchas más.
+              </p>
+            </section>
+          )}
+        </div>
+
+        <div className="mt-12">
           <Link
             className="inline-flex items-center gap-1.5 rounded-full border border-ocean-200 px-5 py-2.5 text-sm font-medium text-ocean-600 transition-colors hover:bg-ocean-50 hover:text-ocean-700 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:outline-none"
             to="/explorar"
