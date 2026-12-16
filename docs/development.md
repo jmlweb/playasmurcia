@@ -180,6 +180,7 @@ pnpm tsx scripts/script-name.ts
 | `derive-sunset-tag.ts`           | Set the `puesta-sol` tag in `beaches.json` from `shoreBearing` (`--dry-run` to preview); see Sunset Tag in business-rules.md | After adding beaches or changing `shoreBearing`; then migrate |
 | `assign-zones.ts`                | Set `zone` in `beaches.json` from the ITREM locality snapshot and `data/zones.json`; `--fetch` refreshes the snapshot | After adding beaches or editing `data/zones.json`; then migrate |
 | `optimize-images.ts`             | Generate WebP/AVIF variants and responsive thumbnails in `public/pictures/optimized/`             | After adding or replacing source images               |
+| `sea-temperature-normals.py` | Compute 1991–2020 monthly sea temperature normals for the Mediterranean coast from Copernicus Marine into `data/sea-temperature-normals.json` (see below) | Only when the reference period or the product version changes |
 | `normalize-brightness.ts`        | Normalize brightness/contrast of source photos via histogram stretching (in-place)                | Before `optimize:images`, after new source images     |
 | `sort-pictures-by-resolution.ts` | Sort `pictures` arrays in `beaches.json` by image resolution (highest first), keeping the cover `pictures[0]` in place | After adding new pictures; then migrate               |
 | `source-wikimedia-pictures.ts`   | Search and review Wikimedia Commons CC photos for beaches. `--search` fills `data/source/wikimedia-candidates/`; `--review` is interactive; `--pick 544=1,567=2` approves candidate numbers non-interactively. Approved pictures are copied to `public/pictures/` and credited in `data/picture-credits.json` (author, licence, source). Accepted licences: CC BY, CC BY-SA, CC0, public domain | Ad hoc (when beaches need photos)                     |
@@ -242,6 +243,15 @@ pnpm tsx scripts/cercanias-cartagena-timetable.ts /tmp/cer
 ```
 
 The file ships with the next deploy; no DB migration.
+
+#### Sea temperature normals (`data/sea-temperature-normals.json`)
+
+```bash
+copernicusmarine login   # once; free account at https://data.marine.copernicus.eu/register
+uv run scripts/sea-temperature-normals.py
+```
+
+Needs [`uv`](https://docs.astral.sh/uv/), which installs the pinned `copernicusmarine` toolbox in a throwaway environment (the script declares it inline), and a Copernicus Marine account. Credentials come from `copernicusmarine login` (stored under `~/.copernicusmarine/`) or from `COPERNICUSMARINE_SERVICE_USERNAME` and `COPERNICUSMARINE_SERVICE_PASSWORD`. The run downloads about 30 years of daily data for a small box and takes under a minute. Normals for a fixed period do not change, so rerun only to move the reference period (the next WMO period is 2001–2030) or after Copernicus replaces the product. The file ships with the next deploy; no DB migration.
 
 #### Mar Menor report (`data/mar-menor-report.json`)
 

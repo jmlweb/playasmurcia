@@ -90,6 +90,7 @@ playasmurcia/
 │   │   ├── slugs.ts        # Slug generation
 │   │   ├── gr92.ts            # GR-92 trail stages and beach notes from data/gr92.json
 │   │   ├── mar-menor-report.ts # Latest IEO-CSIC Mar Menor report from data/mar-menor-report.json
+│   │   ├── sea-temperature-normals.ts # Monthly Mediterranean sea temperature normals from data/sea-temperature-normals.json
 │   │   ├── train-access.ts    # Cercanías Cartagena line 1 for beaches near its stations, from data/train-access.json
 │   │   ├── municipality-facts.ts # Population, appraised value and tourist offices from data/municipality-facts.json
 │   │   ├── zones.ts        # Beach zones from data/zones.json: lookup, ITREM label mapping, grouping
@@ -310,6 +311,8 @@ Exception: `data/certification-seasons.json` is not migrated. `src/lib/certifica
 `data/train-access.json` is bundled by `src/lib/train-access.ts` and rendered by `src/features/beaches/train-access-notice.tsx` inside the "Cómo llegar" section.
 
 `data/mar-menor-report.json` is bundled by `src/lib/mar-menor-report.ts` and rendered by `src/features/collections/mar-menor-report-card.tsx` on `/colecciones/mar-menor` only.
+
+`data/sea-temperature-normals.json` is written by `scripts/sea-temperature-normals.py` (Python, run with `uv`; the only non-TypeScript script, because the Copernicus Marine toolbox is a Python package), bundled by `src/lib/sea-temperature-normals.ts` and rendered by `src/features/collections/sea-temperature-normals-card.tsx` on `/colecciones/mar-mediterraneo` only.
 
 `data/municipality-facts.json` is bundled the same way by `src/lib/municipality-facts.ts` and rendered by `src/features/municipalities/municipality-facts-panel.tsx`, keyed by INE code. It needs no DB column or migration.
 

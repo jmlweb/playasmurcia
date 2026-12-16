@@ -27,6 +27,7 @@ This document describes the data structure for beaches in the Region of Murcia, 
 | `beach-dimensions.json` | Official length and average width per beach from the ITREM sheet ("Características"), keyed by beach code (`{ officialLength?, officialWidth?, officialWidthRange?: [min, max], sourceUrl }`). Written by `scripts/fetch-itrem-dimensions.ts`; bundled by `src/lib/beach-dimensions.ts`; not migrated. `length` in `beaches.json` stays the OSM value | 154 codes |
 | `municipality-facts.json` | Official facts per municipality, keyed by INE code (see [Municipality facts](#municipality-facts)). Bundled by `src/lib/municipality-facts.ts` at build time; not migrated to the DB | 7 blocks |
 | `mar-menor-report.json` | The latest IEO-CSIC (BELICH) report on the Mar Menor: date, period, one-sentence conclusion and links (see [Mar Menor report](#mar-menor-report)). Bundled by `src/lib/mar-menor-report.ts` at build time; not migrated to the DB | 1 object |
+| `sea-temperature-normals.json` | Monthly mean sea surface temperature (°C, January first) of the Mediterranean coastal waters of Murcia for 1991–2020, from the Copernicus Marine reprocessed SST analysis (see [Sea temperature normals](#sea-temperature-normals)). Written by `scripts/sea-temperature-normals.py`; bundled by `src/lib/sea-temperature-normals.ts`; not migrated | 12 months |
 | `gr92.json` | GR-92 coastal trail: length, the nine stages and the beaches at stage points, from the ITREM guide (see [GR-92 trail](#gr-92-trail)). Bundled by `src/lib/gr92.ts` at build time; not migrated to the DB | 9 stages, 6 beaches |
 | `train-access.json` | Renfe Cercanías Cartagena line 1: stations, journey time, trains per day and the beaches near its Mar Menor stations (see [Train access](#train-access)). Bundled by `src/lib/train-access.ts` at build time; not migrated to the DB | 2 beaches |
 | `source/itrem-localities.json` | Raw ITREM locality labels per beach code, fetched on 2026-11-06 by `scripts/assign-zones.ts --fetch`. Evidence for `zone`; not migrated, not bundled | 193 codes |
@@ -159,6 +160,22 @@ interface Sea {
   jellyfishRisk: string // Risk level: "low" | "moderate"
 }
 ```
+
+### Sea temperature normals
+
+`data/sea-temperature-normals.json` holds one object written by `scripts/sea-temperature-normals.py`.
+
+| Field | Meaning |
+| ----- | ------- |
+| `source` | Attribution text the Copernicus Marine licence asks for, shown as the link text |
+| `product`, `productTitle`, `doi` | Copernicus Marine product `SST_MED_SST_L4_REP_OBSERVATIONS_010_021` (daily, 0.05°, satellite foundation SST) |
+| `sourceUrl` | DOI link shown on the page |
+| `period` | `{ from, to }`, the reference years, both included (WMO standard 1991–2020) |
+| `area` | Box (`west`, `east`, `south`, `north`), `coastCells` (how many 0.05° cells from land a sea cell may be, about 5 km each) and `cellCount` (sea cells averaged) |
+| `computedOn` | ISO date of the run |
+| `months` | 12 means in °C with one decimal, January first: the mean over the years of each year's monthly mean of the daily coastal average |
+
+The product masks the Mar Menor as land, so the lagoon has no normals and the Mar Menor collection shows none.
 
 ### Mar Menor report
 

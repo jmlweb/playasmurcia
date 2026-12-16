@@ -11,6 +11,7 @@ Scripts that exist in `scripts/` and require periodic execution:
 | `add-certifications.js`        | Update Blue Flag, Q Quality, Ecoplayas certifications                     | Annual (spring)                      |
 | `add-lifeguard-info.js`        | Update COPLA lifeguard data                                               | Seasonal (pre-summer)                |
 | `add-bathing-water-quality.ts` | Set official EU bathing-water class from EEA / NÁYADE sampling points     | Annual (after EEA release, ~June)    |
+| `sea-temperature-normals.py`   | Monthly sea temperature normals from Copernicus Marine                    | Only when the period or product changes |
 | `assign-zones.ts`              | Set `zone` from ITREM locality labels and the curation in `zones.json`    | After adding beaches or zone edits   |
 | `validate-beaches.js`          | Validate all beach data integrity                                         | Every CI run (enforced)              |
 | `migrate-to-database.ts`       | Migrate JSON data to SQLite/Turso                                         | Once (or after JSON changes)         |
@@ -225,6 +226,17 @@ Two lengths exist: `length` in `beaches.json` comes from OSM and inherits its co
 ## Municipality Facts
 
 The municipality page shows a "Datos de <municipio>" panel above the beaches: population (INE, with its year), mean appraised value of free-market housing (with its quarter, the regional average and a note that it is neither a median nor a sale price), net income per person (INE ADRH, with its income year, the national average and the INE comparability caveat: from the 2023 edition the reference population comes from the Censo Anual, not the Fichero Precensal; the Atlas does not say the indicator switched to declared income), tourist homes (INE experimental statistic: homes, beds and share of the housing stock, with the reference month) the official tourist office, the fiestas declared of tourist interest (each with a badge for its level, Internacional, Nacional or Regional, and a link to the BOE or BORM issue that published the declaration; a municipality with none, such as Mazarrón, shows no block) and the urgent-care points of the last summer plan published by the Servicio Murciano de Salud (SUAP, UME, SVAE and ambulances, with the summer in the heading, each point's own dates when the note gives them, and the date the plan ends, so an out-of-season reader sees the list may not be in service). Each fact cites its source. A fact missing for a municipality is left out, never estimated; with no facts at all the panel is not rendered. Data, sources and refresh: [data-schema.md](./data-schema.md#municipality-facts). Refresh population and income each year after INE publishes (ADRH in October), appraised values each quarter, tourist housing twice a year (INE references May and November, published about a month later), and offices whenever a municipality site changes.
+
+## Sea Temperature Normals
+
+`/colecciones/mar-mediterraneo` shows the mean sea surface temperature of each month ("Temperatura del mar por meses") from `data/sea-temperature-normals.json`.
+
+- Source: Copernicus Marine product `SST_MED_SST_L4_REP_OBSERVATIONS_010_021` (doi 10.48670/moi-00173), a daily satellite analysis at 0.05°. Puertos del Estado publishes no such table
+- Period: 1991–2020, the WMO standard reference period. The card always states the period and links the DOI with the attribution "E.U. Copernicus Marine Service Information", which the licence asks for
+- Area: sea cells between the Almería border west of Águilas and the Alicante border at El Mojón that have land within 2 cells (about 10 km), so the value describes the water off the beaches and not the open sea. One figure is given for the whole coast
+- Each month is the mean over the 30 years of that year's monthly mean, so every year weighs the same
+- It is a climatological mean, not today's reading (the beach page shows that from Open-Meteo Marine or AEMET), and the card says so. The satellite measures open water, so sheltered shallows run warmer in summer
+- The Mar Menor has no normals: the product masks the lagoon as land. Nothing is shown on `/colecciones/mar-menor`, and no Mediterranean value may be presented as the lagoon's
 
 ## Mar Menor Report Card
 

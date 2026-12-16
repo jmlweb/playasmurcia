@@ -4,10 +4,10 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 2 |
+| Pending | 1 |
 | Active | 0 |
 | Blocked | 1 |
-| Complete | 200 |
+| Complete | 201 |
 
 ## Active Tasks
 
@@ -18,13 +18,13 @@
 | ID | Title | Priority | Tags | Created |
 |----|-------|----------|------|---------|
 | TSK-172 | Fix: Search flushSync exception unverified on real phones | P4 | bug, navbar, needs-device | 2026-11-06 |
-| TSK-190 | Monthly sea temperature normals from Copernicus Marine | P4 | data, weather, external-source | 2026-11-08 |
 
 ## Recently Completed
 
 | ID | Title | Completed |
 |----|-------|-----------|
 | TSK-188 | Lifeguard season per beach from the COPLA 2025 BORM annex | 2026-12-16 |
+| TSK-190 | Monthly sea temperature normals from Copernicus Marine | 2026-12-16 |
 | TSK-205 | Fix: COPLA segment match picks a stale closure over a fresh red flag | 2026-12-16 |
 | TSK-206 | Fix: Null marine sea temperature becomes 0 °C and blocks the AEMET fallback | 2026-12-16 |
 | TSK-204 | Fix: COPLA staleness check treats unparseable or future dia values as fresh | 2026-12-14 |
@@ -33,4 +33,3 @@
 | TSK-187 | Cercanías Cartagena line 1 stations near Mar Menor beaches | 2026-12-08 |
 | TSK-189 | Coastal summer health points (SUAP, UME, SVAE) 2026 | 2026-12-08 |
 | TSK-191 | Mar Menor latest IEO-CSIC report card | 2026-12-08 |
-| TSK-197 | Paginate or collapse long municipality pages | 2026-12-08 |

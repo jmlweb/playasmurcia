@@ -16,6 +16,7 @@ import { BeachCard } from '@/features/beaches/beach-card'
 import { useCardFlags } from '@/features/beaches/use-card-flags'
 import { useCardWeather } from '@/features/beaches/use-card-weather'
 import { MarMenorReportCard } from '@/features/collections/mar-menor-report-card'
+import { SeaTemperatureNormalsCard } from '@/features/collections/sea-temperature-normals-card'
 import { Pagination } from '@/features/listing/pagination'
 import { ResultsSummary } from '@/features/listing/results-summary'
 import { SortSelect } from '@/features/listing/sort-select'
@@ -32,6 +33,10 @@ import {
   MAR_MENOR_COLLECTION_SLUG,
   marMenorReport,
 } from '@/lib/mar-menor-report'
+import {
+  MEDITERRANEAN_COLLECTION_SLUG,
+  seaTemperatureNormals,
+} from '@/lib/sea-temperature-normals'
 
 const fetchCollectionData = createServerFn({ method: 'GET' })
   .validator((data: { slug: string }) => {
@@ -218,6 +223,12 @@ function CollectionPage() {
           // After the beaches: the lagoon's state is context, not the listing
           <div className="mt-16 sm:mt-20">
             <MarMenorReportCard report={marMenorReport} />
+          </div>
+        )}
+
+        {collection.slug === MEDITERRANEAN_COLLECTION_SLUG && (
+          <div className="mt-16 sm:mt-20">
+            <SeaTemperatureNormalsCard normals={seaTemperatureNormals} />
           </div>
         )}
 
