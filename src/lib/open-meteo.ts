@@ -84,7 +84,8 @@ export type OpenMeteoForecast = {
 }
 
 export type MarineWeather = {
-  currentTemp: number
+  /** Absent when the marine model has no temperature for the cell */
+  currentTemp?: number
   // Optional: entries cached before waves were added lack them
   waveHeight?: number
   waveDirection?: string
@@ -443,7 +444,7 @@ const MARINE_CACHE_NS = 'open-meteo-marine-v2'
 
 type MarineResponse = {
   current?: {
-    sea_surface_temperature: number
+    sea_surface_temperature?: number | null
     wave_height?: number | null
     wave_direction?: number | null
     wave_period?: number | null
@@ -460,6 +461,13 @@ function roundMetres(value: number | null | undefined): number | undefined {
 function mapMarineCurrent(
   current: NonNullable<MarineResponse['current']>,
 ): MarineWeather {
+  // Math.round(null) is 0, which would read as 0 °C and block the AEMET
+  // fallback, so a missing temperature must stay undefined
+  const rawTemp = current.sea_surface_temperature
+  const currentTemp =
+    rawTemp != null && Number.isFinite(rawTemp)
+      ? Math.round(rawTemp)
+      : undefined
   const waveHeight = roundMetres(current.wave_height)
   const windWaveHeight = roundMetres(current.wind_wave_height)
   const swellWaveHeight = roundMetres(current.swell_wave_height)
@@ -478,7 +486,7 @@ function mapMarineCurrent(
       : undefined
 
   return {
-    currentTemp: Math.round(current.sea_surface_temperature),
+    ...(currentTemp !== undefined && { currentTemp }),
     ...(waveHeight !== undefined && { waveHeight }),
     ...(waveDirection !== undefined && { waveDirection }),
     ...(waveDirectionDegrees !== undefined && { waveDirectionDegrees }),

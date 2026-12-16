@@ -380,6 +380,29 @@ describe('fetchMarineWeather', () => {
 
     expect(result).toEqual({ currentTemp: 20 })
   })
+
+  it.each([
+    ['null', null],
+    ['not finite', Number.NaN],
+    ['missing', undefined],
+  ])(
+    'leaves currentTemp undefined when the sea temperature is %s',
+    async (_label, seaTemperature) => {
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          current: {
+            sea_surface_temperature: seaTemperature,
+            wave_height: 0.44,
+          },
+        }),
+      })
+
+      const result = await fetchMarineWeather(37.44, -1.54)
+
+      expect(result).toEqual({ waveHeight: 0.4 })
+    },
+  )
 })
 
 describe('parseOpenMeteoDate', () => {
