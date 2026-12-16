@@ -7570,7 +7570,9 @@
     "sea": 0,
     "promenade": false,
     "access": "En el **Puerto de Mazarrón**, con acceso por calles urbanas.",
-    "pictures": [],
+    "pictures": [
+      "wm-geo-581.jpg"
+    ],
     "coordinates": [
       37.570203,
       -1.254104
@@ -7659,7 +7661,7 @@
         "description": "Der Strand von El Rihuete in Mazarrón ist ein Paradies aus feinem, goldenem Sand, gesäumt von den warmen Gewässern des Mittelmeers. Dieser Strand, der mit der Blaue Flagge ausgezeichnet ist, bietet eine ruhige und familienfreundliche Atmosphäre und ist für alle Besucher gleichermaßen zugänglich. Genießen Sie sein kristallklares Wasser und die natürliche Schönheit der Region Murcia."
       }
     },
-    "pictureQualityScore": 0,
+    "pictureQualityScore": 3,
     "phone": "968 590 012",
     "realUrl": "https://www.mazarron.es/es/servicios-del-litoral/carta-de-playas/",
     "shoreBearing": 147,
