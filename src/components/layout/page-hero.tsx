@@ -121,7 +121,7 @@ export function PageHero({
   imageHeight,
 }: PageHeroProps) {
   const heightClass = {
-    home: 'min-h-[min(52svh,640px)] sm:min-h-[min(72svh,640px)]',
+    home: 'min-h-[min(44svh,400px)] sm:min-h-[min(56svh,480px)]',
     listing: 'min-h-[320px] sm:min-h-[420px]',
     compact: 'min-h-[260px] sm:min-h-[300px]',
   }[size]

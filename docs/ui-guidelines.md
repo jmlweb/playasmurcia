@@ -169,7 +169,7 @@ Height tiers create visual hierarchy between the homepage, beach detail and inne
 
 | Tier                     | Height                    | Usage                                                                  |
 | ------------------------ | ------------------------- | ---------------------------------------------------------------------- |
-| **Homepage** (immersive) | `min(72svh, 640px)`       | Homepage hero only — full-bleed photo, staggered animation             |
+| **Homepage** (immersive) | `min(44svh, 400px)`, `min(56svh, 480px)` from `sm` | Homepage hero only — full-bleed photo, staggered animation; kept short so the Coast Today strip clears the fold |
 | **Beach detail**         | `min(38svh, 300px)`, `min(60svh, 560px)` from `sm` | `/playas/$slug` — first beach photo as hero with recent conditions; compact gradient tier if no photo |
 | **Photo listing**        | 320px, 420px from `sm`    | Listing pages with a photo (municipios, colecciones, explorar)         |
 | **Inner page** (compact) | `py-14 sm:py-18 lg:py-20` | Pages without a photo — gradient background, functional header         |
