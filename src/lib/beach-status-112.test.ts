@@ -380,6 +380,34 @@ describe('segment-suffixed feed names', () => {
     expect(result?.flag).toBe('PLAYA CERRADA')
   })
 
+  it('prefers a fresh segment over a stale, more severe sibling', async () => {
+    const result = await statusFor(
+      [
+        { playa: 'PONIENTE I', dia: staleDate(), bandera: 'PLAYA CERRADA' },
+        { playa: 'PONIENTE II', bandera: 'ROJA', estadoMar: 'MALO' },
+      ],
+      'Playa de Poniente',
+      'Águilas',
+    )
+    expect(result).toMatchObject({
+      flag: 'ROJA',
+      date: recentDate(),
+      isOffSeason: false,
+    })
+  })
+
+  it('still ranks by severity when every segment is stale', async () => {
+    const result = await statusFor(
+      [
+        { playa: 'PONIENTE I', dia: staleDate(), bandera: 'VERDE' },
+        { playa: 'PONIENTE II', dia: staleDate(), bandera: 'ROJA' },
+      ],
+      'Playa de Poniente',
+      'Águilas',
+    )
+    expect(result).toMatchObject({ flag: 'ROJA', isOffSeason: true })
+  })
+
   it('does not match a longer name that only starts with the same word', async () => {
     const result = await statusFor(
       [
@@ -658,6 +686,21 @@ describe('getBatchBeachFlags', () => {
     const { getBatchBeachFlags } = await freshModule()
 
     expect((await getBatchBeachFlags(beaches)).size).toBe(0)
+  })
+
+  it('returns a fresh segment flag when a sibling segment holds a stale closure', async () => {
+    const xml = buildXml([
+      { playa: 'PONIENTE I', dia: staleDate(), bandera: 'PLAYA CERRADA' },
+      { playa: 'PONIENTE II', dia: recentDate(), bandera: 'ROJA' },
+    ])
+    mockFetch.mockResolvedValueOnce({ ok: true, text: async () => xml })
+    const { getBatchBeachFlags } = await freshModule()
+
+    const result = await getBatchBeachFlags([
+      { code: 'x', name: 'Playa de Poniente', municipalityName: 'Águilas' },
+    ])
+
+    expect(Object.fromEntries(result)).toEqual({ x: 'ROJA' })
   })
 
   it.each([

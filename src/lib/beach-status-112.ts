@@ -186,12 +186,20 @@ const mostSevereEntry = (entries: CoplaEntry[]): CoplaEntry | undefined =>
     undefined,
   )
 
+// Sibling segments carry their own dates, so an old closure on one must not
+// outrank a current flag on another. Stale entries are ranked only when no
+// segment is current, which keeps the off-season status of the detail page.
+function mostSevereCurrentEntry(entries: CoplaEntry[]): CoplaEntry | undefined {
+  const currentEntries = entries.filter((e) => !isDataStale(e.dia))
+  return mostSevereEntry(currentEntries.length > 0 ? currentEntries : entries)
+}
+
 /**
  * A direct name match wins. Otherwise the beach's feed segments are used,
- * and when there are several the most severe flag is shown so a closure or
- * red flag on any segment is never hidden. Beaches whose feed name no rule
- * can reach fall back to their explicit aliases, last, so no existing match
- * moves.
+ * and when there are several the most severe current flag is shown so a
+ * closure or red flag on any segment is never hidden, not even by a stale
+ * entry on a sibling. Beaches whose feed name no rule can reach fall back to
+ * their explicit aliases, last, so no existing match moves.
  */
 function findCoplaEntry(
   entries: CoplaEntry[],
@@ -206,14 +214,14 @@ function findCoplaEntry(
   )
   if (directMatch) return directMatch
 
-  const segmentMatch = mostSevereEntry(
+  const segmentMatch = mostSevereCurrentEntry(
     sameMunicipality.filter((e) => segmentNamesMatch(e.playa, beachName)),
   )
   if (segmentMatch) return segmentMatch
 
   const aliases = aliasFeedNames(beachName, municipalityName)
   if (!aliases) return undefined
-  return mostSevereEntry(
+  return mostSevereCurrentEntry(
     sameMunicipality.filter((e) => aliases.has(normalizeText(e.playa))),
   )
 }
