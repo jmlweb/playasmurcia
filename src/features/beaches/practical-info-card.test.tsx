@@ -61,6 +61,36 @@ describe('PracticalInfoCard', () => {
     expect(screen.getByText('4,5 km')).toBeTruthy()
   })
 
+  it('lists the lifeguard periods with the year and the source', () => {
+    render(
+      <PracticalInfoCard
+        lifeguard
+        lifeguardSeason={{
+          periods: [
+            { dates: 'Semana Santa' },
+            { dates: 'Julio y agosto', hours: '11:30–19:30' },
+          ],
+        }}
+      />,
+    )
+    expect(screen.getByText('Horario de socorrismo en 2026')).toBeTruthy()
+    expect(screen.getByText('Semana Santa')).toBeTruthy()
+    expect(screen.getByText('Julio y agosto: 11:30–19:30')).toBeTruthy()
+    expect(
+      screen.getByRole('link', { name: 'Operativo 2026 del Plan COPLA' }),
+    ).toBeTruthy()
+  })
+
+  it('hides the lifeguard periods when the beach is listed without a lifeguard', () => {
+    render(
+      <PracticalInfoCard
+        lifeguard={false}
+        lifeguardSeason={{ periods: [{ dates: 'Julio y agosto' }] }}
+      />,
+    )
+    expect(screen.queryByText(/Horario de socorrismo/)).toBeNull()
+  })
+
   it('renders orientation', () => {
     render(<PracticalInfoCard orientation="Sur" />)
     expect(screen.getByText('Sur')).toBeTruthy()

@@ -39,6 +39,7 @@ import { getAccessRestriction } from '@/lib/beach-notices'
 import { getBeachSummary } from '@/lib/beach-summary'
 import { canonicalLink, ogUrlMeta } from '@/lib/canonical'
 import { parseImageFilename, pictureUrl } from '@/lib/images'
+import { getLifeguardSeason } from '@/lib/lifeguard-season'
 import { getNearestMarina } from '@/lib/marinas'
 import { getMarineReserveForZone } from '@/lib/marine-reserves'
 import { getProtectedAreas } from '@/lib/protected-areas'
@@ -289,6 +290,7 @@ function BeachPage() {
               isOfficialLength={dimensions?.officialLength !== undefined}
               length={getDisplayLength(beach.code, beach.length)}
               lifeguard={beach.lifeguard}
+              lifeguardSeason={getLifeguardSeason(beach.code)}
               naturalShade={beach.naturalShade}
               occupancyLevel={beach.occupancyLevel}
               orientation={beach.orientation}

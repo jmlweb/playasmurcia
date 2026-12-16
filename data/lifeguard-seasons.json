@@ -1,0 +1,952 @@
+{
+  "source": "Anexo I del operativo 2026 del Plan COPLA (Grupos de vigilancia y rescate en playas), modificado por el Consejo de Gobierno de la Región de Murcia el 24 de junio de 2026",
+  "sourceLabel": "Operativo 2026 del Plan COPLA",
+  "sourceUrl": "https://www.112rmurcia.es/index.php/plan-copla",
+  "year": 2026,
+  "approvedOn": "2026-06-24",
+  "verifiedOn": "2026-12-16",
+  "values": {
+    "512": {
+      "periods": [
+        {
+          "dates": "Del 30 de mayo al 30 de junio",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        },
+        {
+          "dates": "Del 1 al 30 de septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "518": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        }
+      ]
+    },
+    "525": {
+      "periods": [
+        {
+          "dates": "Del 13 al 30 de junio",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        },
+        {
+          "dates": "Del 1 al 15 de septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "529": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        }
+      ]
+    },
+    "530": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        }
+      ]
+    },
+    "531": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        }
+      ]
+    },
+    "534": {
+      "periods": [
+        {
+          "dates": "Semana Santa",
+          "hours": "11:00–17:00"
+        },
+        {
+          "dates": "Junio",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Julio y agosto",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "536": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "539": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "544": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "545": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "546": {
+      "periods": [
+        {
+          "dates": "Del 15 al 30 de junio",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Septiembre",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "561": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "562": {
+      "periods": [
+        {
+          "dates": "Semana Santa, del 27 de marzo al 6 de abril",
+          "hours": "11:00–18:00"
+        },
+        {
+          "dates": "1 y 3 de mayo",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Del 1 de junio al 30 de septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "577": {
+      "periods": [
+        {
+          "dates": "Del 13 al 30 de junio",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        },
+        {
+          "dates": "Del 1 al 15 de septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "580": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        }
+      ]
+    },
+    "581": {
+      "periods": [
+        {
+          "dates": "Semana Santa",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 30 de mayo al 30 de junio",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "10:30–20:30"
+        },
+        {
+          "dates": "Del 1 al 13 de septiembre",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "582": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        }
+      ]
+    },
+    "585": {
+      "periods": [
+        {
+          "dates": "Julio y agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "589": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "590": {
+      "periods": [
+        {
+          "dates": "Del 13 al 30 de junio",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        },
+        {
+          "dates": "Del 1 al 15 de septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "591": {
+      "periods": [
+        {
+          "dates": "Del 30 de mayo al 30 de junio",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        },
+        {
+          "dates": "Del 1 al 30 de septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "592": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        }
+      ]
+    },
+    "596": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "598": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "604": {
+      "periods": [
+        {
+          "dates": "Semana Santa, del 27 de marzo al 6 de abril",
+          "hours": "11:00–18:00"
+        },
+        {
+          "dates": "1 y 3 de mayo",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Del 1 de junio al 30 de septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "606": {
+      "periods": [
+        {
+          "dates": "Del 30 de mayo al 30 de junio",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        },
+        {
+          "dates": "Del 1 al 30 de septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "607": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        }
+      ]
+    },
+    "608": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "612": {
+      "periods": [
+        {
+          "dates": "Fines de semana de junio y días 8 y 9 de junio",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 1 al 13 de septiembre",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "613": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "614": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "619": {
+      "periods": [
+        {
+          "dates": "Fines de semana de junio y días 8 y 9 de junio",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "625": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "646": {
+      "periods": [
+        {
+          "dates": "Semana Santa",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 30 de mayo al 30 de junio",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "10:30–20:30"
+        },
+        {
+          "dates": "Del 1 al 13 de septiembre",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "647": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "10:30–20:30"
+        }
+      ]
+    },
+    "648": {
+      "periods": [
+        {
+          "dates": "Semana Santa",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 30 de mayo al 30 de junio",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "10:30–20:30"
+        },
+        {
+          "dates": "Del 1 al 13 de septiembre",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "650": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "10:30–20:30"
+        }
+      ]
+    },
+    "651": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "654": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "657": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        }
+      ]
+    },
+    "660": {
+      "periods": [
+        {
+          "dates": "Fines de semana de junio y días 8 y 9 de junio",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 1 al 13 de septiembre",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "661": {
+      "periods": [
+        {
+          "dates": "Junio",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Julio y agosto",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "662": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "10:30–20:30"
+        },
+        {
+          "dates": "Del 1 al 13 de septiembre",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "663": {
+      "periods": [
+        {
+          "dates": "13 y 14 de junio",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 20 de junio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "664": {
+      "periods": [
+        {
+          "dates": "Del 15 al 30 de junio",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Septiembre",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "665": {
+      "periods": [
+        {
+          "dates": "Del 15 al 30 de junio",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Septiembre",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "666": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "667": {
+      "periods": [
+        {
+          "dates": "Semana Santa, del 27 de marzo al 6 de abril",
+          "hours": "11:00–18:00"
+        },
+        {
+          "dates": "1 y 3 de mayo",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Del 1 de junio al 30 de septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "668": {
+      "periods": [
+        {
+          "dates": "Del 16 de junio al 13 de septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "669": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        }
+      ]
+    },
+    "670": {
+      "periods": [
+        {
+          "dates": "Del 30 de mayo al 30 de junio",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        },
+        {
+          "dates": "Del 1 al 30 de septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "671": {
+      "periods": [
+        {
+          "dates": "Semana Santa, del 27 de marzo al 6 de abril",
+          "hours": "11:00–18:00"
+        },
+        {
+          "dates": "1 y 3 de mayo",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Del 1 de junio al 30 de septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "672": {
+      "periods": [
+        {
+          "dates": "Semana Santa, del 27 de marzo al 6 de abril",
+          "hours": "11:00–18:00"
+        },
+        {
+          "dates": "1 y 3 de mayo",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Del 1 de junio al 30 de septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "673": {
+      "periods": [
+        {
+          "dates": "Del 16 de junio al 13 de septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "674": {
+      "periods": [
+        {
+          "dates": "Del 16 de junio al 13 de septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "675": {
+      "periods": [
+        {
+          "dates": "Del 30 de mayo al 30 de junio",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "10:30–20:30"
+        },
+        {
+          "dates": "Del 1 al 13 de septiembre",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "676": {
+      "periods": [
+        {
+          "dates": "Del 30 de mayo al 30 de junio",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        },
+        {
+          "dates": "Del 1 al 30 de septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "677": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        }
+      ]
+    },
+    "679": {
+      "periods": [
+        {
+          "dates": "Fines de semana de junio y días 8 y 9 de junio",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 1 al 13 de septiembre",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "680": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "681": {
+      "periods": [
+        {
+          "dates": "Del 15 al 30 de junio",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Septiembre",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "682": {
+      "periods": [
+        {
+          "dates": "Del 15 al 30 de junio",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Septiembre",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "683": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "684": {
+      "periods": [
+        {
+          "dates": "Del 13 al 30 de junio",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        },
+        {
+          "dates": "Del 1 al 15 de septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "685": {
+      "periods": [
+        {
+          "dates": "Semana Santa, del Viernes de Dolores al Domingo de Resurrección"
+        },
+        {
+          "dates": "Del 30 de mayo al 30 de junio",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        },
+        {
+          "dates": "Del 1 al 30 de septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "686": {
+      "periods": [
+        {
+          "dates": "Semana Santa, del Viernes de Dolores al Domingo de Resurrección"
+        },
+        {
+          "dates": "Del 30 de mayo al 30 de junio",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        },
+        {
+          "dates": "Del 1 de septiembre al 15 de octubre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "687": {
+      "periods": [
+        {
+          "dates": "Del 13 al 30 de junio",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        },
+        {
+          "dates": "Del 1 al 15 de septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "688": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        }
+      ]
+    },
+    "689": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:00–20:00"
+        }
+      ]
+    },
+    "690": {
+      "periods": [
+        {
+          "dates": "Julio y agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "691": {
+      "periods": [
+        {
+          "dates": "Semana Santa",
+          "hours": "11:00–17:00"
+        },
+        {
+          "dates": "Junio",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Julio y agosto",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "692": {
+      "periods": [
+        {
+          "dates": "Julio y agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "693": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "694": {
+      "periods": [
+        {
+          "dates": "13 y 14 de junio",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 20 de junio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "695": {
+      "periods": [
+        {
+          "dates": "Del 27 de junio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "696": {
+      "periods": [
+        {
+          "dates": "Semana Santa, del 27 de marzo al 6 de abril",
+          "hours": "11:00–18:00"
+        },
+        {
+          "dates": "1 y 3 de mayo",
+          "hours": "11:00–19:00"
+        },
+        {
+          "dates": "Del 1 de junio al 30 de septiembre",
+          "hours": "11:00–19:00"
+        }
+      ]
+    },
+    "4894": {
+      "periods": [
+        {
+          "dates": "Del 1 de julio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    },
+    "6703": {
+      "periods": [
+        {
+          "dates": "13 y 14 de junio",
+          "hours": "11:30–19:30"
+        },
+        {
+          "dates": "Del 20 de junio al 31 de agosto",
+          "hours": "11:30–19:30"
+        }
+      ]
+    }
+  }
+}

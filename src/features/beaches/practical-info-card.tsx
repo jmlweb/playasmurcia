@@ -1,8 +1,13 @@
 import type { ReactNode } from 'react'
 
+import type { LifeguardSeason } from '@/lib/lifeguard-season'
 import type { WaterQuality, WaterQualitySource } from '@/types/beach'
 
 import { formatBeachLength, formatUsualWaves } from '@/lib/beach-facts'
+import {
+  formatLifeguardPeriod,
+  lifeguardSeasonSource,
+} from '@/lib/lifeguard-season'
 import {
   AccessDifficultyStyles,
   OccupancyStyles,
@@ -50,6 +55,30 @@ function WaterQualityCitation({ source }: { source: WaterQualitySource }) {
         SOURCE_LABEL
       )}
     </p>
+  )
+}
+
+function LifeguardSchedule({ season }: { season: LifeguardSeason }) {
+  return (
+    <>
+      <ul className="space-y-0.5">
+        {season.periods.map((period) => (
+          <li key={period.dates}>{formatLifeguardPeriod(period)}</li>
+        ))}
+      </ul>
+      <p className="mt-1 text-sm font-normal text-gray-600">
+        Fuente:{' '}
+        <a
+          className="rounded text-ocean-600 underline underline-offset-2 hover:text-ocean-700 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:outline-none"
+          href={lifeguardSeasonSource.url}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          {lifeguardSeasonSource.label}
+        </a>
+        . Las fechas y los horarios se aprueban cada año.
+      </p>
+    </>
   )
 }
 
@@ -110,6 +139,8 @@ type PracticalInfoCardProps = {
   childSafe?: boolean
   naturalShade?: boolean
   lifeguard?: boolean
+  /** Shown only when `lifeguard` is true, so it never contradicts that fact */
+  lifeguardSeason?: LifeguardSeason
   dogFriendly?: boolean
   waterQuality?: WaterQuality
   waterQualitySource?: WaterQualitySource
@@ -128,6 +159,7 @@ export function PracticalInfoCard({
   childSafe,
   naturalShade,
   lifeguard,
+  lifeguardSeason,
   dogFriendly,
   waterQuality,
   waterQualitySource,
@@ -140,6 +172,15 @@ export function PracticalInfoCard({
     ...(lifeguard === undefined
       ? []
       : [{ label: 'Socorrista en temporada', value: yesNo(lifeguard) }]),
+    ...(lifeguard && lifeguardSeason
+      ? [
+          {
+            label: `Horario de socorrismo en ${String(lifeguardSeasonSource.year)}`,
+            value: <LifeguardSchedule season={lifeguardSeason} />,
+            isWide: true,
+          },
+        ]
+      : []),
     ...(accessDifficulty
       ? [
           {

@@ -375,6 +375,16 @@ Lifeguard data comes from the COPLA system (112 Región de Murcia).
 
 Script: `scripts/add-lifeguard-info.js` (run seasonally)
 
+### Lifeguard periods and hours
+
+`data/lifeguard-seasons.json` holds the periods and daily hours of each lifeguard post from Anexo I ("Grupos de vigilancia y rescate en playas") of the yearly Plan COPLA operativo. The 2026 annex was approved by the Consejo de Gobierno on 4 June 2026 and modified on 24 June 2026; it is not published in the BORM and must be downloaded by hand (transparencia.carm.es or 112rmurcia.es, both behind a captcha).
+
+- The annex is transcribed by hand each year: its layout differs per municipality (seasons in Águilas, San Javier, San Pedro del Pinatar and Los Alcázares; dates inside each "Servicio" line in Cartagena, Mazarrón, Lorca and La Unión). Update `year`, `approvedOn` and `verifiedOn` with the values
+- A beach with several posts (Bolnuevo, El Rihuete, Las Delicias, the La Manga beaches of San Javier) gets the union of their periods, with the longest hours when posts overlap
+- Left out: posts the site has no beach for (La Cabaña, El Corral-La Azohía, San Bruno), La Concha in Los Alcázares (assisted from Carrión with no stated hours), the mobile land and sea patrols of Lorca, and inland bathing sites
+- The beach page shows the periods as "Horario de socorrismo en {year}" under "Antes de ir", with the source, only when `lifeguard` is `true`, so the two facts cannot contradict each other. The year stays in the label because the dates are those of that operativo, not a forecast for the next summer
+- Known mismatch: the 2026 annex lists a July–August post at Playa de La Chapineta (code 580) while `lifeguard` is `false` there, so its periods are stored but not shown
+
 ## Occupancy Level
 
 Typical crowd level is inferred from beach characteristics:
