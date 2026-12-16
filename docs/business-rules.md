@@ -189,6 +189,17 @@ So weather is **not** limited to beaches with `aemetId`; those codes only gate t
 - Sort "Municipio" is alphabetical by name, ignoring accents. Search text ignores accents, `ñ` included, and treats repeated spaces as one
 - `/explorar` ignores filter ids that are not in the catalogue, so a stale link cannot empty the list with a filter no chip can show
 
+## Free-Text Search
+
+- The homepage ask bar turns a sentence into explorer filters; it never returns beaches of its own. Every result is the explorer with chips the visitor can remove (`src/features/ask/`)
+- The model may only pick names that exist in the catalog (municipality, sea, listed services, listed activities, tags) plus the need flags, `occupancy` and `accessDifficulty`. Anything else in its answer is dropped. It is told to prefer few, certain filters, because every filter narrows the result
+- Words map to data fields by meaning, not by sound: "tranquila" is `occupancy: low` (few people), while the "Aguas tranquilas" tag is calm water; "accesible" and wheelchairs are the "Accesible" tag, while `accessDifficulty` is the walk or road to the beach
+- A place inside a municipality resolves to that municipality (Bolnuevo → Mazarrón, Cabo de Palos → Cartagena). La Manga spans Cartagena and San Javier, so it sets none
+- `query` (the explorer's name search) is only for a named beach. If it leaves no result and other filters exist, it is dropped
+- The keyword rules answer instead of the model when the model is unavailable, fails, is rate-limited, returns no filter or returns filters that match no beach. With no known word, a text of up to three words becomes a name search and a longer one filters nothing
+- `/explorar?ask=…` shows the question back above the chips. Changing any filter removes it, because it no longer describes the selection
+- Listing state on `/explorar` also includes `ask`
+
 ## Beach Notices: Smoke-Free Network and Summer Access
 
 - **Smoke-free beaches** (`data/smoke-free-beaches.json`): membership of the regional Red de Playas sin Humo, shown under the description as a note. The network only *recommends* not smoking and enforcement depends on each municipal ordinance, so the copy never mentions fines. Where the list names a stretch (sports area, accessible spots) the note says so instead of covering the whole beach. The source page is undated; re-check it each spring against the Consejería de Salud press releases and update `verifiedOn`

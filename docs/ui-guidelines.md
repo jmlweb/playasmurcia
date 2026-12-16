@@ -154,6 +154,14 @@ Each major section follows a pattern:
 - Prominent search bar in hero section
 - Input with placeholder text + blue action button
 - Optional filter tags below the search bar for quick filtering
+- **Homepage ask bar** (`AskBar`): free text, not a name filter. The placeholder types example questions one after another; it holds still while the input has focus or text and under reduced motion. The submit button sits inside the pill and shows three rising dots while the question is read. The result is always the explorer with removable filter chips, preceded by one line that quotes the question (`AskNote`). Never present the interpretation as certain: the line invites the visitor to remove what does not fit.
+
+### Coast chart
+
+- The homepage municipality section opens with a sea chart drawn from the beaches' own coordinates: one `ocean-600` dot per beach, town names on the land side, the two seas named on the water in tracked italic caps, a hairline graticule with degree labels and a 10 km scale bar. It sits unboxed between hairlines, because it is content, not a control.
+- Town names are the links. Pointing at or focusing a town, or its card below, keeps that town's dots in `ocean-600` and recedes the rest to `ocean-200`. Dots are a pointer-only extra (name on hover, beach page on click) and stay out of the accessibility tree.
+- Dots are zero-length round strokes with `vector-effect: non-scaling-stroke`, so they keep their pixel size (4px on phones, 7px from `sm`) at any chart width. Labels are HTML over the SVG, placed by eye per town in `LabelPlacements`.
+- On reveal the dots fade in west to east, 4 ms apart. Reduced motion shows them at once.
 
 ## Hero Sections
 

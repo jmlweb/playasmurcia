@@ -130,6 +130,10 @@ Both parts are required. Without `NODE_ENV=production` the script writes to `DAT
 
 CI never runs this migration against Turso: a push to `main` deploys code only, and the migration step in `ci.yml` seeds a throwaway local DB for tests. Migrate **before** pushing, since the CI build generates `sitemap.xml` from the production DB.
 
+### Workers AI in local dev
+
+The homepage free-text search calls Workers AI through the `AI` binding in `wrangler.jsonc`. That binding is always remote: `pnpm dev` needs a Cloudflare login (`wrangler login` or `CLOUDFLARE_API_TOKEN` with Workers AI access) and each uncached question bills the account. Without access the call fails and the keyword rules answer instead, so the search still works. Unit tests never reach the model.
+
 ## Workflow
 
 ### Task Management

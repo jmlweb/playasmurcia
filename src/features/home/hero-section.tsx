@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 
 import { PageHero } from '@/components/layout/page-hero'
+import { AskBar } from '@/features/ask/ask-bar'
 import { pictureUrl } from '@/lib/images'
 
 export function HeroSection({ totalBeaches }: { totalBeaches: number }) {
@@ -23,7 +24,10 @@ export function HeroSection({ totalBeaches }: { totalBeaches: number }) {
       <p className="animate-fade-up mb-6 max-w-2xl text-lg leading-relaxed text-ocean-100 [animation-delay:150ms] sm:mb-8 sm:text-xl">
         <b>{totalBeaches}</b> playas entre el Mediterráneo y el Mar Menor.
       </p>
-      <div className="animate-fade-up flex flex-wrap items-center gap-x-5 gap-y-2 [animation-delay:225ms] sm:gap-4">
+      <div className="animate-fade-up mb-4 [animation-delay:225ms] sm:mb-6">
+        <AskBar />
+      </div>
+      <div className="animate-fade-up flex flex-wrap items-center gap-x-5 gap-y-2 [animation-delay:300ms] sm:gap-4">
         <Link
           className="inline-flex items-center gap-2 rounded-full bg-ocean-500 px-5 py-3 text-base font-semibold text-white shadow-lg transition-all hover:bg-ocean-400 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-ocean-400 focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-900 focus-visible:outline-none sm:px-8 sm:py-3.5"
           to="/explorar"

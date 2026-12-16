@@ -6,6 +6,22 @@
   "main": "src/server.ts",
   // Deploy version id keys the rendered-HTML edge cache (src/lib/html-cache.ts)
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  // Workers AI reads free-text questions as explorer filters (src/features/ask/)
+  "ai": { "binding": "AI" },
+  // Per-visitor cap on uncached questions, the only ones that reach the model
+  "ratelimits": [
+    {
+      "name": "ASK_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 10, "period": 60 }
+    },
+    // Ceiling for all visitors together, so many addresses cannot run up the bill
+    {
+      "name": "ASK_GLOBAL_RATE_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 120, "period": 60 }
+    }
+  ],
   // Apex redirects to www through a zone Redirect Rule; workers.dev stays on for previews
   "routes": [
     { "pattern": "www.playasmurcia.com", "custom_domain": true },
