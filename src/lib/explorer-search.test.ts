@@ -226,6 +226,33 @@ describe('mergeExplorerSearch', () => {
   })
 })
 
+describe('mergeExplorerSearch ask', () => {
+  const asked = { tags: [1], dogFriendly: true as const, ask: 'cala con perro' }
+
+  it('keeps the question through sorting and paging', () => {
+    const filters = { tags: [1], dogFriendly: true as const }
+    expect(mergeExplorerSearch(asked, { ...filters, sort: 'name' }).ask).toBe(
+      'cala con perro',
+    )
+    expect(mergeExplorerSearch(asked, filters, 2).ask).toBe('cala con perro')
+  })
+
+  it('drops the question once a filter changes', () => {
+    expect(mergeExplorerSearch(asked, { tags: [1] }).ask).toBeUndefined()
+    expect(
+      mergeExplorerSearch(asked, { tags: [1, 2], dogFriendly: true }).ask,
+    ).toBeUndefined()
+    expect(mergeExplorerSearch(asked, {}).ask).toBeUndefined()
+  })
+
+  it('reads the validated question from the URL, trimmed and bounded', () => {
+    expect(validateSearch({ ask: '  cala  ' }).ask).toBe('cala')
+    expect(validateSearch({ ask: 'a'.repeat(300) }).ask).toHaveLength(200)
+    expect(validateSearch({ ask: 7 }).ask).toBeUndefined()
+    expect(validateSearch({ ask: '   ' }).ask).toBeUndefined()
+  })
+})
+
 describe('keepUnsettledFlagGreen', () => {
   const prev = { flagGreen: true as const, sort: 'name' as const }
 

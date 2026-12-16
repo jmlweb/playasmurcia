@@ -297,6 +297,14 @@ The signature data element. A solid `white/95` pill in the top-left of the photo
 
 The homepage strip under the hero, headed "Hoy en la costa". Two link rows, Mar Menor first, side by side from `sm` up, unboxed on sand between hairlines. Each row carries the sea name and beach count in Title and Slate Ink, then temperature and wind as ranges in tabular numerals, then flag counts as dots beside text labels. A sources line closes the strip and states how many beaches reported a flag today. Room for flag lines is reserved only from June to September, when the 112 feed publishes them. The heading is set in Inter at Label size, like the Zone Today heading, because a Headline would outrank the data. The sky glyph appears only when every reference point agrees. Only facts with data appear. If no source answers, the rows remain as links and the heading becomes "La costa por mares".
 
+### Ask Bar
+
+The homepage hero search. A white pill like the explorer search, with the submit button inside it in Harbour Teal. The visitor writes a wish in plain words and lands on the explorer with filters applied. The placeholder types example wishes in turn and holds still on focus, on input and under reduced motion. While the wish is read, the button shows three dots rising in turn. The explorer then quotes the wish in one Slate Ink line above the chips and invites the visitor to remove what does not fit.
+
+### Coast Chart
+
+The municipality section opens with the coast as a pilot-book chart, unboxed between hairlines. Each beach is a Harbour Teal dot at its real position, so the dots trace the coast with no drawn shoreline. Town names sit on the land side in Title weight with a Slate Ink count, the seas are named on the water in tracked italic caps, and a Hairline graticule carries degree labels with a 10 km scale bar in open sea. Pointing at a town or its card keeps its dots and recedes the others to Sounding Blue. On reveal the dots appear west to east, like a pen stroke along the shore.
+
 ### Zone Today
 
 The municipality page opens with "Hoy en {municipio}", the Coast Today pattern scoped to the zone sections below. One row per zone links to that zone's heading with a down arrow. Every zone keeps its row while filters change, so the chips below never move under the finger. Under filters the count reads "3 de 15", the same width as "15 playas", and a zone the filters emptied stays as a muted row with no link. Each row carries the zone name and beach count, then temperature and wind as ranges from the cards' Open-Meteo readings, then flag counts in season. Rows run two columns on phones and three from `lg`. A sources line states Open-Meteo with the reading time once for the page, and out of season it says when the 112 publishes flags. Single-zone municipalities get no strip. Below `lg`, a sticky zone bar lists the zones the filters leave, with their filtered counts, under the navigation bar while the zones are on screen, fading at its right edge to show that it scrolls. The beach cards keep their weather pills. The municipality facts panel follows the zones, because the town profile is not what a visitor came to choose.
@@ -339,7 +347,7 @@ The page closes on the alternatives: compact cards with the Beach Card weather a
 
 ### Motion
 
-Motion is slow and settled. Entrances use `cubic-bezier(0.16, 1, 0.3, 1)` over 600ms to 700ms, duotone heroes drift with a 20s zoom to 1.06, and CTA arrows nudge 4px on hover. Everything that moves is disabled under `prefers-reduced-motion`.
+Motion is slow and settled. Entrances use `cubic-bezier(0.16, 1, 0.3, 1)` over 600ms to 700ms, duotone heroes drift with a 20s zoom to 1.06, and CTA arrows nudge 4px on hover. The Ask Bar placeholder types at reading pace, and the Coast Chart dots fade in west to east. Everything that moves is disabled under `prefers-reduced-motion`.
 
 ## Do's and Don'ts
 

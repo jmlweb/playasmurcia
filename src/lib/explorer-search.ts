@@ -10,6 +10,8 @@ type ListingSearchParams = Pick<BeachSearchParams, 'sort'> & { page?: number }
 type ExplorerSearchParams = BeachSearchParams & {
   page?: number
   view?: 'map'
+  /** The free-text question the filters were read from (src/features/ask/) */
+  ask?: string
 }
 
 /** Catalog ids are plain decimal digits; `Number('')` is 0, so a digit check also drops blanks */
@@ -61,6 +63,12 @@ function parsePage(value: unknown): number | undefined {
   return Number.isSafeInteger(page) && page >= 1 ? page : undefined
 }
 
+/** Shown back to the visitor as text only, so it is just trimmed and bounded */
+function parseAsk(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined
+  return value.trim().slice(0, 200) || undefined
+}
+
 function parseNeedFilters(search: Record<string, unknown>) {
   return Object.fromEntries(
     NeedFilterKeys.map((key) => [key, parseFlag(search[key])]),
@@ -105,7 +113,7 @@ export function mergeExplorerSearch(
   next: BeachSearchParams,
   page?: number,
 ): ExplorerSearchParams {
-  return {
+  const merged = {
     ...prev,
     ...next,
     ...Object.fromEntries(
@@ -121,6 +129,29 @@ export function mergeExplorerSearch(
     q: next.q || undefined,
     page: page && page > 1 ? page : undefined,
   }
+  // The question stays through sorting and paging, and goes once a filter
+  // changes: it no longer describes the selection
+  return {
+    ...merged,
+    ask:
+      filterSignature(merged) === filterSignature(prev) ? prev.ask : undefined,
+  }
+}
+
+/** The filters alone, comparable as text: sort, page, view and ask are not filters */
+function filterSignature(search: ExplorerSearchParams): string {
+  const {
+    sort: _sort,
+    page: _page,
+    view: _view,
+    ask: _ask,
+    ...filters
+  } = search
+  return JSON.stringify(
+    Object.entries(filters)
+      .filter(([, value]: [string, unknown]) => value !== undefined)
+      .sort(([a], [b]) => a.localeCompare(b)),
+  )
 }
 
 /**
@@ -158,6 +189,7 @@ export function validateSearch(
     sort: parseSort(search.sort),
     page: parsePage(search.page),
     view: search.view === 'map' ? 'map' : undefined,
+    ask: parseAsk(search.ask),
   }
 }
 

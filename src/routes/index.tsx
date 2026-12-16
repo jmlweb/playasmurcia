@@ -24,6 +24,7 @@ const fetchHomeData = createServerFn({ method: 'GET' }).handler(async () => {
   } = await import('@/lib/db-data/beach-queries')
   const { buildMunicipalityNavWithBlueFlag, sortMunicipalitiesAlphabetically } =
     await import('@/lib/nav-builders')
+  const { buildCoastChart } = await import('@/lib/coast-chart')
   const [featured, beaches, municipalities, tags] = await Promise.all([
     getFeaturedBeaches(),
     getAllBeaches(),
@@ -38,6 +39,7 @@ const fetchHomeData = createServerFn({ method: 'GET' }).handler(async () => {
     ),
   )
   return {
+    coastChart: buildCoastChart(beaches, municipalities),
     featured,
     municipalities,
     municipalityNav,
@@ -66,6 +68,7 @@ export const Route = createFileRoute('/')({
 
 function HomePage() {
   const {
+    coastChart,
     expectsFlags,
     featured,
     municipalities,
@@ -108,6 +111,7 @@ function HomePage() {
       />
       <MunicipalitiesSection
         ref={municipalitiesRef}
+        coastChart={coastChart}
         municipalityNav={municipalityNav}
       />
     </main>

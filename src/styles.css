@@ -185,7 +185,65 @@
     animation: dropdown 0.15s ease-out;
   }
 
+  /* Coast chart: beaches appear west to east once the section is revealed */
+  .js-reveal.reveal .coast-dot {
+    opacity: 0;
+  }
+
+  .js-reveal.revealed .coast-dot {
+    animation: coast-dot-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(0.3s + var(--dot-delay, 0ms));
+  }
+
+  @keyframes coast-dot-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Pending state of the ask button: three dots rising in turn, like a swell */
+  .ask-dots {
+    display: inline-flex;
+    gap: 0.25rem;
+  }
+
+  .ask-dots > span {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 9999px;
+    background-color: currentColor;
+    animation: ask-swell 1s ease-in-out infinite;
+  }
+
+  .ask-dots > span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .ask-dots > span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  @keyframes ask-swell {
+    0%,
+    60%,
+    100% {
+      opacity: 0.45;
+      transform: translateY(0);
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-0.2rem);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .ask-dots > span {
+      animation: none;
+    }
+
     .animate-fade-up,
     .animate-slide-in-left,
     .animate-dropdown {

@@ -17,6 +17,7 @@ import {
 import type { BeachSearchParams, FilterContext } from '@/lib/beach-filters'
 
 import { PageHero } from '@/components/layout/page-hero'
+import { AskNote } from '@/features/ask/ask-note'
 import { BeachCard } from '@/features/beaches/beach-card'
 import { useCardFlagsState } from '@/features/beaches/use-card-flags'
 import { useCardWeather } from '@/features/beaches/use-card-weather'
@@ -437,6 +438,20 @@ function ExplorerPage() {
             >
               {locationState.status === 'error' ? locationState.message : ''}
             </p>
+
+            {search.ask ? (
+              <AskNote
+                hasFilters={countActiveFilters(filters) > 0 || !!filters.q}
+                question={search.ask}
+                onDismiss={() => {
+                  void navigate({
+                    search: (prev) => ({ ...prev, ask: undefined }),
+                    replace: true,
+                    resetScroll: false,
+                  })
+                }}
+              />
+            ) : null}
 
             <ActiveFilterChips
               activities={activities}

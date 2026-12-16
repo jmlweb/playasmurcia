@@ -20,6 +20,7 @@
 | **Open-Meteo API**            | Coordinate-based weather (cards and detail when AEMET is unavailable)                                                                        |
 | **AEMET Open Data**           | Official beach forecasts where `aemetId` is set                                                                                              |
 | **112 COPLA (112rmurcia.es)** | Live beach flag color and sea state                                                                                                          |
+| **Cloudflare Workers AI**     | Reads a free-text question as explorer filters (`AI` binding, `@cf/meta/llama-3.3-70b-instruct-fp8-fast`); see _Free-text search_ |
 | **Leaflet + react-leaflet**   | Interactive maps on beach detail and the explorer (lazy-loaded, client-only); `leaflet.markercluster` groups explorer markers                |
 
 ## Current State
@@ -54,7 +55,8 @@ playasmurcia/
 │   │   └── ui/             # Generic UI (icons, responsive-image, empty-state)
 │   ├── features/
 │   │   ├── beaches/        # Beach domain (cards, detail widgets, gallery, maps)
-│   │   ├── home/           # Homepage sections (hero, coast today strip, featured grid, municipalities)
+│   │   ├── ask/            # Free-text search: hero input, model prompt, keyword fallback, server fn
+│   │   ├── home/           # Homepage sections (hero, coast today strip, featured grid, coast chart, municipalities)
 │   │   ├── collections/    # Single collection card (4:3 photo, title, description, count)
 │   │   ├── explorer/       # Explorer-only UI (active filter chips, empty-results suggestions, map, geolocation)
 │   │   ├── listing/        # Shared list/explorer (pagination, filters, chip filter bar, results summary, search, zone sections)
@@ -80,6 +82,7 @@ playasmurcia/
 │   │   ├── beach-forecast.ts  # The one merged forecast for page, markdown and WebMCP
 │   │   ├── beach-filters.ts     # Filter/sort pure functions
 │   │   ├── canonical.ts    # Canonical URL / og:url helpers
+│   │   ├── coast-chart.ts  # Projects beach coordinates into the homepage coast chart
 │   │   ├── coast-summary.ts # Beach and municipality totals for the footer colophon
 │   │   ├── geo.ts          # Haversine distance
 │   │   ├── security-headers.ts  # Response security headers + CSP
@@ -136,7 +139,7 @@ TanStack Router — files under `src/routes/`:
 
 Root layout in `__root.tsx` provides document shell, meta, and global styles.
 
-Route files stay thin; reusable UI lives under `src/components/` (layout + generic `ui/`) and cross-route features under `src/features/` (`beaches/`, `collections/`, `home/`, `listing/`, `municipalities/`).
+Route files stay thin; reusable UI lives under `src/components/` (layout + generic `ui/`) and cross-route features under `src/features/` (`ask/`, `beaches/`, `collections/`, `home/`, `listing/`, `municipalities/`).
 
 ### SEO
 
@@ -236,6 +239,47 @@ human-readable names are mapped to the explorer's numeric filters in
 `webmcp-server.ts` that reuse `beach-queries`, `beach-filters` and
 `open-meteo`. `search_beaches` and `get_beach` also navigate the page to
 `/explorar` or `/playas/$slug` so the user sees what the agent found.
+
+#### Free-text search
+
+The homepage hero carries `AskBar` (`src/features/ask/ask-bar.tsx`): the
+visitor describes a beach ("cala tranquila con perro") and lands on `/explorar`
+with the matching filters applied. The `ask` search parameter carries the
+question so `AskNote` can show how it was read; any filter change drops it.
+
+`askBeachesFn` (`ask-server.ts`) answers in two steps (`answer-question.ts`):
+
+1. **Model.** Workers AI gets a system prompt listing the catalog names
+   (`ask-prompt.ts`) and answers in JSON Mode against a schema whose values are
+   those names. The answer is untrusted: it goes through the same
+   `parseSearchInput` and `buildSearchParams` as WebMCP agent input, so a value
+   outside the catalog is dropped. A name filter that leaves no result is
+   dropped too.
+2. **Keyword rules.** `interpret-locally.ts` matches catalog names and a short
+   list of word stems. It answers when the `AI` binding is missing (tests,
+   a deploy without it), the call fails or times out (8 s), the visitor is over
+   the rate limit, or the model's filters match no beach. Asking never fails.
+
+Cost is bounded three ways: the question is cut to 200 characters, model
+answers are cached for a day in the Cache API under the normalized question,
+and two Workers Rate Limiting bindings count only uncached questions:
+`ASK_RATE_LIMITER` (10 per minute per client, keyed by IPv4 address or IPv6
+/64 prefix, `visitor-key.ts`) and `ASK_GLOBAL_RATE_LIMITER` (120 per minute for
+everyone together). Both are counted per Cloudflare location, so they slow
+abuse down without being a hard budget: set a Workers AI spend alert in the
+dashboard. A model failure is logged with `console.error`. Empty or `{}`
+answers are not cached. Bump `ASK_CACHE_NAMESPACE` when the prompt changes. Local dev calls the real model
+(the `AI` binding is always remote and bills the account) and skips the cache.
+
+#### Coast chart
+
+`buildCoastChart` (`src/lib/coast-chart.ts`) runs in the homepage loader and
+turns every beach's coordinates into plain drawing data: positions in an
+equirectangular projection narrowed by the cosine of the mean latitude, one
+label per municipality at the mean of its beaches, a quarter-degree graticule
+and a 10 km scale bar. `CoastChart` (`src/features/home/coast-chart.tsx`) only
+draws it. There is no coastline geometry: the 193 beaches trace the coast
+themselves.
 
 ### Database (Turso / libSQL)
 

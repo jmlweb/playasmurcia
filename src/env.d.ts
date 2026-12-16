@@ -15,3 +15,8 @@ interface ImportMetaEnv {
   /** R2 pictures domain, e.g. `https://img.playasmurcia.com`. Unset in local dev (falls back to `/pictures`). */
   readonly VITE_PICTURES_BASE_URL?: string
 }
+
+/** Worker bindings at runtime; only resolvable inside workerd. */
+declare module 'cloudflare:workers' {
+  export const env: Record<string, unknown>
+}
