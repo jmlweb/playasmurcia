@@ -2,11 +2,18 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { type CSSProperties, useMemo, useState } from 'react'
 
 import type { CoastChartData } from '@/lib/coast-chart'
+import type { CountedFlag } from '@/lib/coast-today'
+
+import { FlagBadges } from '@/features/beaches/card-pills'
 
 type CoastChartProps = {
   chart: CoastChartData
   /** Municipality slug whose beaches stand out; the rest recede */
   activeMunicipality?: string
+  /** Sea slug whose beaches stand out, set from the "Hoy en la costa" rows */
+  activeSea?: string
+  /** Today's flag per beach code; when present the dots take the flag colours */
+  beachFlags?: Record<string, CountedFlag>
   onActiveMunicipalityChange: (slug: string | undefined) => void
 }
 
@@ -41,6 +48,14 @@ const alignClass = {
 
 const DOT_STAGGER_MS = 4
 
+/** Same hues as the flag dots in the key above the chart, which doubles as the legend */
+const FlagStrokes: Record<CountedFlag, string> = {
+  VERDE: 'stroke-emerald-500',
+  AMARILLA: 'stroke-yellow-400',
+  ROJA: 'stroke-red-500',
+  'PLAYA CERRADA': 'stroke-rose-900',
+}
+
 /**
  * The coast as a sea chart: one dot per beach at its real position, the towns
  * named on the land side, the two seas named on the water. Town names are the
@@ -51,6 +66,8 @@ const DOT_STAGGER_MS = 4
 export function CoastChart({
   chart,
   activeMunicipality,
+  activeSea,
+  beachFlags,
   onActiveMunicipalityChange,
 }: CoastChartProps) {
   const navigate = useNavigate()
@@ -70,6 +87,13 @@ export function CoastChart({
     [chart.beaches],
   )
   const hovered = chart.beaches.find((beach) => beach.slug === hoveredBeach)
+  const hoveredFlag = hovered && beachFlags?.[hovered.code]
+  // With flags published, a beach without one goes grey so it does not read as a fifth flag
+  const dotStroke = (code: string, isDimmed: boolean): string => {
+    if (!beachFlags) return isDimmed ? 'stroke-ocean-200' : 'stroke-ocean-600'
+    const flag = beachFlags[code]
+    return `${flag ? FlagStrokes[flag] : 'stroke-gray-400'} ${isDimmed ? '[stroke-opacity:0.2]' : ''}`
+  }
   const highlighted = hovered?.municipality ?? activeMunicipality
 
   return (
@@ -80,6 +104,9 @@ export function CoastChart({
       <figcaption className="sr-only">
         Carta de la costa de la Región de Murcia con la posición de sus{' '}
         {chart.beaches.length} playas y los municipios a los que pertenecen.
+        {beachFlags
+          ? ' Cada playa lleva el color de su bandera de hoy; el recuento por mar está en «Hoy en la costa».'
+          : ''}
       </figcaption>
       <svg
         aria-hidden="true"
@@ -122,7 +149,9 @@ export function CoastChart({
         <g fill="none" strokeLinecap="round">
           {chart.beaches.map((beach) => {
             const isDimmed =
-              highlighted !== undefined && beach.municipality !== highlighted
+              highlighted === undefined
+                ? activeSea !== undefined && beach.sea !== activeSea
+                : beach.municipality !== highlighted
             const isHovered = beach.slug === hoveredBeach
             return (
               <path
@@ -130,7 +159,7 @@ export function CoastChart({
                 className={`coast-dot transition-[stroke,stroke-width] duration-200 ${
                   isHovered
                     ? 'stroke-ocean-900 [stroke-width:12px]'
-                    : `[stroke-width:4px] sm:[stroke-width:7px] ${isDimmed ? 'stroke-ocean-200' : 'stroke-ocean-600'}`
+                    : `[stroke-width:4px] sm:[stroke-width:7px] ${dotStroke(beach.code, isDimmed)}`
                 }`}
                 d={`M${beach.x} ${beach.y}h0`}
                 style={
@@ -200,7 +229,7 @@ export function CoastChart({
         <span
           key={sea.name}
           aria-hidden="true"
-          className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 text-[9px] tracking-[0.1em] whitespace-nowrap text-ocean-600 uppercase italic sm:text-xs sm:tracking-[0.2em]"
+          className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 text-center text-[10px] leading-tight tracking-[0.1em] text-ocean-600 uppercase italic sm:text-xs sm:tracking-[0.2em] ${sea.isStacked ? 'w-min' : 'whitespace-nowrap'}`}
           style={{ left: left(sea.x), top: top(sea.y) }}
         >
           {sea.name}
@@ -213,7 +242,7 @@ export function CoastChart({
         return (
           <Link
             key={label.slug}
-            className={`absolute flex -translate-y-1/2 flex-col rounded px-1 text-xs leading-tight font-semibold whitespace-nowrap transition-colors hover:text-ocean-600 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:outline-none max-sm:text-[11px] sm:text-sm ${alignClass[placement.align]} ${isActive ? 'text-ocean-600' : 'text-gray-900'}`}
+            className={`absolute flex -translate-y-1/2 flex-col rounded px-1 text-xs leading-tight font-semibold whitespace-nowrap transition-colors hover:text-ocean-600 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:outline-none sm:text-sm ${alignClass[placement.align]} ${isActive ? 'text-ocean-600' : 'text-gray-900'}`}
             params={{ slug: label.slug }}
             style={{
               left: left(label.x + placement.dx),
@@ -251,6 +280,7 @@ export function CoastChart({
           }}
         >
           {hovered.name}
+          {hoveredFlag ? ` · ${FlagBadges[hoveredFlag]?.label ?? ''}` : ''}
         </span>
       ) : null}
     </figure>

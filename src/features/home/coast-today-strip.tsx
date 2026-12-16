@@ -110,6 +110,9 @@ type CoastTodayStripProps = {
   isLoading: boolean
   expectsFlags: boolean
   beachCounts: Record<CoastSeaSlug, number>
+  className?: string
+  /** Reports the sea under the pointer or focus, so the chart can mark its beaches */
+  onActiveSeaChange?: (slug: CoastSeaSlug | undefined) => void
 }
 
 export function CoastTodayStrip({
@@ -117,6 +120,8 @@ export function CoastTodayStrip({
   isLoading,
   expectsFlags,
   beachCounts,
+  className,
+  onActiveSeaChange,
 }: CoastTodayStripProps) {
   const sources = sourceLine(today)
   // Neither Open-Meteo nor 112 answered: say so instead of inventing conditions
@@ -125,16 +130,16 @@ export function CoastTodayStrip({
   return (
     <section
       aria-labelledby="coast-today-heading"
-      className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8"
+      className={className}
       id="hoy"
     >
-      <h2
-        className="overline-accent font-sans text-sm font-semibold tracking-wider text-ocean-600 uppercase"
+      <h3
+        className="font-sans text-xs font-semibold tracking-wider text-gray-600 uppercase"
         id="coast-today-heading"
       >
         Hoy en la costa
-      </h2>
-      <ul className="mt-2 grid border-b border-gray-200 sm:mt-3 sm:grid-cols-2 sm:gap-x-8 lg:gap-x-12">
+      </h3>
+      <ul className="mt-2 grid border-b border-gray-200 sm:grid-cols-2 sm:gap-x-8">
         {CoastSeas.map(({ slug, name }) => {
           const sea = today?.seas[slug]
           return (
@@ -143,10 +148,14 @@ export function CoastTodayStrip({
                 className="group flex items-start justify-between gap-3 rounded-sm py-2.5 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:ring-offset-sand-50 focus-visible:outline-none sm:py-3"
                 params={{ slug }}
                 to="/colecciones/$slug"
+                onBlur={() => onActiveSeaChange?.(undefined)}
+                onFocus={() => onActiveSeaChange?.(slug)}
+                onPointerEnter={() => onActiveSeaChange?.(slug)}
+                onPointerLeave={() => onActiveSeaChange?.(undefined)}
               >
                 <span className="block min-w-0">
                   <span className="flex flex-wrap items-baseline gap-x-2">
-                    <span className="text-lg font-semibold text-gray-900 transition-colors duration-150 group-hover:text-ocean-600">
+                    <span className="text-base font-semibold text-gray-900 transition-colors duration-150 group-hover:text-ocean-600">
                       {name}
                     </span>
                     <span className="text-[13px] text-gray-600 tabular-nums">

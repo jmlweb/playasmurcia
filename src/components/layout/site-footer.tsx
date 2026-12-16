@@ -170,7 +170,7 @@ export function SiteFooter({
             )}
             <Link
               activeOptions={{ exact: true, includeSearch: false }}
-              className={`inline-flex min-h-11 items-center text-sm text-ocean-200 underline decoration-ocean-400 underline-offset-2 aria-[current=page]:font-semibold aria-[current=page]:text-white sm:mt-2 sm:min-h-6 ${linkBaseClass}`}
+              className={`mr-4 inline-flex min-h-11 items-center text-sm text-ocean-200 underline decoration-ocean-400 underline-offset-2 aria-[current=page]:font-semibold aria-[current=page]:text-white sm:mt-2 sm:min-h-6 ${linkBaseClass}`}
               to="/explorar"
             >
               Todas las playas

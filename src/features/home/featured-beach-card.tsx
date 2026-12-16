@@ -49,7 +49,6 @@ export function FeaturedBeachCard({
         baseName={baseName}
         className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
         ext={ext}
-        priority="high"
       />
       {(weather ?? flag) && (
         <div className="absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2">

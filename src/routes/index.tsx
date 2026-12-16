@@ -4,7 +4,6 @@ import { useMemo } from 'react'
 
 import { useCardFlagsState } from '@/features/beaches/use-card-flags'
 import { useCardWeather } from '@/features/beaches/use-card-weather'
-import { CoastTodayStrip } from '@/features/home/coast-today-strip'
 import { FeaturedSection } from '@/features/home/featured-section'
 import { HeroSection } from '@/features/home/hero-section'
 import { MunicipalitiesSection } from '@/features/home/municipalities-section'
@@ -93,10 +92,13 @@ function HomePage() {
   return (
     <main className="min-h-screen bg-sand-50">
       <HeroSection totalBeaches={totalBeaches} />
-      <CoastTodayStrip
-        beachCounts={seaBeachCounts}
+      <MunicipalitiesSection
+        ref={municipalitiesRef}
+        coastChart={coastChart}
         expectsFlags={expectsFlags}
-        isLoading={coastToday.isLoading}
+        isTodayLoading={coastToday.isLoading}
+        municipalityNav={municipalityNav}
+        seaBeachCounts={seaBeachCounts}
         today={coastToday.today}
       />
       <FeaturedSection
@@ -108,11 +110,6 @@ function HomePage() {
         slugMap={slugMap}
         tags={tags}
         weatherData={weatherData}
-      />
-      <MunicipalitiesSection
-        ref={municipalitiesRef}
-        coastChart={coastChart}
-        municipalityNav={municipalityNav}
       />
     </main>
   )

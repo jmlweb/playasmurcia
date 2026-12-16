@@ -37,7 +37,7 @@ export function FeaturedSection({
   return (
     <section
       ref={ref}
-      className="reveal mx-auto max-w-7xl px-4 pt-8 pb-12 sm:px-6 sm:pt-12 sm:pb-16 lg:px-8 lg:pb-20"
+      className="reveal mx-auto max-w-7xl px-4 pb-12 sm:px-6 sm:pb-16 lg:px-8 lg:pb-20"
     >
       <div className="mb-8">
         <div>
@@ -61,11 +61,10 @@ export function FeaturedSection({
             weather={weatherData[lead.code]}
           />
         )}
-        {rest.map((beach, i) => (
+        {rest.map((beach) => (
           <BeachCard
             key={beach.code}
             beach={beach}
-            eager={i < 2}
             flag={flagData[beach.code]}
             municipality={municipalities[beach.municipality]}
             slug={slugMap.get(beach.code) ?? beach.code}

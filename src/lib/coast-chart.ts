@@ -1,5 +1,6 @@
 import type { Beach, Municipality } from '@/types/beach'
 
+import { CoastSeas } from '@/lib/coast-today'
 import { beachToSlug, municipalityToSlug } from '@/lib/slugs'
 
 /** Chart width in drawing units; the height follows from the coast's extent */
@@ -13,9 +14,13 @@ type ChartPosition = { x: number; y: number }
 
 export type CoastChartBeach = ChartPosition & {
   slug: string
+  /** Beach code, the key today's flags arrive by */
+  code: string
   name: string
   /** Municipality slug, the key labels and cards highlight by */
   municipality: string
+  /** Sea slug, the key the "Hoy en la costa" rows highlight by */
+  sea: string
 }
 
 export type CoastChartLabel = ChartPosition & {
@@ -35,7 +40,7 @@ export type CoastChartData = {
   height: number
   beaches: CoastChartBeach[]
   municipalities: CoastChartLabel[]
-  seas: (ChartPosition & { name: string })[]
+  seas: (ChartPosition & { name: string; isStacked: boolean })[]
   meridians: CoastChartLine[]
   parallels: CoastChartLine[]
   scaleBar: { length: number; label: string }
@@ -43,8 +48,9 @@ export type CoastChartData = {
 
 /** Open-water points for the sea names: lagoon centre and off the south coast */
 const SeaAnchors = [
-  { name: 'Mar Menor', lat: 37.735, lon: -0.785 },
-  { name: 'Mar Mediterráneo', lat: 37.47, lon: -1.08 },
+  // The lagoon is narrower than its name on one line, so it takes two
+  { name: 'Mar Menor', lat: 37.735, lon: -0.785, isStacked: true },
+  { name: 'Mar Mediterráneo', lat: 37.47, lon: -1.08, isStacked: false },
 ] as const
 
 const round = (value: number) => Math.round(value * 10) / 10
@@ -100,8 +106,10 @@ export function buildCoastChart(
   const slugs = municipalities.map(municipalityToSlug)
   const points = beaches.map((beach) => ({
     slug: beachToSlug(beach),
+    code: beach.code,
     name: beach.name,
     municipality: slugs[beach.municipality] ?? '',
+    sea: CoastSeas.find(({ sea }) => sea === beach.sea)?.slug ?? '',
     x: toX(beach.coordinates[1]),
     y: toY(beach.coordinates[0]),
   }))
@@ -127,8 +135,9 @@ export function buildCoastChart(
     height,
     beaches: points,
     municipalities: labels,
-    seas: SeaAnchors.map(({ name, lat, lon }) => ({
+    seas: SeaAnchors.map(({ name, lat, lon, isStacked }) => ({
       name,
+      isStacked,
       x: toX(lon),
       y: toY(lat),
     })),

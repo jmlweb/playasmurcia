@@ -56,7 +56,7 @@ playasmurcia/
 │   ├── features/
 │   │   ├── beaches/        # Beach domain (cards, detail widgets, gallery, maps)
 │   │   ├── ask/            # Free-text search: hero input, model prompt, keyword fallback, server fn
-│   │   ├── home/           # Homepage sections (hero, coast today strip, featured grid, coast chart, municipalities)
+│   │   ├── home/           # Homepage sections (hero, municipalities with coast chart and its coast today key, featured grid)
 │   │   ├── collections/    # Single collection card (4:3 photo, title, description, count)
 │   │   ├── explorer/       # Explorer-only UI (active filter chips, empty-results suggestions, map, geolocation)
 │   │   ├── listing/        # Shared list/explorer (pagination, filters, chip filter bar, results summary, search, zone sections)

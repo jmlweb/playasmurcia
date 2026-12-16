@@ -37,6 +37,8 @@ export type CoastSeaSlug = (typeof CoastSeas)[number]['slug']
 
 export type CoastToday = {
   seas: Partial<Record<CoastSeaSlug, SeaToday>>
+  /** Today's flag per beach code, for the chart dots; absent when none was published */
+  beachFlags?: Record<string, CountedFlag>
   weatherTime?: string
   flagsTime?: string
 }
@@ -146,9 +148,16 @@ export function buildCoastToday({
   )
 
   const weatherTime = latestWeatherTime(weather.values())
+  const beachFlags = Object.fromEntries(
+    beaches.flatMap(({ code }) => {
+      const flag = flags.get(code)
+      return flag && flag !== 'SIN BANDERA' ? [[code, flag] as const] : []
+    }),
+  )
 
   return {
     seas,
+    ...(Object.keys(beachFlags).length > 0 && { beachFlags }),
     ...(weatherTime && { weatherTime }),
     ...(flagsTime && { flagsTime }),
   }

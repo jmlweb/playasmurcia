@@ -24,7 +24,12 @@ export function useWebMcp(): void {
         searchBeaches: (input) => searchBeachesFn({ data: input }),
         getBeach: (input) => getBeachFn({ data: input }),
         getBeachWeather: (input) => getBeachWeatherFn({ data: input }),
-        getCoastToday: () => fetchCoastToday(),
+        // Agents get the per-sea summary; the per-beach map only colours the chart
+        getCoastToday: async () => {
+          const { beachFlags: _beachFlags, ...summary } =
+            await fetchCoastToday()
+          return summary
+        },
         navigate: (target) => {
           void navigate(target)
         },
