@@ -253,7 +253,7 @@ The whole set is smooth as beach pebbles: rounded, tactile and quiet, changing c
 - **Primary:** Harbour Teal with white text at 14px semibold, used on light pages.
 - **Hero:** Channel Teal with white text at 16px semibold and a raised shadow, used on dark heroes.
 - **Hover / Focus:** Color shift in 150ms with no transform. Focus uses a 2px ring in `ocean-500` with 2px offset. Hero variants use a matching ring offset against dark.
-- **Secondary:** Transparent on dark heroes with a `white/30` border. On the homepage hero at phone width it drops to an underlined text link beside the primary button, so the hero stays short. On light pages, a bordered pill with `ocean-200` border and Harbour Teal text that fills with Shallow Water on hover, used for back links.
+- **Secondary:** Transparent on dark heroes with a `white/30` border. On light pages, a bordered pill with `ocean-200` border and Harbour Teal text that fills with Shallow Water on hover, used for back links.
 
 ### Chips
 
@@ -299,7 +299,7 @@ The homepage strip under the hero, headed "Hoy en la costa". Two link rows, Mar 
 
 ### Ask Bar
 
-The homepage hero search. A white pill like the explorer search, with the submit button inside it in Harbour Teal. The visitor writes a wish in plain words and lands on the explorer with filters applied. The placeholder types example wishes in turn and holds still on focus, on input and under reduced motion. While the wish is read, the button shows three dots rising in turn. The explorer then quotes the wish in one Slate Ink line above the chips and invites the visitor to remove what does not fit.
+The homepage hero search, and the hero's one primary action: the links to all beaches and to collections sit under it as underlined white text links, not buttons, so the hero stays short and Coast Today clears the fold on a laptop. The home hero also uses 36px of vertical padding from `lg`, where other heroes use 48px. A white pill like the explorer search, with the submit button inside it in Harbour Teal. The visitor writes a wish in plain words and lands on the explorer with filters applied. The placeholder types example wishes in turn and holds still on focus, on input and under reduced motion. While the wish is read, the button shows three dots rising in turn. The explorer then quotes the wish in one Slate Ink line above the chips and invites the visitor to remove what does not fit.
 
 ### Coast Chart
 

@@ -15,27 +15,28 @@ export function HeroSection({ totalBeaches }: { totalBeaches: number }) {
       optimizedName="hero"
       size="home"
     >
-      <p className="animate-fade-up mb-4 text-xs font-semibold tracking-[0.2em] text-white uppercase sm:text-sm">
+      <p className="animate-fade-up mb-3 text-xs font-semibold tracking-[0.2em] text-white uppercase sm:text-sm">
         Costa Cálida &middot; Región de Murcia
       </p>
-      <h1 className="animate-fade-up mb-4 text-4xl font-normal tracking-tight text-balance text-white [animation-delay:75ms] sm:text-5xl lg:text-6xl">
+      <h1 className="animate-fade-up mb-3 text-4xl font-normal tracking-tight text-balance text-white [animation-delay:75ms] sm:text-5xl lg:text-6xl">
         Playas de la Región de Murcia
       </h1>
-      <p className="animate-fade-up mb-6 max-w-2xl text-lg leading-relaxed text-ocean-100 [animation-delay:150ms] sm:mb-8 sm:text-xl">
+      <p className="animate-fade-up mb-5 max-w-2xl text-lg leading-relaxed text-ocean-100 [animation-delay:150ms] sm:mb-6 sm:text-xl">
         <b>{totalBeaches}</b> playas entre el Mediterráneo y el Mar Menor.
       </p>
-      <div className="animate-fade-up mb-4 [animation-delay:225ms] sm:mb-6">
+      <div className="animate-fade-up mb-2 [animation-delay:225ms] sm:mb-4">
         <AskBar />
       </div>
-      <div className="animate-fade-up flex flex-wrap items-center gap-x-5 gap-y-2 [animation-delay:300ms] sm:gap-4">
+      {/* Text links, not buttons: the ask bar is the hero's one primary action */}
+      <div className="animate-fade-up flex flex-wrap items-center gap-x-6 [animation-delay:300ms]">
         <Link
-          className="inline-flex items-center gap-2 rounded-full bg-ocean-500 px-5 py-3 text-base font-semibold text-white shadow-lg transition-all hover:bg-ocean-400 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-ocean-400 focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-900 focus-visible:outline-none sm:px-8 sm:py-3.5"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded text-sm font-semibold text-white underline decoration-white/50 underline-offset-4 transition-colors hover:decoration-white focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none sm:min-h-0 sm:text-base"
           to="/explorar"
         >
           Todas las playas
           <svg
             aria-hidden="true"
-            className="arrow-nudge h-5 w-5"
+            className="arrow-nudge h-4 w-4"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -49,7 +50,7 @@ export function HeroSection({ totalBeaches }: { totalBeaches: number }) {
           </svg>
         </Link>
         <Link
-          className="inline-flex min-h-11 items-center gap-2 rounded-full text-base font-semibold text-white underline underline-offset-4 transition-all hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none sm:border sm:border-white/30 sm:px-8 sm:py-3.5 sm:no-underline sm:backdrop-blur-sm"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded text-sm font-semibold text-white underline decoration-white/50 underline-offset-4 transition-colors hover:decoration-white focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none sm:min-h-0 sm:text-base"
           to="/colecciones"
         >
           Ver colecciones

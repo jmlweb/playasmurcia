@@ -154,7 +154,7 @@ Each major section follows a pattern:
 - Prominent search bar in hero section
 - Input with placeholder text + blue action button
 - Optional filter tags below the search bar for quick filtering
-- **Homepage ask bar** (`AskBar`): free text, not a name filter. The placeholder types example questions one after another; it holds still while the input has focus or text and under reduced motion. The submit button sits inside the pill and shows three rising dots while the question is read. The result is always the explorer with removable filter chips, preceded by one line that quotes the question (`AskNote`). Never present the interpretation as certain: the line invites the visitor to remove what does not fit.
+- **Homepage ask bar** (`AskBar`): free text, not a name filter. It is the hero's only button-weight control; "Todas las playas" and "Ver colecciones" follow as underlined text links so the Coast Today strip stays above the fold at laptop heights (checked at 1288×613). The placeholder types example questions one after another; it holds still while the input has focus or text and under reduced motion. The submit button sits inside the pill and shows three rising dots while the question is read. The result is always the explorer with removable filter chips, preceded by one line that quotes the question (`AskNote`). Never present the interpretation as certain: the line invites the visitor to remove what does not fit.
 
 ### Coast chart
 
