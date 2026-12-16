@@ -1,0 +1,140 @@
+{
+  "verifiedOn": "2026-12-16",
+  "bases": [
+    {
+      "id": "san-pedro-del-pinatar",
+      "name": "San Pedro del Pinatar",
+      "zones": [
+        "el-mojon",
+        "las-salinas",
+        "lo-pagan"
+      ],
+      "summary": "El extremo norte de la costa, entre las salinas y el Mar Menor. Playas vigiladas en los dos mares, a pocos minutos unas de otras.",
+      "goodFor": [
+        "ninos"
+      ]
+    },
+    {
+      "id": "santiago-de-la-ribera",
+      "name": "Santiago de la Ribera",
+      "zones": [
+        "santiago-de-la-ribera"
+      ],
+      "summary": "Un frente de playa continuo en la orilla del Mar Menor. Pocas playas, todas en la laguna y de aguas tranquilas.",
+      "goodFor": [
+        "ninos"
+      ]
+    },
+    {
+      "id": "los-alcazares",
+      "name": "Los Alcázares",
+      "zones": [
+        "los-alcazares",
+        "los-narejos"
+      ],
+      "summary": "Pueblo llano a orillas del Mar Menor, con las playas una a continuación de otra. Todas figuran en esta guía como de aguas tranquilas.",
+      "goodFor": [
+        "ninos"
+      ]
+    },
+    {
+      "id": "la-manga",
+      "name": "La Manga del Mar Menor",
+      "zones": [
+        "la-manga"
+      ],
+      "summary": "Una franja de arena entre dos mares: oleaje en el lado del Mediterráneo y agua en calma en el del Mar Menor. Muchas playas a pie de calle.",
+      "goodFor": [
+        "ninos",
+        "ambiente"
+      ]
+    },
+    {
+      "id": "cabo-de-palos",
+      "name": "Cabo de Palos y Calblanque",
+      "zones": [
+        "cabo-de-palos",
+        "calblanque"
+      ],
+      "summary": "Pueblo pesquero junto a la reserva marina de Cabo de Palos e Islas Hormigas y al parque regional de Calblanque. La base para calas, buceo y playas sin urbanizar; en verano el acceso en coche a Calblanque está regulado.",
+      "goodFor": [
+        "calas",
+        "tranquilidad"
+      ]
+    },
+    {
+      "id": "mar-menor-sur",
+      "name": "Ribera sur del Mar Menor",
+      "zones": [
+        "los-urrutias",
+        "los-nietos",
+        "islas-menores",
+        "mar-de-cristal",
+        "playa-honda"
+      ],
+      "summary": "Pueblos pequeños de la orilla sur de la laguna: Los Urrutias, Los Nietos, Islas Menores, Mar de Cristal y Playa Honda. Los Nietos es el final de la línea de Cercanías que viene de Cartagena.",
+      "goodFor": [
+        "ninos",
+        "sin-coche"
+      ]
+    },
+    {
+      "id": "cartagena",
+      "name": "Cartagena",
+      "zones": [
+        "cartagena",
+        "el-portus",
+        "portman"
+      ],
+      "summary": "Una ciudad con puerto, teatro romano y estación de tren, no un pueblo de playa: las calas quedan a un trayecto del centro. Para combinar playa con visitas.",
+      "goodFor": [
+        "ambiente"
+      ]
+    },
+    {
+      "id": "la-azohia-isla-plana",
+      "name": "La Azohía e Isla Plana",
+      "zones": [
+        "cabo-tinoso",
+        "la-azohia",
+        "isla-plana"
+      ],
+      "summary": "Dos pueblos pequeños en la bahía de Mazarrón, al abrigo de Cabo Tiñoso. Calas en un ambiente de pueblo.",
+      "goodFor": [
+        "calas"
+      ]
+    },
+    {
+      "id": "puerto-de-mazarron",
+      "name": "Puerto de Mazarrón y Bolnuevo",
+      "zones": [
+        "puerto-de-mazarron",
+        "bolnuevo",
+        "canada-de-gallego",
+        "puntas-de-calnegre"
+      ],
+      "summary": "El núcleo turístico de la bahía de Mazarrón, con playas urbanas largas. Al sur de Bolnuevo empieza una sucesión de calas sin urbanizar, varias de tradición nudista, que llega hasta Puntas de Calnegre.",
+      "goodFor": [
+        "ambiente",
+        "calas"
+      ]
+    },
+    {
+      "id": "aguilas",
+      "name": "Águilas",
+      "zones": [
+        "garrobillo",
+        "cabo-cope",
+        "calabardina",
+        "aguilas",
+        "el-cocon",
+        "cuatro-calas"
+      ],
+      "summary": "Ciudad costera en el extremo sur, con playas urbanas en el centro y calas a ambos lados, de Cabo Cope a las Cuatro Calas, en el límite con Andalucía.",
+      "goodFor": [
+        "calas",
+        "ambiente"
+      ]
+    }
+  ]
+}

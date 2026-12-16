@@ -177,10 +177,24 @@ export function SiteFooter({
             </Link>
             <Link
               activeOptions={{ exact: true, includeSearch: false }}
-              className={`inline-flex min-h-11 items-center text-sm text-ocean-200 underline decoration-ocean-400 underline-offset-2 aria-[current=page]:font-semibold aria-[current=page]:text-white sm:min-h-6 ${linkBaseClass}`}
+              className={`mr-4 inline-flex min-h-11 items-center text-sm text-ocean-200 underline decoration-ocean-400 underline-offset-2 aria-[current=page]:font-semibold aria-[current=page]:text-white sm:min-h-6 ${linkBaseClass}`}
               to="/gr-92"
             >
               Sendero GR-92
+            </Link>
+            <Link
+              activeOptions={{ exact: true, includeSearch: false }}
+              className={`mr-4 inline-flex min-h-11 items-center text-sm text-ocean-200 underline decoration-ocean-400 underline-offset-2 aria-[current=page]:font-semibold aria-[current=page]:text-white sm:min-h-6 ${linkBaseClass}`}
+              to="/cuando-ir"
+            >
+              Cuándo ir
+            </Link>
+            <Link
+              activeOptions={{ exact: true, includeSearch: false }}
+              className={`inline-flex min-h-11 items-center text-sm text-ocean-200 underline decoration-ocean-400 underline-offset-2 aria-[current=page]:font-semibold aria-[current=page]:text-white sm:min-h-6 ${linkBaseClass}`}
+              to="/donde-alojarse"
+            >
+              Dónde alojarse
             </Link>
           </div>
 

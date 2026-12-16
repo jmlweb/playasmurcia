@@ -7,6 +7,7 @@ import { useCardWeather } from '@/features/beaches/use-card-weather'
 import { FeaturedSection } from '@/features/home/featured-section'
 import { HeroSection } from '@/features/home/hero-section'
 import { MunicipalitiesSection } from '@/features/home/municipalities-section'
+import { PlanningSection } from '@/features/home/planning-section'
 import { useCoastToday } from '@/features/home/use-coast-today'
 import { useScrollReveal } from '@/hooks/use-scroll-reveal'
 import { canonicalLink, ogUrlMeta } from '@/lib/canonical'
@@ -111,6 +112,7 @@ function HomePage() {
         tags={tags}
         weatherData={weatherData}
       />
+      <PlanningSection />
     </main>
   )
 }

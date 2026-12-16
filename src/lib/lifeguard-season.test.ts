@@ -3,8 +3,12 @@ import { describe, expect, it } from 'vitest'
 import beaches from '../../data/beaches.json'
 import lifeguardSeasons from '../../data/lifeguard-seasons.json'
 import {
+  countEasterLifeguardedBeaches,
+  countLifeguardedBeachesByMonth,
   formatLifeguardPeriod,
   getLifeguardSeason,
+  isEasterPeriod,
+  lifeguardMonths,
   lifeguardSeasonSource,
 } from './lifeguard-season'
 
@@ -62,5 +66,55 @@ describe('formatLifeguardPeriod', () => {
     expect(formatLifeguardPeriod({ dates: 'Semana Santa' })).toBe(
       'Semana Santa',
     )
+  })
+})
+
+describe('lifeguardMonths', () => {
+  it.each([
+    ['Del 1 de julio al 31 de agosto', [6, 7]],
+    ['Del 1 de junio al 30 de septiembre', [5, 6, 7, 8]],
+    ['Del 1 de septiembre al 15 de octubre', [8, 9]],
+    ['Del 1 al 13 de septiembre', [8]],
+    ['Julio y agosto', [6, 7]],
+    ['Septiembre', [8]],
+    ['1 y 3 de mayo', [4]],
+    ['Fines de semana de junio y días 8 y 9 de junio', [5]],
+  ])('reads "%s"', (dates, months) => {
+    expect(lifeguardMonths(dates)).toEqual(months)
+  })
+
+  it('gives no month to Easter, even when the annex dates it', () => {
+    expect(lifeguardMonths('Semana Santa')).toEqual([])
+    expect(
+      lifeguardMonths('Semana Santa, del 27 de marzo al 6 de abril'),
+    ).toEqual([])
+  })
+
+  it('reads a month from every period of the annex that is not Easter', () => {
+    const unread = Object.values(lifeguardSeasons.values)
+      .flatMap((season) => season.periods.map((period) => period.dates))
+      .filter((dates) => !isEasterPeriod(dates))
+      .filter((dates) => lifeguardMonths(dates).length === 0)
+    expect(unread).toEqual([])
+  })
+})
+
+describe('countLifeguardedBeachesByMonth', () => {
+  it('peaks in July and August and is empty in winter', () => {
+    const counts = countLifeguardedBeachesByMonth()
+    expect(counts).toHaveLength(12)
+    expect(counts[6]).toBe(Math.max(...counts))
+    expect(counts[7]).toBe(counts[6])
+    expect(counts[0]).toBe(0)
+    expect(counts[11]).toBe(0)
+  })
+
+  it('never counts more beaches than the annex lists', () => {
+    const listed = Object.keys(lifeguardSeasons.values).length
+    countLifeguardedBeachesByMonth().forEach((count) => {
+      expect(count).toBeLessThanOrEqual(listed)
+    })
+    expect(countEasterLifeguardedBeaches()).toBeGreaterThan(0)
+    expect(countEasterLifeguardedBeaches()).toBeLessThan(listed)
   })
 })

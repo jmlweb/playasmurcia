@@ -56,11 +56,13 @@ playasmurcia/
 │   ├── features/
 │   │   ├── beaches/        # Beach domain (cards, detail widgets, gallery, maps)
 │   │   ├── ask/            # Free-text search: hero input, model prompt, keyword fallback, server fn
-│   │   ├── home/           # Homepage sections (hero, municipalities with coast chart and its coast today key, featured grid)
+│   │   ├── home/           # Homepage sections (hero, municipalities with coast chart and its coast today key, featured grid, trip-planning links)
 │   │   ├── collections/    # Single collection card (4:3 photo, title, description, count)
 │   │   ├── explorer/       # Explorer-only UI (active filter chips, empty-results suggestions, map, geolocation)
 │   │   ├── listing/        # Shared list/explorer (pagination, filters, chip filter bar, results summary, search, zone sections)
 │   │   ├── municipalities/ # Reusable municipality card (photo, meta line, CTA)
+│   │   ├── gr92/           # GR-92 page: stage strip drawn to scale and per-stage entries
+│   │   ├── planning/       # Guide pages as slide bands: band, disclosure, figure row, year chart, month table, season summary, need filter, stay-base band
 │   │   └── webmcp/         # WebMCP tools for in-browser agents (server fns + hook)
 │   ├── lib/
 │   │   ├── activities.ts   # Which activities beach pages and filters list (TSK-193)
@@ -91,6 +93,9 @@ playasmurcia/
 │   │   ├── gr92.ts            # GR-92 trail stages and beach notes from data/gr92.json
 │   │   ├── mar-menor-report.ts # Latest IEO-CSIC Mar Menor report from data/mar-menor-report.json
 │   │   ├── sea-temperature-normals.ts # Monthly Mediterranean sea temperature normals from data/sea-temperature-normals.json
+│   │   ├── climate-normals.ts # AEMET monthly air climate normals from data/climate-normals.json
+│   │   ├── when-to-go.ts      # Month rows and season summaries for /cuando-ir
+│   │   ├── stay-bases.ts      # Places to stay from data/stay-bases.json and their beach profile for /donde-alojarse
 │   │   ├── train-access.ts    # Cercanías Cartagena line 1 for beaches near its stations, from data/train-access.json
 │   │   ├── municipality-facts.ts # Population, appraised value and tourist offices from data/municipality-facts.json
 │   │   ├── zones.ts        # Beach zones from data/zones.json: lookup, ITREM label mapping, grouping
@@ -136,6 +141,8 @@ TanStack Router — files under `src/routes/`:
 | `/colecciones`       | `colecciones/index.tsx` | Thematic collections index                      |
 | `/colecciones/:slug` | `colecciones/$slug.tsx` | One collection                                  |
 | `/gr-92`             | `gr-92.tsx`             | GR-92 coastal trail: length, stages and sources |
+| `/cuando-ir`         | `cuando-ir.tsx`         | When to come: climate, sea and lifeguards by month |
+| `/donde-alojarse`    | `donde-alojarse.tsx`    | Where to stay: coastal bases compared by their beaches |
 | any unmatched URL    | `$.tsx`                 | 404 with its own title                          |
 
 Root layout in `__root.tsx` provides document shell, meta, and global styles.
@@ -313,6 +320,10 @@ Exception: `data/certification-seasons.json` is not migrated. `src/lib/certifica
 `data/mar-menor-report.json` is bundled by `src/lib/mar-menor-report.ts` and rendered by `src/features/collections/mar-menor-report-card.tsx` on `/colecciones/mar-menor` only.
 
 `data/sea-temperature-normals.json` is written by `scripts/sea-temperature-normals.py` (Python, run with `uv`; the only non-TypeScript script, because the Copernicus Marine toolbox is a Python package), bundled by `src/lib/sea-temperature-normals.ts` and rendered by `src/features/collections/sea-temperature-normals-card.tsx` on `/colecciones/mar-mediterraneo` only.
+
+`data/climate-normals.json` is written by `scripts/fetch-climate-normals.ts` and bundled by `src/lib/climate-normals.ts`. `/cuando-ir` joins it with the sea temperature normals and the lifeguard periods in `src/lib/when-to-go.ts`; the page has no loader because every source is bundled.
+
+`data/stay-bases.json` is hand-edited and bundled by `src/lib/stay-bases.ts`. `/donde-alojarse` counts each base's profile from the beaches in the database, so the page does have a loader. `scripts/generate-sitemap.ts` lists both pages. Both pages are linked from the footer and the homepage, not from the navbar.
 
 `data/municipality-facts.json` is bundled the same way by `src/lib/municipality-facts.ts` and rendered by `src/features/municipalities/municipality-facts-panel.tsx`, keyed by INE code. It needs no DB column or migration.
 

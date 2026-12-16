@@ -345,9 +345,25 @@ A red flag or closure goes first in the rail, above `Cómo llegar`, in a light r
 
 The page closes on the alternatives: compact cards with the Beach Card weather and flag pills, so a rejected beach has an answer here. No-photo cards use the intentional gradient.
 
+### Guide Bands
+
+The guide pages (`/cuando-ir`, `/donde-alojarse`, `/gr-92`) read as slides: full-bleed bands on Dry Sand, Wet Sand or Night Water, each with one Headline, at most one line of lead and a visual. They carry no eyebrow. What a slide does not need on screen sits in a native disclosure, a Harbour Teal text row with a chevron, so the full table, per-zone facts and sources stay in the HTML. Every page closes on a band with the next step as bordered pills and a "Fuentes" disclosure.
+
+### Year Chart
+
+Four small bar charts sharing one month axis: air maximum, sea temperature, rain days and beaches with lifeguard. Bars start at zero and print their value in tabular numerals. The bathing months are Harbour Teal on a Shallow Water column with bold month labels, and the rest are `ocean-300`. A month at zero keeps a 2px mark. Two columns from `lg`, one on phones with single-letter months.
+
+### Stage Route
+
+The GR-92 as a pill strip with one segment per stage, sized by its kilometres. Difficulty is teal depth, `ocean-200`, `ocean-500` and `ocean-800`, always with a text legend and never traffic-light hues. Below it, one entry per stage under a hairline: length in Title weight, duration, start, points in between and end, with the locality in Slate Ink.
+
+### Stay Base Band
+
+One zone per band, photo and text swapping sides from `lg`. The photo is the true-color cover of the zone's best-photographed beach, 3:2 with 16px corners, captioned with a link to that beach. Beside it: Headline, need tags as Body tags, the first sentence of the summary, three figures and pills to the municipality pages. Choosing a need in the chips above leaves only the matching zones on the page and lists them as anchor links.
+
 ### Motion
 
-Motion is slow and settled. Entrances use `cubic-bezier(0.16, 1, 0.3, 1)` over 600ms to 700ms, duotone heroes drift with a 20s zoom to 1.06, and CTA arrows nudge 4px on hover. The Ask Bar placeholder types at reading pace, and the Coast Chart dots fade in west to east. Everything that moves is disabled under `prefers-reduced-motion`.
+Motion is slow and settled. Entrances use `cubic-bezier(0.16, 1, 0.3, 1)` over 600ms to 700ms, duotone heroes drift with a 20s zoom to 1.06, and CTA arrows nudge 4px on hover. The Ask Bar placeholder types at reading pace, the Coast Chart dots fade in west to east, the Year Chart bars rise month by month and the Stage Route strip draws from start to end. Everything that moves is disabled under `prefers-reduced-motion`.
 
 ## Do's and Don'ts
 

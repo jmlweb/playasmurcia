@@ -1,0 +1,88 @@
+import type { Range, SeasonSummary } from '@/lib/when-to-go'
+
+import { Disclosure } from '@/features/planning/disclosure'
+import { formatOneDecimal } from '@/lib/climate-normals'
+
+const wholeNumber = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 })
+
+const whole = ({ low, high }: Range, unit: string): string => {
+  const from = wholeNumber.format(low)
+  const to = wholeNumber.format(high)
+  return from === to ? `${from} ${unit}` : `${from} a ${to} ${unit}`
+}
+
+const decimal = ({ low, high }: Range): string =>
+  low === high
+    ? formatOneDecimal(low)
+    : `${formatOneDecimal(low)} a ${formatOneDecimal(high)}`
+
+type SeasonSummaryBlockProps = {
+  summary: SeasonSummary
+  /** Hand-written reading of the figures */
+  verdict: string
+}
+
+export function SeasonSummaryBlock({
+  summary,
+  verdict,
+}: SeasonSummaryBlockProps) {
+  const { season } = summary
+  const headline = [
+    { label: 'Máximas', value: whole(summary.maxTemperature, '°C') },
+    { label: 'Agua', value: whole(summary.seaTemperature, '°C') },
+    {
+      label: 'Playas con socorrista',
+      value:
+        summary.lifeguardedBeaches === 0
+          ? 'Ninguna'
+          : `Hasta ${String(summary.lifeguardedBeaches)}`,
+    },
+  ]
+  const rest = [
+    { label: 'Mínimas', value: whole(summary.minTemperature, '°C') },
+    { label: 'Días de lluvia al mes', value: decimal(summary.rainDays) },
+    ...(summary.sunHours
+      ? [{ label: 'Horas de sol al día', value: decimal(summary.sunHours) }]
+      : []),
+  ]
+
+  return (
+    <section
+      aria-labelledby={`estacion-${season.id}`}
+      className="flex h-full flex-col border-t border-gray-300 pt-5"
+    >
+      <h3
+        className="text-xl font-semibold text-gray-900"
+        id={`estacion-${season.id}`}
+      >
+        {season.name}
+      </h3>
+      <p className="text-sm text-gray-600 first-letter:uppercase">
+        {season.monthsLabel}
+      </p>
+      <p className="mt-3 text-base text-pretty text-gray-800">{verdict}</p>
+      <dl className="mt-auto space-y-3 pt-5">
+        {headline.map(({ label, value }) => (
+          <div key={label} className="flex flex-col-reverse">
+            <dt className="text-sm text-gray-600">{label}</dt>
+            <dd className="text-2xl font-semibold tracking-tight text-gray-900 tabular-nums">
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <Disclosure className="mt-3" summary="Más cifras">
+        <dl className="space-y-2">
+          {rest.map(({ label, value }) => (
+            <div key={label} className="flex justify-between gap-4 text-sm">
+              <dt className="text-gray-600">{label}</dt>
+              <dd className="font-medium text-gray-900 tabular-nums">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Disclosure>
+    </section>
+  )
+}

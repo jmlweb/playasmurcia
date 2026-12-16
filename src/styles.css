@@ -273,6 +273,38 @@
     scrollbar-width: none;
   }
 
+  /* Guide charts: bars rise from the axis in reading order */
+  @keyframes bar-grow {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .animate-bar-grow {
+      animation: bar-grow 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: var(--bar-delay, 0ms);
+      transform-origin: bottom;
+    }
+
+    .animate-strip-draw {
+      animation: strip-draw 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+  }
+
+  /* GR-92 stage strip: the trail draws from its start to its end */
+  @keyframes strip-draw {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
   /* Ken Burns — slow zoom on hero photos */
   @keyframes ken-burns {
     from {

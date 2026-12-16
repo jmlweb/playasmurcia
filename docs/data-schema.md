@@ -28,6 +28,8 @@ This document describes the data structure for beaches in the Region of Murcia, 
 | `municipality-facts.json` | Official facts per municipality, keyed by INE code (see [Municipality facts](#municipality-facts)). Bundled by `src/lib/municipality-facts.ts` at build time; not migrated to the DB | 7 blocks |
 | `mar-menor-report.json` | The latest IEO-CSIC (BELICH) report on the Mar Menor: date, period, one-sentence conclusion and links (see [Mar Menor report](#mar-menor-report)). Bundled by `src/lib/mar-menor-report.ts` at build time; not migrated to the DB | 1 object |
 | `sea-temperature-normals.json` | Monthly mean sea surface temperature (°C, January first) of the Mediterranean coastal waters of Murcia for 1991–2020, from the Copernicus Marine reprocessed SST analysis (see [Sea temperature normals](#sea-temperature-normals)). Written by `scripts/sea-temperature-normals.py`; bundled by `src/lib/sea-temperature-normals.ts`; not migrated | 12 months |
+| `climate-normals.json` | AEMET monthly air climate normals (mean daily maximum and minimum, rain days, sun hours) for the coastal stations that have them (see [Climate normals](#climate-normals)). Written by `scripts/fetch-climate-normals.ts`; bundled by `src/lib/climate-normals.ts`; not migrated | 2 stations |
+| `stay-bases.json` | Hand-edited places to base a stay, each a group of zone ids with a summary and the needs it serves (see [Stay bases](#stay-bases)). Bundled by `src/lib/stay-bases.ts`; not migrated | 10 bases |
 | `gr92.json` | GR-92 coastal trail: length, the nine stages and the beaches at stage points, from the ITREM guide (see [GR-92 trail](#gr-92-trail)). Bundled by `src/lib/gr92.ts` at build time; not migrated to the DB | 9 stages, 6 beaches |
 | `train-access.json` | Renfe Cercanías Cartagena line 1: stations, journey time, trains per day and the beaches near its Mar Menor stations (see [Train access](#train-access)). Bundled by `src/lib/train-access.ts` at build time; not migrated to the DB | 2 beaches |
 | `source/itrem-localities.json` | Raw ITREM locality labels per beach code, fetched on 2026-11-06 by `scripts/assign-zones.ts --fetch`. Evidence for `zone`; not migrated, not bundled | 193 codes |
@@ -176,6 +178,37 @@ interface Sea {
 | `months` | 12 means in °C with one decimal, January first: the mean over the years of each year's monthly mean of the daily coastal average |
 
 The product masks the Mar Menor as land, so the lagoon has no normals and the Mar Menor collection shows none.
+
+### Climate normals
+
+`data/climate-normals.json` holds one object written by `scripts/fetch-climate-normals.ts` from the AEMET OpenData endpoint `valores/climatologicos/normales/estacion/{id}`.
+
+| Field | Meaning |
+| ----- | ------- |
+| `source`, `sourceUrl` | Link text and AEMET page shown under the table |
+| `attribution` | `© AEMET`, the credit AEMET asks for when its data is reproduced |
+| `period` | `{ from, to }`, read from the dataset's own metadata (1991–2020) |
+| `fetchedOn` | ISO date of the run |
+| `stations[]` | `id` (AEMET indicativo), `name`, `area` (stretch of coast it speaks for) and four arrays of 12 values, January first |
+| `stations[].maxTemperature`, `minTemperature` | Mean of the daily maximum and minimum in °C (`tm_max_md`, `tm_min_md`) |
+| `stations[].rainDays` | Mean days with 1 mm of precipitation or more (`np_010_md`) |
+| `stations[].sunHours` | Mean daily hours of sunshine (`inso_md`), or `null` when the station does not record it |
+
+Only San Javier Aeropuerto (`7031`) and Cartagena (`7012C`) have normals on this coast. Águilas (`7002Y`) has too few years on record and returns empty values, so the south coast has no station of its own. Cartagena has no sunshine normals.
+
+### Stay bases
+
+`data/stay-bases.json` is hand-edited: `verifiedOn` and `bases[]`, in coast order from north to south.
+
+| Field | Meaning |
+| ----- | ------- |
+| `id` | Stable id, also the anchor on `/donde-alojarse` |
+| `name` | Display name |
+| `zones` | Zone ids from `data/zones.json`. Every zone belongs to exactly one base (checked by `src/lib/stay-bases.test.ts`) |
+| `summary` | One to three sentences of own copy: geography and what the counted figures show, no accommodation advice |
+| `goodFor` | One or more of `ninos`, `calas`, `sin-coche`, `tranquilidad`, `ambiente`; an unknown value throws at load |
+
+The figures on each card are not stored: `buildBaseProfile` counts them from the beach catalogue.
 
 ### Mar Menor report
 

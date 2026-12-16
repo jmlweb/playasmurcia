@@ -60,6 +60,21 @@ describe('SiteFooter', () => {
     expect(screen.queryByText(/playas y calas/)).toBeNull()
   })
 
+  it('links the trip-planning guides by the brand', () => {
+    renderFooter()
+
+    expect(
+      screen
+        .getByRole('link', { name: 'Cuándo ir', hidden: true })
+        .getAttribute('href'),
+    ).toBe('/cuando-ir')
+    expect(
+      screen
+        .getByRole('link', { name: 'Dónde alojarse', hidden: true })
+        .getAttribute('href'),
+    ).toBe('/donde-alojarse')
+  })
+
   it('exposes exactly the two named link landmarks', () => {
     renderFooter()
 

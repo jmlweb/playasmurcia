@@ -12,6 +12,7 @@ Scripts that exist in `scripts/` and require periodic execution:
 | `add-lifeguard-info.js`        | Update COPLA lifeguard data                                               | Seasonal (pre-summer)                |
 | `add-bathing-water-quality.ts` | Set official EU bathing-water class from EEA / NÁYADE sampling points     | Annual (after EEA release, ~June)    |
 | `sea-temperature-normals.py`   | Monthly sea temperature normals from Copernicus Marine                    | Only when the period or product changes |
+| `fetch-climate-normals.ts`     | Monthly air climate normals from AEMET for the coastal stations           | Only when AEMET publishes a new period |
 | `assign-zones.ts`              | Set `zone` from ITREM locality labels and the curation in `zones.json`    | After adding beaches or zone edits   |
 | `validate-beaches.js`          | Validate all beach data integrity                                         | Every CI run (enforced)              |
 | `migrate-to-database.ts`       | Migrate JSON data to SQLite/Turso                                         | Once (or after JSON changes)         |
@@ -226,6 +227,30 @@ Two lengths exist: `length` in `beaches.json` comes from OSM and inherits its co
 ## Municipality Facts
 
 The municipality page shows a "Datos de <municipio>" panel above the beaches: population (INE, with its year), mean appraised value of free-market housing (with its quarter, the regional average and a note that it is neither a median nor a sale price), net income per person (INE ADRH, with its income year, the national average and the INE comparability caveat: from the 2023 edition the reference population comes from the Censo Anual, not the Fichero Precensal; the Atlas does not say the indicator switched to declared income), tourist homes (INE experimental statistic: homes, beds and share of the housing stock, with the reference month) the official tourist office, the fiestas declared of tourist interest (each with a badge for its level, Internacional, Nacional or Regional, and a link to the BOE or BORM issue that published the declaration; a municipality with none, such as Mazarrón, shows no block) and the urgent-care points of the last summer plan published by the Servicio Murciano de Salud (SUAP, UME, SVAE and ambulances, with the summer in the heading, each point's own dates when the note gives them, and the date the plan ends, so an out-of-season reader sees the list may not be in service). Each fact cites its source. A fact missing for a municipality is left out, never estimated; with no facts at all the panel is not rendered. Data, sources and refresh: [data-schema.md](./data-schema.md#municipality-facts). Refresh population and income each year after INE publishes (ADRH in October), appraised values each quarter, tourist housing twice a year (INE references May and November, published about a month later), and offices whenever a municipality site changes.
+
+## When to Go
+
+`/cuando-ir` shows one row per month, built by `buildMonthRows` (`src/lib/when-to-go.ts`). Every figure is a long-term mean or a count, never a forecast, and the page says so.
+
+- **Air temperature**: mean daily maximum and minimum per station, from `data/climate-normals.json`, one column per station. Shown in whole degrees
+- **Rain days and sun hours**: from the first station in the file (San Javier Aeropuerto), the only one with both. Each column header names the station
+- **Water**: the Mediterranean normals of `data/sea-temperature-normals.json`. The Mar Menor has none, so the page links the IEO-CSIC report instead of giving a figure
+- **Beaches with lifeguard**: `countLifeguardedBeachesByMonth` (`src/lib/lifeguard-season.ts`) counts the beaches with service on at least one day of the month. `lifeguardMonths` reads the months from the annex wording: a text with "al" between two months covers the whole range, otherwise only the months it names. A beach with two days of service in May therefore counts for May, which the footnote states
+- **Easter**: periods that start with "Semana Santa" give no month, because Easter moves between March and April. The footnote gives their beach count apart
+- **Seasons**: `summarizeSeason` gives the range of each figure across the season's months and stations. The sentence above each range is hand-written in `src/routes/cuando-ir.tsx` and must stay true to the table: recheck the four sentences when either normals file or the lifeguard annex changes. They do not say how crowded the coast is: no data file supports it
+- **Key facts** (warmest water, driest and rainiest month, lifeguard peak) are computed, not written
+
+## Where to Stay
+
+`/donde-alojarse` compares places to base a stay, not accommodation: it has no outbound booking or affiliate links.
+
+- A base is a group of zones in `data/stay-bases.json`. Every zone belongs to exactly one base, so every beach with a zone counts once
+- `buildBaseProfile` (`src/lib/stay-bases.ts`) counts the beaches of the base, how many are in each sea and how many have a lifeguard period in the Plan COPLA annex
+- The other counts (familiares, calas escondidas, tranquilas, accesibles, Bandera Azul, para perros) reuse the `filterFn` of the collection with that name, so a card and its collection page never disagree. A count of zero is not shown
+- The train line appears when a beach of the base is in `data/train-access.json`, with the station and the distance from the nearest of those beaches. `sin-coche` in `goodFor` is only for bases with that line
+- Tourist-housing beds come from `data/municipality-facts.json` and are stated per municipality, always with "en todo el municipio": a municipality such as Cartagena spans several bases
+- "Para empezar" lists the three beaches of the base with the highest `recommendationScore`
+- `summary` and `goodFor` are editorial. Keep them to geography and to what the counts and tags show; do not name hotels, prices or businesses, and do not state how crowded a place is in a given month: no data file supports it
 
 ## Sea Temperature Normals
 
