@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 0 |
+| Pending | 6 |
 | Active | 1 |
 | Blocked | 1 |
 | Complete | 203 |
@@ -18,6 +18,12 @@
 | ID | Title | Priority | Tags | Created |
 |----|-------|----------|------|---------|
 | TSK-172 | Fix: Search flushSync exception unverified on real phones | P4 | bug, navbar, needs-device | 2026-11-06 |
+| TSK-209 | Give each guide and collection page its own hero photo | P2 | styling, images | 2026-12-17 |
+| TSK-210 | Add the guides to the navigation bar | P3 | styling, navigation | 2026-12-17 |
+| TSK-211 | Compact rows for municipality and collection indexes on phones | P3 | styling, responsive | 2026-12-17 |
+| TSK-212 | Photo-first order and better covers for collections and stay zones | P3 | styling, images | 2026-12-17 |
+| TSK-213 | Readable season, hours and category in the beach accessibility panel | P3 | styling, data | 2026-12-17 |
+| TSK-214 | Show the beaches in the GR-92 closing band | P3 | styling | 2026-12-17 |
 
 ## Recently Completed
 
