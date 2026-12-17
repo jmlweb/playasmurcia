@@ -43,9 +43,10 @@ For each page in the list, sequentially:
 4. **Fetch the rendered page** from localhost:3000 to see the actual HTML output
 5. **Take Playwright screenshots** via `scripts/screenshot.ts` (see *Screenshots: Playwright only* above). Required commands per page:
    ```bash
-   pnpm tsx scripts/screenshot.ts /path --out /tmp/ui-review-{page-name}.png --full-page
-   pnpm tsx scripts/screenshot.ts /path --out /tmp/ui-review-{page-name}-mobile.png --mobile --full-page
+   pnpm tsx scripts/screenshot.ts /path --out /tmp/ui-review-{page-name}.png --full-page --scroll
+   pnpm tsx scripts/screenshot.ts /path --out /tmp/ui-review-{page-name}-mobile.png --mobile --full-page --scroll
    ```
+   `--scroll` walks the page before the capture. Without it, lazy images and scroll-reveal sections below the fold come out blank.
    Read the PNG outputs to visually inspect the page before drafting the directive.
 6. **Produce a Design Directive** following the format in the agent definition (Critical / Important / Refinement / What Works Well)
 7. **File the directive** with `flowstate report-create --type finding --body -` (title: page name); it lands in `.backlog/reports/pending/`

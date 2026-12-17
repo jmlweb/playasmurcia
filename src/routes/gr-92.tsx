@@ -82,7 +82,7 @@ function Gr92Page() {
           GR-92, el sendero de la Costa Cálida
         </h1>
         <p className="max-w-xl text-lg text-ocean-100 sm:text-xl">
-          De la {gr92.start}, a {gr92.end}
+          De la {gr92.start}, a {gr92.end}.
         </p>
       </PageHero>
 

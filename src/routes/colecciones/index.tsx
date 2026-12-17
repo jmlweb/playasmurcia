@@ -71,7 +71,7 @@ function ColeccionesPage() {
           Colecciones de playas
         </h1>
         <p className="max-w-xl text-lg text-ocean-100">
-          Encuentra la playa perfecta según tus preferencias
+          Las playas agrupadas por mar y por tema.
         </p>
       </PageHero>
 

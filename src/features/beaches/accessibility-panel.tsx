@@ -14,7 +14,7 @@ const BathingLabels = {
 } as const
 
 const linkClass =
-  'rounded text-ocean-600 hover:text-ocean-700 hover:underline focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:outline-none'
+  'rounded underline decoration-gray-400 underline-offset-2 hover:text-ocean-700 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:outline-none'
 
 const capitalize = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1)
@@ -86,7 +86,7 @@ export function AccessibilityPanel({ sheet }: AccessibilityPanelProps) {
           ficha de accesibilidad de ITREM
         </a>{' '}
         (datos de campo FAMDIF, temporada {String(sheet.year)}; consultada el{' '}
-        {accessibilitySource.fetchedOn}).
+        {accessibilitySource.fetchedOnText}).
         {sheet.imagesUrl && (
           <>
             {' '}

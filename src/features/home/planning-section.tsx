@@ -13,9 +13,15 @@ const guides = [
     description:
       'Las zonas de la costa comparadas por sus playas, de San Pedro del Pinatar a Águilas.',
   },
+  {
+    to: '/gr-92' as const,
+    title: 'Sendero GR-92',
+    description:
+      'La costa entera a pie, etapa a etapa, con las playas del camino.',
+  },
 ]
 
-/** Entry points to the two trip-planning guides. */
+/** Entry points to the trip-planning guides. */
 export function PlanningSection() {
   return (
     <section
@@ -31,7 +37,7 @@ export function PlanningSection() {
       >
         Planifica tu viaje
       </h2>
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className="grid gap-4 md:grid-cols-3">
         {guides.map(({ to, title, description }) => (
           <li key={to}>
             <Link

@@ -172,7 +172,7 @@ pnpm tsx scripts/script-name.ts
 | `score-beach-picture-quality.ts` | Set `pictureQualityScore` in `beaches.json` from image dimensions                                 | After adding or replacing files in `public/pictures/` |
 | `prune-small-beach-pictures.ts`  | Remove `pictures` entries with missing/unreadable or short side under 600px; optional file delete | After auditing thumbnails; then re-score + migrate    |
 | `fix-orthography.js`             | Proofread Markdown with local Ollama (`/api/chat`); default scope `docs/**/*.md`                  | Ad hoc (review diffs before `--write`)                |
-| `screenshot.ts`                  | Capture page screenshots via Playwright (desktop/mobile, full-page)                               | Ad hoc (UI reviews)                                   |
+| `screenshot.ts`                  | Capture page screenshots via Playwright (desktop/mobile, full-page; `--scroll` walks the page first so lazy images and scroll-reveal sections render) | Ad hoc (UI reviews)                                   |
 | `add-bathing-water-quality.ts`   | Set the official EU bathing-water class and season from the EEA / NÁYADE dataset                  | Annual (after the EEA season release, around June); then migrate |
 | `fetch-beach-accessibility.ts`   | Parse the FAMDIF "Accesibilidad" sheet of every ITREM beach page into `data/accessibility.json`; then set the `assisted-bathing` service on beaches with staff-assisted bathing and migrate | Each summer when ITREM publishes the season's sheets |
 | `fetch-protected-areas.ts`       | Intersect beach coordinates (200 m buffer) with the EEA Natura 2000 service and the CARM ENP WFS into `data/protected-areas.json` | Yearly (new Natura 2000 release) or after adding beaches |

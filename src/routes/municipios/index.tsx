@@ -66,7 +66,7 @@ function MunicipiosPage() {
           Municipios con playas
         </h1>
         <p className="max-w-xl text-lg text-ocean-100">
-          Elige un municipio y descubre sus playas
+          Los {municipalities.length} municipios costeros, por orden alfabético.
         </p>
       </PageHero>
 

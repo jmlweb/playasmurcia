@@ -39,6 +39,13 @@ describe('AccessibilityPanel', () => {
     ).toBe(sheet.sourceUrl)
   })
 
+  it('writes the consultation date in Spanish, not as an ISO date', () => {
+    render(<AccessibilityPanel sheet={sheet} />)
+    expect(
+      screen.getByText(/consultada el \d{1,2} de [a-z]+ de \d{4}/),
+    ).toBeTruthy()
+  })
+
   it('describes a chair loan as needing a companion', () => {
     render(
       <AccessibilityPanel

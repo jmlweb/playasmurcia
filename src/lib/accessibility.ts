@@ -27,9 +27,20 @@ export type AccessibilitySheet = {
 // The JSON widens the union fields to string, so the cast pins the sheet type
 const sheets = accessibility.values as Record<string, AccessibilitySheet>
 
+const longDate = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
 export const accessibilitySource = {
   label: accessibility.source,
   fetchedOn: accessibility.fetchedOn,
+  /** "8 de noviembre de 2026", the same in every time zone. */
+  fetchedOnText: longDate.format(
+    new Date(`${accessibility.fetchedOn}T00:00:00Z`),
+  ),
 }
 
 export const getAccessibilitySheet = (
