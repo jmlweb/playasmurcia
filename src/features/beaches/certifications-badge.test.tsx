@@ -42,14 +42,17 @@ describe('CertificationsBadge', () => {
     expect(screen.getByText('Ecoplayas')).toBeTruthy()
   })
 
-  it('shows the award season year for each certification list', () => {
+  it('shows the season of the newest list and marks an older one as such', () => {
     render(<CertificationsBadge certifications={['blue-flag', 'q-quality']} />)
     expect(screen.getByText('Temporada 2026')).toBeTruthy()
-    expect(screen.getByText('Temporada 2024')).toBeTruthy()
+    expect(
+      screen.getByText('Dato de 2024, la última lista consultada'),
+    ).toBeTruthy()
+    expect(screen.queryByText('Temporada 2024')).toBeNull()
   })
 
   it('omits the season year when it is unknown', () => {
     render(<CertificationsBadge certifications={['ecoplayas']} />)
-    expect(screen.queryByText(/^Temporada/)).toBeNull()
+    expect(screen.queryByText(/^Temporada|^Dato de/)).toBeNull()
   })
 })

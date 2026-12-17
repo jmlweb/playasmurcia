@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { getCertificationSeasonYear } from './certification-seasons'
+import {
+  getCertificationSeasonYear,
+  isCertificationSeasonOld,
+} from './certification-seasons'
 
 describe('getCertificationSeasonYear', () => {
   it('returns the 2026 season for the Blue Flag list', () => {
@@ -13,5 +16,19 @@ describe('getCertificationSeasonYear', () => {
 
   it('returns undefined when the award year is unknown', () => {
     expect(getCertificationSeasonYear('ecoplayas')).toBeUndefined()
+  })
+})
+
+describe('isCertificationSeasonOld', () => {
+  it('is false for the newest list on file', () => {
+    expect(isCertificationSeasonOld('blue-flag')).toBe(false)
+  })
+
+  it('is true for a list older than the newest one', () => {
+    expect(isCertificationSeasonOld('q-quality')).toBe(true)
+  })
+
+  it('is false when the year is unknown', () => {
+    expect(isCertificationSeasonOld('ecoplayas')).toBe(false)
   })
 })

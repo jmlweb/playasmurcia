@@ -211,6 +211,14 @@ So weather is **not** limited to beaches with `aemetId`; those codes only gate t
 
 ITREM publishes a FAMDIF field sheet per beach and season ("Accesibilidad" block, "* Datos referidos YYYY"). `scripts/fetch-beach-accessibility.ts` parses it into `data/accessibility.json`; the beach page shows it as the "Accesibilidad" section with the year, and the `assisted-bathing` service (index 9 of `data/services.json`) is set on every beach whose sheet says the staff bathe the visitor (`assistedBathing: 'staff'`). A chair loan that needs a companion (`'loan'`) is shown in the section but is not the service. The Accesibles collection includes the `accesible` tag, the `wheelchair-ramp` service and the `assisted-bathing` service. Refresh each summer after ITREM publishes the new sheets, then migrate (the service relation lives in the DB). The 2026 regional press list of 17 assisted-bathing beaches differs slightly from the sheets (the sheets also mark Barnuevo, La Azohía-El Cuartel and El Lastre); the sheets win because they are per beach.
 
+### How the sheet is worded on the beach page
+
+The sheet's free text is rewritten at render time by `src/lib/accessibility-format.ts`; `data/accessibility.json` keeps the source strings.
+
+- **Season** (`formatAccessibilitySeason`): `Del 15/06/24 al 01/10/24` becomes "Del 15 de junio al 1 de octubre de 2024". When that year differs from the sheet year, the panel adds "Son las fechas de 2024: la ficha de 2026 no las actualiza". A string in another shape is shown unchanged
+- **Hours** (`formatAccessibilityHours`): dates as "1 de julio", time ranges as `HH:MM–HH:MM` and one sentence per period, in the format of the lifeguard hours ("Del 1 de julio al 31 de agosto: 11:00–19:00"). Calendar-widget leftovers (weekday list, "Desde: … Hasta: …") are dropped; a period repeated right after itself is dropped, but the same period under two places is kept
+- **Category** (`explainAccessibilityCategory`): one line under the FAMDIF category says what it means for a wheelchair user. The readings paraphrase section 1 of FAMDIF's "Plan regional de accesibilidad en las playas de la Región de Murcia" (summer 2026): *no accesible* (no access even with a companion), *no practicable* (obstacles, a companion is always needed), *practicable* (alone or with occasional help), *punto accesible* (alone, meets Orden TMA/851/2021), plus the equipment level and assisted bathing. A category that rates two zones of a beach gets a line that says so and points to the sheet
+
 ## Marinas and Marine Reserves
 
 - `data/marinas.json` keeps the 19 real leisure ports from ITREM (the commercial port of Águilas, the CAR Infanta Cristina and the Autoridad Portuaria de Cartagena are excluded). "Cómo llegar" shows the nearest marina by straight-line distance when one lies within 15 km
@@ -348,7 +356,7 @@ The Q de Calidad list in `scripts/add-certifications.js` is the 2024 list. The O
 
 To check Blue Flag status: `beach.certifications?.includes('blue-flag')`
 
-**Season year:** each list has one award year, not one per beach, because the script refreshes whole lists. `BLUE_FLAG_SEASON` and `Q_QUALITY_SEASON` in `scripts/add-certifications.js` hold it. The script writes them to `data/certification-seasons.json`, and the beach page shows "Temporada YYYY" under each badge (`getCertificationSeasonYear` in `src/lib/certification-seasons.ts`). Ecoplayas has no verified award year, so it has no entry and its badge shows no year.
+**Season year:** each list has one award year, not one per beach, because the script refreshes whole lists. The newest year on file stands for the current season: a list with an older year is labelled "Dato de {year}, la última lista consultada" instead of "Temporada {year}" (`isCertificationSeasonOld`). `BLUE_FLAG_SEASON` and `Q_QUALITY_SEASON` in `scripts/add-certifications.js` hold it. The script writes them to `data/certification-seasons.json`, and the beach page shows "Temporada YYYY" under each badge (`getCertificationSeasonYear` in `src/lib/certification-seasons.ts`). Ecoplayas has no verified award year, so it has no entry and its badge shows no year.
 
 Script: `scripts/add-certifications.js` (run annually)
 
@@ -419,7 +427,7 @@ Script: `scripts/add-lifeguard-info.js` (run seasonally)
 - The annex is transcribed by hand each year: its layout differs per municipality (seasons in Águilas, San Javier, San Pedro del Pinatar and Los Alcázares; dates inside each "Servicio" line in Cartagena, Mazarrón, Lorca and La Unión). Update `year`, `approvedOn` and `verifiedOn` with the values
 - A beach with several posts (Bolnuevo, El Rihuete, Las Delicias, the La Manga beaches of San Javier) gets the union of their periods, with the longest hours when posts overlap
 - Left out: posts the site has no beach for (La Cabaña, El Corral-La Azohía, San Bruno), La Concha in Los Alcázares (assisted from Carrión with no stated hours), the mobile land and sea patrols of Lorca, and inland bathing sites
-- The beach page shows the periods as "Horario de socorrismo en {year}" under "Antes de ir", with the source, only when `lifeguard` is `true`, so the two facts cannot contradict each other. The year stays in the label because the dates are those of that operativo, not a forecast for the next summer
+- The beach page shows the periods as "Socorrista en la temporada {year}" under "Antes de ir", with the source, only when `lifeguard` is `true`, so the two facts cannot contradict each other. That row replaces the yes/no row "Socorrista en temporada", which is shown only when there are no periods to list. The year stays in the label because the dates are those of that operativo, not a forecast for the next summer
 - Known mismatch: the 2026 annex lists a July–August post at Playa de La Chapineta (code 580) while `lifeguard` is `false` there, so its periods are stored but not shown
 
 ## Occupancy Level

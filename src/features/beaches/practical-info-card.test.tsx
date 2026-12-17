@@ -73,7 +73,9 @@ describe('PracticalInfoCard', () => {
         }}
       />,
     )
-    expect(screen.getByText('Horario de socorrismo en 2026')).toBeTruthy()
+    expect(screen.getByText('Socorrista en la temporada 2026')).toBeTruthy()
+    // The hours answer the question, so the yes/no row is not repeated
+    expect(screen.queryByText('Socorrista en temporada')).toBeNull()
     expect(screen.getByText('Semana Santa')).toBeTruthy()
     expect(screen.getByText('Julio y agosto: 11:30–19:30')).toBeTruthy()
     expect(
@@ -88,7 +90,8 @@ describe('PracticalInfoCard', () => {
         lifeguardSeason={{ periods: [{ dates: 'Julio y agosto' }] }}
       />,
     )
-    expect(screen.queryByText(/Horario de socorrismo/)).toBeNull()
+    expect(screen.queryByText(/Socorrista en la temporada/)).toBeNull()
+    expect(screen.getByText('Socorrista en temporada')).toBeTruthy()
   })
 
   it('renders orientation', () => {

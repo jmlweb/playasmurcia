@@ -3,7 +3,10 @@ import type { JSX } from 'react'
 import type { Certification } from '@/types/beach'
 
 import { BlueFlagCertIcon, LeafIcon } from '@/components/ui/icons'
-import { getCertificationSeasonYear } from '@/lib/certification-seasons'
+import {
+  getCertificationSeasonYear,
+  isCertificationSeasonOld,
+} from '@/lib/certification-seasons'
 
 const CertificationConfig: Record<
   Certification,
@@ -67,7 +70,9 @@ export function CertificationsBadge({
                 <p className="text-sm font-semibold">{config.label}</p>
                 {seasonYear !== undefined && (
                   <p className="text-xs font-medium text-gray-700">
-                    Temporada {seasonYear}
+                    {isCertificationSeasonOld(cert)
+                      ? `Dato de ${String(seasonYear)}, la última lista consultada`
+                      : `Temporada ${String(seasonYear)}`}
                   </p>
                 )}
                 <p className="text-sm text-pretty text-gray-600">

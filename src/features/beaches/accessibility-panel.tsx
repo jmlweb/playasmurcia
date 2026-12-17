@@ -1,6 +1,11 @@
 import type { AccessibilitySheet } from '@/lib/accessibility'
 
 import { accessibilitySource } from '@/lib/accessibility'
+import {
+  explainAccessibilityCategory,
+  formatAccessibilityHours,
+  formatAccessibilitySeason,
+} from '@/lib/accessibility-format'
 
 type AccessibilityPanelProps = {
   sheet: AccessibilitySheet
@@ -36,6 +41,12 @@ export function AccessibilityPanel({ sheet }: AccessibilityPanelProps) {
       ? 'zona de baño adaptada dentro del agua, con pasamanos y asientos'
       : undefined,
   ].filter((item): item is string => item !== undefined)
+  const categoryReading = explainAccessibilityCategory(sheet.category)
+  const season = sheet.season
+    ? formatAccessibilitySeason(sheet.season)
+    : undefined
+  // Some 2026 sheets still carry the dates of an earlier summer
+  const isOldSeason = season?.year !== undefined && season.year !== sheet.year
 
   return (
     <section aria-labelledby="accesibilidad-heading">
@@ -53,6 +64,11 @@ export function AccessibilityPanel({ sheet }: AccessibilityPanelProps) {
           <dd className="font-medium text-gray-900">
             {capitalize(sheet.category)}
           </dd>
+          {categoryReading && (
+            <dd className="max-w-[65ch] text-sm text-pretty">
+              {categoryReading}
+            </dd>
+          )}
         </div>
         {sheet.assistedBathing && (
           <div>
@@ -60,10 +76,18 @@ export function AccessibilityPanel({ sheet }: AccessibilityPanelProps) {
             <dd className="font-medium text-gray-900">
               {BathingLabels[sheet.assistedBathing]}
             </dd>
-            {sheet.season && (
-              <dd className="text-sm">Temporada: {sheet.season}</dd>
+            {season && (
+              <dd className="text-sm">
+                Temporada: {season.text}
+                {isOldSeason &&
+                  `. Son las fechas de ${String(season.year)}: la ficha de ${String(sheet.year)} no las actualiza`}
+              </dd>
             )}
-            {sheet.hours && <dd className="text-sm">Horario: {sheet.hours}</dd>}
+            {sheet.hours && (
+              <dd className="max-w-[65ch] text-sm text-pretty">
+                Horario: {formatAccessibilityHours(sheet.hours)}
+              </dd>
+            )}
           </div>
         )}
         {equipment.length > 0 && (

@@ -169,18 +169,18 @@ export function PracticalInfoCard({
   const usualWaves = formatUsualWaves(waves)
 
   const beforeGoing: Fact[] = [
-    ...(lifeguard === undefined
-      ? []
-      : [{ label: 'Socorrista en temporada', value: yesNo(lifeguard) }]),
+    // One fact: where the hours are known they answer "is there a lifeguard?"
     ...(lifeguard && lifeguardSeason
       ? [
           {
-            label: `Horario de socorrismo en ${String(lifeguardSeasonSource.year)}`,
+            label: `Socorrista en la temporada ${String(lifeguardSeasonSource.year)}`,
             value: <LifeguardSchedule season={lifeguardSeason} />,
             isWide: true,
           },
         ]
-      : []),
+      : lifeguard === undefined
+        ? []
+        : [{ label: 'Socorrista en temporada', value: yesNo(lifeguard) }]),
     ...(accessDifficulty
       ? [
           {

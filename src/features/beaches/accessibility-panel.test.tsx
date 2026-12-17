@@ -26,7 +26,13 @@ describe('AccessibilityPanel', () => {
     expect(
       screen.getByText(/personal de la playa acompaña al baño/),
     ).toBeTruthy()
-    expect(screen.getByText('Temporada: Del 01/07/26 al 15/09/26')).toBeTruthy()
+    expect(
+      screen.getByText('Temporada: Del 1 de julio al 15 de septiembre de 2026'),
+    ).toBeTruthy()
+    expect(screen.getByText('Horario: 11:30–19:30')).toBeTruthy()
+    expect(
+      screen.getByText(/Se puede usar en silla de ruedas sin ayuda o con/),
+    ).toBeTruthy()
     expect(
       screen.getByText(
         /2 sillas anfibias, pasarela sobre la arena, aseo adaptado/,
@@ -43,6 +49,19 @@ describe('AccessibilityPanel', () => {
     render(<AccessibilityPanel sheet={sheet} />)
     expect(
       screen.getByText(/consultada el \d{1,2} de [a-z]+ de \d{4}/),
+    ).toBeTruthy()
+  })
+
+  it('says so when the season dates are from an earlier year than the sheet', () => {
+    render(
+      <AccessibilityPanel
+        sheet={{ ...sheet, season: 'Del 15/06/24 al 01/10/24' }}
+      />,
+    )
+    expect(
+      screen.getByText(
+        'Temporada: Del 15 de junio al 1 de octubre de 2024. Son las fechas de 2024: la ficha de 2026 no las actualiza',
+      ),
     ).toBeTruthy()
   })
 
