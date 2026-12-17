@@ -7,6 +7,9 @@ import type { CardWeather } from '@/lib/open-meteo'
 import type { Beach, Municipality, Tag } from '@/types/beach'
 
 import { BeachCard } from '@/features/beaches/beach-card'
+import { useMessages } from '@/i18n/locale-context'
+import { commonMessages } from '@/i18n/messages/common'
+import { homeMessages } from '@/i18n/messages/home'
 
 import { FeaturedBeachCard } from './featured-beach-card'
 
@@ -33,6 +36,8 @@ export function FeaturedSection({
 }: FeaturedSectionProps) {
   const lead = featured.at(0)
   const rest = featured.slice(1)
+  const messages = useMessages(homeMessages).featured
+  const { allBeaches } = useMessages(commonMessages)
 
   return (
     <section
@@ -42,10 +47,10 @@ export function FeaturedSection({
       <div className="mb-8">
         <div>
           <p className="overline-accent mb-2 text-sm font-semibold tracking-wider text-ocean-600 uppercase">
-            Selección destacada
+            {messages.eyebrow}
           </p>
           <h2 className="text-3xl font-normal tracking-tight text-gray-900 sm:text-4xl">
-            Por dónde empezar
+            {messages.title}
           </h2>
         </div>
       </div>
@@ -79,7 +84,7 @@ export function FeaturedSection({
           className="inline-flex items-center gap-2 rounded-full bg-ocean-500 px-8 py-3.5 text-base font-semibold text-white shadow-sm transition-all hover:bg-ocean-600 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:outline-none"
           to="/explorar"
         >
-          Todas las playas
+          {allBeaches}
           <svg
             aria-hidden="true"
             className="arrow-nudge h-5 w-5"

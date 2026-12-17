@@ -1,11 +1,13 @@
+import { useLocale } from '@/i18n/locale-context'
+import { municipalityMessages } from '@/i18n/messages/municipalities'
 import {
-  factSources,
-  fiestaLevelLabels,
+  fiestaLevelMessages,
   formatEurPerM2,
   formatEuros,
   formatFactDate,
   formatPercent,
   formatPopulation,
+  getFactSources,
   getMunicipalityFacts,
   summerHealthPeriod,
 } from '@/lib/municipality-facts'
@@ -22,6 +24,9 @@ export function MunicipalityFactsPanel({
   name,
   ineCode,
 }: MunicipalityFactsPanelProps) {
+  const locale = useLocale()
+  const messages = municipalityMessages[locale].facts
+  const factSources = getFactSources(locale)
   const {
     population,
     appraisedValue,
@@ -30,7 +35,7 @@ export function MunicipalityFactsPanel({
     touristOffices,
     summerHealth,
     fiestas,
-  } = getMunicipalityFacts(ineCode)
+  } = getMunicipalityFacts(ineCode, locale)
   if (
     !population &&
     !appraisedValue &&
@@ -52,26 +57,26 @@ export function MunicipalityFactsPanel({
         className="mb-6 text-2xl font-normal tracking-tight text-gray-900"
         id="datos-municipio"
       >
-        Datos de {name}
+        {messages.heading(name)}
       </h2>
       <dl className="grid gap-5 sm:grid-cols-2">
         {population && (
           <div>
             <dt className="text-sm text-gray-600">
-              Población ({population.year})
+              {messages.population(population.year)}
             </dt>
             <dd className="text-2xl font-semibold text-gray-900">
-              {formatPopulation(population.value)} habitantes
+              {messages.inhabitants(formatPopulation(population.value, locale))}
             </dd>
             <dd className="mt-1 text-xs text-gray-600">
-              Fuente:{' '}
+              {messages.source}
               <a
                 className={linkClass}
                 href={factSources.population.url}
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                INE, cifras oficiales a 1 de enero
+                {messages.populationSource}
               </a>
             </dd>
           </div>
@@ -79,22 +84,22 @@ export function MunicipalityFactsPanel({
         {appraisedValue && (
           <div>
             <dt className="text-sm text-gray-600">
-              Valor tasado medio de la vivienda libre ({appraisedValue.quarter})
+              {messages.appraisedValue(appraisedValue.quarter)}
             </dt>
             <dd className="text-2xl font-semibold text-gray-900">
-              {formatEurPerM2(appraisedValue.eurPerM2)}
+              {formatEurPerM2(appraisedValue.eurPerM2, locale)}
             </dd>
             <dd className="mt-1 text-xs text-gray-600">
-              Media de todo el municipio, no es un precio de venta ni una
-              mediana. Media regional:{' '}
-              {formatEurPerM2(factSources.regionalAppraisedValue)}. Fuente:{' '}
+              {messages.appraisedNote(
+                formatEurPerM2(factSources.regionalAppraisedValue, locale),
+              )}
               <a
                 className={linkClass}
                 href={factSources.appraisedValue.url}
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                Ministerio de Transportes y Movilidad Sostenible, vía CREM
+                {messages.appraisedSource}
               </a>
             </dd>
           </div>
@@ -102,21 +107,22 @@ export function MunicipalityFactsPanel({
         {income && (
           <div>
             <dt className="text-sm text-gray-600">
-              Renta neta media por persona ({income.year})
+              {messages.income(income.year)}
             </dt>
             <dd className="text-2xl font-semibold text-gray-900">
-              {formatEuros(income.eurPerPerson)}
+              {formatEuros(income.eurPerPerson, locale)}
             </dd>
             <dd className="mt-1 text-xs text-gray-600">
-              Media nacional: {formatEuros(factSources.income.nationalAverage)}.
-              Fuente:{' '}
+              {messages.incomeNote(
+                formatEuros(factSources.income.nationalAverage, locale),
+              )}
               <a
                 className={linkClass}
                 href={factSources.income.url}
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                INE, Atlas de Distribución de Renta de los Hogares
+                {messages.incomeSource}
               </a>
               . {factSources.income.note}
             </dd>
@@ -125,24 +131,27 @@ export function MunicipalityFactsPanel({
         {touristHousing && (
           <div>
             <dt className="text-sm text-gray-600">
-              Viviendas turísticas ({touristHousing.period})
+              {messages.touristHousing(touristHousing.period)}
             </dt>
             <dd className="text-2xl font-semibold text-gray-900">
-              {formatPopulation(touristHousing.homes)} viviendas
+              {messages.homes(formatPopulation(touristHousing.homes, locale))}
             </dd>
             <dd className="mt-1 text-xs text-gray-600">
-              {formatPopulation(touristHousing.beds)} plazas, el{' '}
-              {formatPercent(touristHousing.sharePercent)} del parque de
-              viviendas (media nacional:{' '}
-              {formatPercent(factSources.touristHousing.nationalSharePercent)}).
-              Fuente:{' '}
+              {messages.housingNote(
+                formatPopulation(touristHousing.beds, locale),
+                formatPercent(touristHousing.sharePercent, locale),
+                formatPercent(
+                  factSources.touristHousing.nationalSharePercent,
+                  locale,
+                ),
+              )}
               <a
                 className={linkClass}
                 href={factSources.touristHousing.url}
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                INE, estadística experimental de viviendas turísticas
+                {messages.housingSource}
               </a>
               . {factSources.touristHousing.releaseFrequency}.
             </dd>
@@ -152,9 +161,7 @@ export function MunicipalityFactsPanel({
       {touristOffices.length > 0 && (
         <div className="mt-6">
           <h3 className="mb-2 text-base font-medium text-gray-900">
-            {touristOffices.length === 1
-              ? 'Oficina de turismo'
-              : 'Oficinas de turismo'}
+            {messages.touristOffices(touristOffices.length)}
           </h3>
           <ul className="space-y-2 text-sm text-gray-700">
             {touristOffices.map((office) => (
@@ -174,15 +181,14 @@ export function MunicipalityFactsPanel({
             ))}
           </ul>
           <p className="mt-2 text-xs text-gray-600">
-            Datos comprobados en la web oficial del ayuntamiento el{' '}
-            {factSources.touristOfficesVerifiedOn}.
+            {messages.officesVerified(factSources.touristOfficesVerifiedOn)}
           </p>
         </div>
       )}
       {fiestas.length > 0 && (
         <div className="mt-6">
           <h3 className="mb-2 text-base font-medium text-gray-900">
-            Fiestas de interés turístico
+            {messages.fiestasHeading}
           </h3>
           <ul className="space-y-2 text-sm text-gray-700">
             {fiestas.map((fiesta) => (
@@ -192,11 +198,11 @@ export function MunicipalityFactsPanel({
                     {fiesta.name}
                   </span>
                   <span className="rounded-full border border-ocean-200 bg-ocean-50 px-2 py-0.5 text-xs font-medium text-ocean-800">
-                    {fiestaLevelLabels[fiesta.level]}
+                    {fiestaLevelMessages[locale][fiesta.level]}
                   </span>
                 </span>
                 <span className="block text-xs text-gray-600">
-                  Declaración:{' '}
+                  {messages.declaration}
                   <a
                     className={linkClass}
                     href={fiesta.referenceUrl}
@@ -210,7 +216,7 @@ export function MunicipalityFactsPanel({
             ))}
           </ul>
           <p className="mt-2 text-xs text-gray-600">
-            Fuente:{' '}
+            {messages.source}
             <a
               className={linkClass}
               href={factSources.fiestas.url}
@@ -219,19 +225,18 @@ export function MunicipalityFactsPanel({
             >
               {factSources.fiestas.label}
             </a>{' '}
-            (actualizadas en {factSources.fiestas.updated}).
+            {messages.fiestasUpdated(factSources.fiestas.updated)}
           </p>
         </div>
       )}
       {summerHealth.length > 0 && (
         <div className="mt-6">
           <h3 className="mb-2 text-base font-medium text-gray-900">
-            Urgencias sanitarias en el verano de{' '}
-            {factSources.summerHealth.season}
+            {messages.summerHealthHeading(factSources.summerHealth.season)}
           </h3>
           <ul className="space-y-2 text-sm text-gray-700">
             {summerHealth.map((point) => {
-              const period = summerHealthPeriod(point)
+              const period = summerHealthPeriod(point, locale)
               return (
                 <li key={point.name}>
                   <span className="font-medium text-gray-900">
@@ -246,10 +251,10 @@ export function MunicipalityFactsPanel({
             })}
           </ul>
           <p className="mt-2 text-xs text-gray-600">
-            Dispositivo de verano de {factSources.summerHealth.season}, previsto
-            hasta el {formatFactDate(factSources.summerHealth.planEndsOn)};
-            fuera de esas fechas puede no estar en servicio. En una emergencia,
-            llama al 112. Fuente:{' '}
+            {messages.summerHealthNote(
+              factSources.summerHealth.season,
+              formatFactDate(factSources.summerHealth.planEndsOn, locale),
+            )}
             <a
               className={linkClass}
               href={factSources.summerHealth.url}

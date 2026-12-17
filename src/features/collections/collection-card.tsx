@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router'
 
 import { ResponsiveImage } from '@/components/ui/responsive-image'
+import { useMessages } from '@/i18n/locale-context'
+import { commonMessages } from '@/i18n/messages/common'
 import { parseImageFilename } from '@/lib/images'
 
 type CollectionCardProps = {
@@ -22,6 +24,7 @@ export function CollectionCard({
   isWide = false,
 }: CollectionCardProps) {
   const { baseName, ext } = parseImageFilename(coverPicture ?? '')
+  const { beachUnit } = useMessages(commonMessages)
 
   return (
     <Link
@@ -52,7 +55,7 @@ export function CollectionCard({
         </p>
         <p className="mt-auto text-sm text-gray-600">
           <strong className="font-semibold text-gray-900">{beachCount}</strong>{' '}
-          {beachCount === 1 ? 'playa' : 'playas'}
+          {beachUnit(beachCount)}
         </p>
       </div>
     </Link>

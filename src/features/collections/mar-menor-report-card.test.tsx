@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 
 import type { MarMenorReport } from '@/lib/mar-menor-report'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { MarMenorReportCard } from './mar-menor-report-card'
 
 const report: MarMenorReport = {
@@ -42,5 +44,24 @@ describe('MarMenorReportCard', () => {
         .getAttribute('href'),
     ).toBe(report.indexUrl)
     expect(screen.getByText('8 de diciembre de 2026')).toBeTruthy()
+  })
+
+  it('renders in English', () => {
+    render(
+      <LocaleProvider locale="en">
+        <MarMenorReportCard
+          report={{ ...report, period: '27 September to 13 October 2026' }}
+        />
+      </LocaleProvider>,
+    )
+
+    const card = screen.getByRole('region', { name: 'State of the Mar Menor' })
+    expect(card.textContent).toContain(
+      'Latest scientific report from IEO-CSIC, proyecto BELICH2, 15 October 2026. Period covered: 27 September to 13 October 2026.',
+    )
+    expect(card.textContent).toContain('Checked on 8 December 2026.')
+    expect(
+      screen.getByRole('link', { name: 'all IEO-CSIC reports' }),
+    ).toBeTruthy()
   })
 })

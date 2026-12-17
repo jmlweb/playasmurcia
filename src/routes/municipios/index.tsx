@@ -4,6 +4,8 @@ import { createServerFn } from '@tanstack/react-start'
 import { PageHero } from '@/components/layout/page-hero'
 import { MunicipalityCard } from '@/features/municipalities/municipality-card'
 import { MunicipalityRow } from '@/features/municipalities/municipality-row'
+import { useMessages } from '@/i18n/locale-context'
+import { municipalityMessages } from '@/i18n/messages/municipalities'
 import { pageLinks, pageUrlMeta } from '@/lib/canonical'
 import { pictureUrl } from '@/lib/images'
 
@@ -34,40 +36,41 @@ const fetchMunicipalitiesData = createServerFn({ method: 'GET' }).handler(
 
 export const Route = createFileRoute('/municipios/')({
   loader: () => fetchMunicipalitiesData(),
-  head: ({ match }) => ({
-    meta: [
-      { title: 'Municipios con Playas - Playas de Murcia' },
-      {
-        name: 'description',
-        content:
-          'Descubre las playas de cada municipio costero de la Región de Murcia: Cartagena, Mazarrón, San Javier, Águilas y más.',
-      },
-      ...pageUrlMeta('/municipios', match.context.i18n.locale),
-    ],
-    links: pageLinks('/municipios', match.context.i18n.locale),
-  }),
+  head: ({ match }) => {
+    const { locale } = match.context.i18n
+    const { index } = municipalityMessages[locale]
+    return {
+      meta: [
+        { title: index.documentTitle },
+        { name: 'description', content: index.metaDescription },
+        ...pageUrlMeta('/municipios', locale),
+      ],
+      links: pageLinks('/municipios', locale),
+    }
+  },
   component: MunicipiosPage,
 })
 
 function MunicipiosPage() {
   const municipalities = Route.useLoaderData()
+  const { home, index } = useMessages(municipalityMessages)
 
   return (
     <main className="min-h-screen bg-sand-50">
       <PageHero
-        backgroundAlt="Costa de la Región de Murcia"
+        backgroundAlt={index.heroAlt}
         backgroundImage={pictureUrl('hero-municipios.png')}
-        breadcrumb={[{ label: 'Inicio', href: '/' }, { label: 'Municipios' }]}
+        breadcrumb={[{ label: home, href: '/' }, { label: index.breadcrumb }]}
         optimizedName="hero-municipios"
       >
         <p className="mb-3 text-sm font-semibold tracking-widest text-white uppercase">
-          Costa Cálida
+          {index.eyebrow}
         </p>
         <h1 className="mb-4 text-4xl font-normal tracking-tight text-white sm:text-5xl">
-          Municipios con playas
+          {index.title}
         </h1>
         <p className="max-w-xl text-lg text-ocean-100">
-          Los {municipalities.length} municipios costeros, por orden alfabético.
+          {index.lead(municipalities.length)}
         </p>
       </PageHero>
 

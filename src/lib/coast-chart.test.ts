@@ -28,9 +28,34 @@ describe('formatDegrees', () => {
     expect(formatDegrees(-1.25, 'lon')).toBe('1° 15′ O')
     expect(formatDegrees(-1, 'lon')).toBe('1° 00′ O')
   })
+
+  it('writes W for west in English', () => {
+    expect(formatDegrees(-1.25, 'lon', 'en')).toBe('1° 15′ W')
+    expect(formatDegrees(37.5, 'lat', 'en')).toBe('37° 30′ N')
+  })
 })
 
 describe('buildCoastChart', () => {
+  it('names the seas and the meridians in the page language', () => {
+    const spanish = buildCoastChart(beaches, municipalities)
+    const english = buildCoastChart(beaches, municipalities, 'en')
+    expect(spanish?.seas.map(({ name }) => name)).toEqual([
+      'Mar Menor',
+      'Mar Mediterráneo',
+    ])
+    expect(english?.seas.map(({ name }) => name)).toEqual([
+      'Mar Menor',
+      'Mediterranean Sea',
+    ])
+    expect(spanish?.meridians.every(({ label }) => label.endsWith('O'))).toBe(
+      true,
+    )
+    expect(english?.meridians.every(({ label }) => label.endsWith('W'))).toBe(
+      true,
+    )
+    expect(english?.municipalities).toEqual(spanish?.municipalities)
+  })
+
   it('returns nothing without beaches', () => {
     expect(buildCoastChart([], municipalities)).toBeUndefined()
   })

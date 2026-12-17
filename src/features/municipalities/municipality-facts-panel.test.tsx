@@ -1,6 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { MunicipalityFactsPanel } from './municipality-facts-panel'
 
 describe('MunicipalityFactsPanel', () => {
@@ -99,5 +101,34 @@ describe('MunicipalityFactsPanel', () => {
     expect(screen.getByText('35.449 habitantes')).toBeTruthy()
     expect(screen.queryByText('Fiestas de interés turístico')).toBeNull()
     expect(screen.queryByText(/Interés Turístico/)).toBeNull()
+  })
+
+  it('renders the figures, periods and notes in English', () => {
+    render(
+      <LocaleProvider locale="en">
+        <MunicipalityFactsPanel ineCode="30035" name="San Javier" />
+      </LocaleProvider>,
+    )
+    expect(
+      screen.getByRole('region', { name: 'Facts about San Javier' }),
+    ).toBeTruthy()
+    expect(screen.getByText('36,524 inhabitants')).toBeTruthy()
+    expect(screen.getByText('€1,952.8/m²')).toBeTruthy()
+    expect(
+      screen.getByText(
+        'Average appraised value of free-market housing (Q2 2026)',
+      ),
+    ).toBeTruthy()
+    expect(screen.getByText('€13,199')).toBeTruthy()
+    expect(screen.getByText('Tourist dwellings (May 2026)')).toBeTruthy()
+    expect(screen.getByText('940 dwellings')).toBeTruthy()
+    expect(
+      screen.getByText(/4,778 beds, 2.27% of the housing stock/),
+    ).toBeTruthy()
+    expect(screen.getAllByText('Regional Tourist Interest')).toHaveLength(2)
+    expect(screen.getByText(/\(updated in September 2026\)/)).toBeTruthy()
+    expect(screen.getByText(/due to run until 30 September 2026/)).toBeTruthy()
+    expect(screen.getByText('San Javier SUAP')).toBeTruthy()
+    expect(screen.queryByText(/Fuente|habitantes|viviendas/)).toBeNull()
   })
 })

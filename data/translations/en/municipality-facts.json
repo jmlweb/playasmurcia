@@ -1,0 +1,128 @@
+{
+  "_meta": {
+    "sourceHash": "a03a4de5f73b",
+    "populationSource": "INE (Spanish National Statistics Institute), table 2883 (official population figures), 1 January",
+    "appraisedValueSource": "Average appraised value of free-market housing (Spanish Ministry of Transport and Sustainable Mobility), published by CREM",
+    "incomeSource": "INE, Household Income Distribution Atlas (ADRH), table 31115, average net income per person",
+    "incomeNote": "Since the 2023 ADRH edition the reference population is that of the Annual Census, not the Pre-census File: compare with earlier editions with caution.",
+    "touristHousingSource": "INE, experimental statistic Measuring the number of tourist dwellings in Spain and their capacity, tables 39363 and 39366",
+    "touristHousingReleaseFrequency": "Twice a year, with May and November as reference months (previously August and February; change agreed in the second half of 2024)",
+    "summerHealthSource": "Servicio Murciano de Salud (Murcia Health Service), press release of 30 June 2026",
+    "fiestasSource": "Region of Murcia Tourism Institute, lists of fiestas declared of tourist interest"
+  },
+  "summerHealth/30003/SUAP de Águilas": {
+    "sourceHash": "fc8b4537c293",
+    "name": "Águilas SUAP",
+    "detail": "Permanent primary care emergency service, reinforced in summer every day from 15:00 to 8:00, public holidays included."
+  },
+  "summerHealth/30003/UME de Águilas": {
+    "sourceHash": "755d16e3fea6",
+    "name": "Águilas UME",
+    "detail": "Permanent mobile emergency unit."
+  },
+  "summerHealth/30016/SUAP de Cartagena": {
+    "sourceHash": "3a0f204f24e9",
+    "name": "Cartagena SUAP",
+    "detail": "Two permanent primary care emergency services."
+  },
+  "summerHealth/30016/UME de Cartagena": {
+    "sourceHash": "88685edd3add",
+    "name": "Cartagena UME",
+    "detail": "Two permanent mobile emergency units."
+  },
+  "summerHealth/30016/UME de La Manga-Centro": {
+    "sourceHash": "c2479a5d59c1",
+    "name": "La Manga-Centro UME",
+    "detail": "Permanent mobile emergency unit."
+  },
+  "summerHealth/30016/SVAE de La Manga Norte": {
+    "sourceHash": "9a32b1f3fc7b",
+    "name": "La Manga Norte SVAE",
+    "detail": "Additional nurse-led advanced life support unit, with six nurses and six technicians."
+  },
+  "summerHealth/30024/Ambulancia en Puntas de Calnegre": {
+    "sourceHash": "a3f7cb7bf178",
+    "name": "Ambulance in Puntas de Calnegre",
+    "detail": "Additional non-medical ambulance from the 061 service."
+  },
+  "summerHealth/30026/SUAP de Mazarrón": {
+    "sourceHash": "2f23f470022e",
+    "name": "Mazarrón SUAP",
+    "detail": "Permanent primary care emergency service."
+  },
+  "summerHealth/30026/UME de Mazarrón": {
+    "sourceHash": "4278c524a250",
+    "name": "Mazarrón UME",
+    "detail": "Permanent mobile emergency unit."
+  },
+  "summerHealth/30026/Puerto de Mazarrón": {
+    "sourceHash": "5e740716cc48",
+    "name": "Puerto de Mazarrón",
+    "detail": "Medical and nursing staff every night and 24 hours a day on public holidays."
+  },
+  "summerHealth/30026/SVAE de Puerto de Mazarrón": {
+    "sourceHash": "40d6084ff6cb",
+    "name": "Puerto de Mazarrón SVAE",
+    "detail": "Nurse-led advanced life support, 24 hours a day."
+  },
+  "summerHealth/30026/Ambulancia de Cruz Roja": {
+    "sourceHash": "df2db410ae76",
+    "name": "Red Cross ambulance",
+    "detail": "Basic life support in Mazarrón."
+  },
+  "summerHealth/30035/SUAP de San Javier": {
+    "sourceHash": "fd65b4bb5f9a",
+    "name": "San Javier SUAP",
+    "detail": "Permanent primary care emergency service."
+  },
+  "summerHealth/30035/UME de San Javier-San Pedro del Pinatar": {
+    "sourceHash": "fd3a1919b0ba",
+    "name": "San Javier-San Pedro del Pinatar UME",
+    "detail": "Permanent mobile emergency unit."
+  },
+  "summerHealth/30035/UME de La Manga-Centro": {
+    "sourceHash": "c2479a5d59c1",
+    "name": "La Manga-Centro UME",
+    "detail": "Permanent mobile emergency unit."
+  },
+  "summerHealth/30035/SVAE de La Manga Norte": {
+    "sourceHash": "9a32b1f3fc7b",
+    "name": "La Manga Norte SVAE",
+    "detail": "Additional nurse-led advanced life support unit, with six nurses and six technicians."
+  },
+  "summerHealth/30035/Ambulancia de Protección Civil": {
+    "sourceHash": "5f62b7394cc2",
+    "name": "Civil Protection ambulance",
+    "detail": "Additional ambulance in San Javier."
+  },
+  "summerHealth/30036/SUAP de San Pedro del Pinatar": {
+    "sourceHash": "e83e68e97c59",
+    "name": "San Pedro del Pinatar SUAP",
+    "detail": "Permanent primary care emergency service."
+  },
+  "summerHealth/30036/UME de San Javier-San Pedro del Pinatar": {
+    "sourceHash": "fd3a1919b0ba",
+    "name": "San Javier-San Pedro del Pinatar UME",
+    "detail": "Permanent mobile emergency unit."
+  },
+  "summerHealth/30036/Ambulancia de Protección Civil": {
+    "sourceHash": "5ffad797d270",
+    "name": "Civil Protection ambulance",
+    "detail": "Additional ambulance in San Pedro del Pinatar."
+  },
+  "summerHealth/30041/SUAP de La Unión": {
+    "sourceHash": "20b24fb9378b",
+    "name": "La Unión SUAP",
+    "detail": "Permanent primary care emergency service."
+  },
+  "summerHealth/30902/UME de Los Alcázares": {
+    "sourceHash": "0a9df43ae609",
+    "name": "Los Alcázares UME",
+    "detail": "Mobile emergency unit with a doctor, a nurse and two technicians."
+  },
+  "summerHealth/30902/Ambulancia de Protección Civil": {
+    "sourceHash": "66129288f02a",
+    "name": "Civil Protection ambulance",
+    "detail": "Additional ambulance in Los Alcázares."
+  }
+}

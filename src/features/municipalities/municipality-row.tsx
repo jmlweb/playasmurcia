@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 
 import { ResponsiveImage } from '@/components/ui/responsive-image'
+import { useLocale } from '@/i18n/locale-context'
 import { parseImageFilename } from '@/lib/images'
 
 import { formatMunicipalityMeta } from './municipality-card'
@@ -28,6 +29,7 @@ export function MunicipalityRow({
   isActive = false,
 }: MunicipalityRowProps) {
   const { baseName, ext } = parseImageFilename(coverPicture ?? '')
+  const locale = useLocale()
 
   return (
     <Link
@@ -51,7 +53,7 @@ export function MunicipalityRow({
           {name}
         </h3>
         <p className="text-sm text-gray-600">
-          {formatMunicipalityMeta(beachCount, blueFlagCount)}
+          {formatMunicipalityMeta(beachCount, blueFlagCount, locale)}
         </p>
       </div>
       <svg

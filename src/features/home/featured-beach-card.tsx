@@ -10,6 +10,8 @@ import {
   FlagPill,
   WeatherPill,
 } from '@/features/beaches/card-pills'
+import { useMessages } from '@/i18n/locale-context'
+import { homeMessages } from '@/i18n/messages/home'
 import { parseImageFilename } from '@/lib/images'
 
 type FeaturedBeachCardProps = {
@@ -37,6 +39,7 @@ export function FeaturedBeachCard({
     beach.pictures?.[0] ?? 'default-beach.png',
   )
   const facts = beachFactLine(beach)
+  const { featured } = useMessages(homeMessages)
 
   return (
     <Link
@@ -62,7 +65,7 @@ export function FeaturedBeachCard({
           <p
             className={`mb-2 text-xs font-semibold tracking-[0.2em] text-white uppercase ${isFlagPending ? 'invisible' : ''}`}
           >
-            Imprescindible
+            {featured.mustSee}
           </p>
         )}
         <h3 className="text-2xl font-semibold tracking-tight text-white sm:text-[28px] sm:leading-9">

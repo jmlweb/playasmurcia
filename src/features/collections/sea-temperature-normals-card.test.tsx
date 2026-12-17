@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 
 import type { SeaTemperatureNormals } from '@/lib/sea-temperature-normals'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { SeaTemperatureNormalsCard } from './sea-temperature-normals-card'
 
 const normals: SeaTemperatureNormals = {
@@ -35,5 +37,20 @@ describe('SeaTemperatureNormalsCard', () => {
       name: 'E.U. Copernicus Marine Service Information',
     })
     expect(link.getAttribute('href')).toBe('https://doi.org/10.48670/moi-00173')
+  })
+
+  it('renders in English', () => {
+    render(
+      <LocaleProvider locale="en">
+        <SeaTemperatureNormalsCard normals={normals} />
+      </LocaleProvider>,
+    )
+
+    const card = screen.getByRole('region', {
+      name: 'Sea temperature by month',
+    })
+    expect(within(card).getByText('August')).toBeTruthy()
+    expect(within(card).getByText('26.3 °C')).toBeTruthy()
+    expect(screen.getByText(/Average from 1991 to 2020/)).toBeTruthy()
   })
 })

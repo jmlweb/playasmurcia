@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { CoastChartData } from '@/lib/coast-chart'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { CoastChart } from './coast-chart'
 
 vi.mock('@tanstack/react-router', () => ({
@@ -127,5 +129,24 @@ describe('CoastChart', () => {
     expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe(
       'true',
     )
+  })
+
+  it('renders the counts and the description in English', () => {
+    render(
+      <LocaleProvider locale="en">
+        <CoastChart
+          beachFlags={{ '1': 'ROJA' }}
+          chart={chart}
+          onActiveMunicipalityChange={vi.fn()}
+        />
+      </LocaleProvider>,
+    )
+    expect(screen.getByRole('link', { name: 'Águilas 1 beach' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Lorca 2 beaches' })).toBeTruthy()
+    const description = screen.getByRole('figure').textContent
+    expect(description).toContain(
+      'Chart of the coast of the Region of Murcia with the position of its 2 beaches',
+    )
+    expect(description).toContain('the colour of its flag today')
   })
 })
