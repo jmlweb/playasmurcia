@@ -1,5 +1,8 @@
 // Curated from the ITREM guide; see docs/data-schema.md (GR-92 trail).
+import { DEFAULT_LOCALE, type Locale, type Messages } from '@/i18n/locale'
+
 import trail from '../../data/gr92.json'
+import trailEn from '../../data/translations/en/gr92.json'
 
 export type Gr92Stage = {
   number: number
@@ -21,6 +24,43 @@ export const gr92 = {
   end: trail.end,
   stages: trail.stages satisfies Gr92Stage[],
 }
+
+export type Gr92 = typeof gr92
+
+// English copy of the prose fields, keyed `_meta`, `stage-<number>` and
+// `beach-<code>` (see scripts/translation-sources.ts)
+type Gr92Copy = {
+  source?: string
+  lengthText?: string
+  start?: string
+  end?: string
+  route?: string
+  note?: string
+}
+
+const copyEn: Readonly<Record<string, Gr92Copy>> = trailEn
+
+const pickCopy = (id: string): Gr92Copy =>
+  Object.hasOwn(copyEn, id) ? copyEn[id] : {}
+
+const gr92En: Gr92 = {
+  ...gr92,
+  source: {
+    ...gr92.source,
+    label: pickCopy('_meta').source ?? gr92.source.label,
+  },
+  lengthText: pickCopy('_meta').lengthText ?? gr92.lengthText,
+  start: pickCopy('_meta').start ?? gr92.start,
+  end: pickCopy('_meta').end ?? gr92.end,
+  stages: gr92.stages.map((stage) => ({
+    ...stage,
+    route: pickCopy(`stage-${String(stage.number)}`).route ?? stage.route,
+  })),
+}
+
+/** The trail with its prose in the page language; figures and place names are shared. */
+export const getGr92 = (locale: Locale = DEFAULT_LOCALE): Gr92 =>
+  locale === DEFAULT_LOCALE ? gr92 : gr92En
 
 const beachNotes: Record<string, string> = trail.beaches
 
@@ -44,12 +84,26 @@ export const gr92BeachStage: Record<string, number> = Object.fromEntries(
 )
 
 /** What the guide says of the trail at this beach, or undefined off the stage points. */
-export const getGr92Note = (beachCode: string): string | undefined =>
-  beachNotes[beachCode]
+export const getGr92Note = (
+  beachCode: string,
+  locale: Locale = DEFAULT_LOCALE,
+): string | undefined => {
+  // Own-property lookup: the code comes from data
+  const note = Object.hasOwn(beachNotes, beachCode)
+    ? beachNotes[beachCode]
+    : undefined
+  return note === undefined || locale === DEFAULT_LOCALE
+    ? note
+    : (pickCopy(`beach-${beachCode}`).note ?? note)
+}
 
-/** "10,75 km": Spanish decimal comma, no trailing zeros. */
-export const formatStageKm = (km: number): string =>
-  `${String(km).replace('.', ',')} km`
+const DECIMAL_SEPARATOR: Messages<string> = { es: ',', en: '.' }
+
+/** "10,75 km": Spanish decimal comma, English point, no trailing zeros. */
+export const formatStageKm = (
+  km: number,
+  locale: Locale = DEFAULT_LOCALE,
+): string => `${String(km).replace('.', DECIMAL_SEPARATOR[locale])} km`
 
 export type Gr92Point = {
   name: string

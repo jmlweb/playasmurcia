@@ -3,6 +3,8 @@ import { Link } from '@tanstack/react-router'
 import type { Gr92Point, Gr92Stage } from '@/lib/gr92'
 
 import { inlineLinkClass } from '@/features/planning/links'
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { gr92Messages } from '@/i18n/messages/gr92'
 import { formatStageKm, splitStageRoute } from '@/lib/gr92'
 
 export type StageBeach = {
@@ -28,6 +30,9 @@ const difficultyTone: Record<string, { fill: string; text: string }> = {
 const toneOf = (difficulty: string) =>
   difficultyTone[difficulty.toLowerCase()] ?? difficultyTone['baja-media']
 
+const capitalize = (text: string): string =>
+  text.charAt(0).toUpperCase() + text.slice(1)
+
 function Point({ point }: { point: Gr92Point }) {
   return (
     <>
@@ -42,11 +47,13 @@ function Point({ point }: { point: Gr92Point }) {
 /** The trail as a strip drawn to scale, then one compact entry per stage. */
 export function StageRoute({ stages, beaches }: StageRouteProps) {
   const difficulties = [...new Set(stages.map(({ difficulty }) => difficulty))]
+  const locale = useLocale()
+  const text = useMessages(gr92Messages)
 
   return (
     <div>
       <ol
-        aria-label="Etapas a escala, de norte a sur"
+        aria-label={text.stripLabel}
         className="animate-strip-draw flex h-12 gap-0.5 overflow-hidden rounded-full sm:h-14"
       >
         {stages.map((stage) => {
@@ -57,11 +64,11 @@ export function StageRoute({ stages, beaches }: StageRouteProps) {
               className={`flex min-w-0 items-center justify-center text-sm font-semibold tabular-nums ${tone.fill} ${tone.text}`}
               style={{ flexGrow: stage.km, flexBasis: 0 }}
             >
-              <span className="sr-only">Etapa </span>
+              <span className="sr-only">{text.stageWord} </span>
               {stage.number}
               <span className="sr-only">
-                : {formatStageKm(stage.km)}, dificultad{' '}
-                {stage.difficulty.toLowerCase()}
+                : {formatStageKm(stage.km, locale)},{' '}
+                {text.difficultyPhrase(stage.difficulty)}
               </span>
             </li>
           )
@@ -74,7 +81,7 @@ export function StageRoute({ stages, beaches }: StageRouteProps) {
               aria-hidden="true"
               className={`h-3 w-3 rounded-full ${toneOf(difficulty).fill}`}
             />
-            Dificultad {difficulty.toLowerCase()}
+            {capitalize(text.difficultyPhrase(difficulty))}
           </li>
         ))}
       </ul>
@@ -92,18 +99,18 @@ export function StageRoute({ stages, beaches }: StageRouteProps) {
             <li key={stage.number} className="border-t border-gray-300 pt-4">
               <div className="flex items-baseline justify-between gap-4">
                 <p className="text-sm font-semibold text-gray-900">
-                  Etapa {stage.number}
+                  {text.stage(stage.number)}
                 </p>
                 <p className="flex items-center gap-2 text-sm text-gray-700">
                   <span
                     aria-hidden="true"
                     className={`h-3 w-3 rounded-full ${toneOf(stage.difficulty).fill}`}
                   />
-                  {stage.difficulty}
+                  {text.difficulty(stage.difficulty)}
                 </p>
               </div>
               <p className="mt-2 text-2xl font-semibold tracking-tight text-gray-900 tabular-nums">
-                {formatStageKm(stage.km)}
+                {formatStageKm(stage.km, locale)}
                 <span className="ml-3 text-base font-normal text-gray-600">
                   {stage.duration}
                 </span>
@@ -117,11 +124,11 @@ export function StageRoute({ stages, beaches }: StageRouteProps) {
                   key={`${String(index)}-${point.name}`}
                   className="text-sm text-gray-700"
                 >
-                  por <Point point={point} />
+                  {text.via} <Point point={point} />
                 </p>
               ))}
               <p className="text-base font-medium text-gray-900">
-                <span className="font-normal text-gray-600">a </span>
+                <span className="font-normal text-gray-600">{text.to} </span>
                 <Point point={end} />
               </p>
               {stageBeaches.length > 0 && (

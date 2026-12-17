@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { StageBeachRow } from './stage-beach-row'
 
 vi.mock('@tanstack/react-router', () => ({
@@ -46,5 +48,23 @@ describe('StageBeachRow', () => {
       />,
     )
     expect(screen.getByRole('link', { name: 'El Mojón Etapa 1' })).toBeTruthy()
+  })
+})
+
+describe('StageBeachRow in English', () => {
+  it('names the stage in English', () => {
+    render(
+      <LocaleProvider locale="en">
+        <StageBeachRow
+          municipality="Cartagena"
+          name="Cala Reona"
+          slug="cala-reona"
+          stage={3}
+        />
+      </LocaleProvider>,
+    )
+    expect(
+      screen.getByRole('link', { name: 'Cala Reona Stage 3 · Cartagena' }),
+    ).toBeTruthy()
   })
 })

@@ -1,0 +1,69 @@
+{
+  "_meta": {
+    "sourceHash": "a5e6e9d57ef3",
+    "source": "Instituto de Turismo de la Región de Murcia, leaflet «Aventuras al aire libre», section «El sendero de la Costa Cálida»",
+    "lengthText": "almost 180 km",
+    "start": "Playa del Mojón, in San Pedro del Pinatar",
+    "end": "Cala Cerrada, in Águilas"
+  },
+  "stage-1": {
+    "sourceHash": "3d30f4df6c3f",
+    "route": "Playa del Mojón (San Pedro del Pinatar) – Playa de la Hita and Punta Calera (Los Alcázares and Los Narejos)"
+  },
+  "stage-2": {
+    "sourceHash": "c5a5d1ea15a7",
+    "route": "Playa de la Hita and Punta Calera (Los Alcázares and Los Narejos) – Urbanización Estrella de Mar and Playa El Arenal (Los Urrutias, Cartagena)"
+  },
+  "stage-3": {
+    "sourceHash": "3ad070952020",
+    "route": "Playa El Arenal (Los Urrutias, Cartagena) – Cabo de Palos – Portmán"
+  },
+  "stage-4": {
+    "sourceHash": "676c0929e981",
+    "route": "Portmán – Cuatro Caminos (Tentegorra, Cartagena)"
+  },
+  "stage-5": {
+    "sourceHash": "1ffe41838234",
+    "route": "Cuatro Caminos (Tentegorra, Cartagena) – La Azohía (Cartagena)"
+  },
+  "stage-6": {
+    "sourceHash": "b4a860bbb954",
+    "route": "La Azohía (Cartagena) – Playa de la Calera (Isla Plana) – Punta Benza (Mazarrón)"
+  },
+  "stage-7": {
+    "sourceHash": "76d96f72dc2f",
+    "route": "Punta Benza (Mazarrón) – Playa Cabezo de la Pelea (Cañada de Gallego, Mazarrón) – Punta del Siscal (Lorca)"
+  },
+  "stage-8": {
+    "sourceHash": "961c73602bbd",
+    "route": "Punta del Siscal (Lorca) – Cabo Cope (Águilas)"
+  },
+  "stage-9": {
+    "sourceHash": "6874e8587f5c",
+    "route": "Cabo Cope (Águilas) – Cala Cerrada (Águilas)"
+  },
+  "beach-666": {
+    "sourceHash": "2c96928d5a93",
+    "note": "Stage 1 of the trail in the Region of Murcia starts here."
+  },
+  "beach-570": {
+    "sourceHash": "e56e564fcdd7",
+    "note": "Stage 2 ends and stage 3 starts in Los Urrutias, between the Estrella de Mar development and Playa El Arenal."
+  },
+  "beach-560": {
+    "sourceHash": "0ee7af594d6e",
+    "note": "Stage 3 ends and stage 4 starts in Portmán."
+  },
+  "beach-582": {
+    "sourceHash": "d29a6ede31c2",
+    "note": "Stage 5 ends and stage 6 starts in La Azohía."
+  },
+  "beach-524": {
+    "sourceHash": "43b11ec479e4",
+    "note": "Stage 6 passes this beach, between La Azohía and Punta Benza."
+  },
+  "beach-639": {
+    "sourceHash": "76703effae43",
+    "note": "Stage 7 passes this beach, between Punta Benza and Punta del Siscal."
+  }
+}

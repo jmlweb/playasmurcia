@@ -8,10 +8,13 @@ import { Band } from '@/features/planning/band'
 import { Disclosure } from '@/features/planning/disclosure'
 import { FigureRow } from '@/features/planning/figure-row'
 import { inlineLinkClass, pillLinkClass } from '@/features/planning/links'
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { gr92Messages } from '@/i18n/messages/gr92'
+import { planningMessages } from '@/i18n/messages/planning'
 import { pageLinks, pageUrlMeta } from '@/lib/canonical'
 import {
+  getGr92,
   getGr92Note,
-  gr92,
   GR92_PATH,
   gr92BeachCodes,
   gr92BeachStage,
@@ -45,65 +48,75 @@ const fetchGr92Beaches = createServerFn({ method: 'GET' }).handler(async () => {
   })
 })
 
-const description = `El GR-92 recorre ${gr92.lengthText} de la costa de la Región de Murcia en ${String(gr92.stages.length)} etapas, de San Pedro del Pinatar a Águilas. Etapas, distancias y playas del recorrido.`
-
 export const Route = createFileRoute('/gr-92')({
   loader: () => fetchGr92Beaches(),
-  head: ({ match }) => ({
-    meta: [
-      { title: 'GR-92, el sendero de la Costa Cálida - Playas de Murcia' },
-      { name: 'description', content: description },
-      ...pageUrlMeta(GR92_PATH, match.context.i18n.locale),
-    ],
-    links: pageLinks(GR92_PATH, match.context.i18n.locale),
-  }),
+  head: ({ match }) => {
+    const { locale } = match.context.i18n
+    const text = gr92Messages[locale]
+    const trail = getGr92(locale)
+    return {
+      meta: [
+        { title: text.documentTitle },
+        {
+          name: 'description',
+          content: text.description(trail.lengthText, trail.stages.length),
+        },
+        ...pageUrlMeta(GR92_PATH, locale),
+      ],
+      links: pageLinks(GR92_PATH, locale),
+    }
+  },
   component: Gr92Page,
 })
 
 function Gr92Page() {
   const beaches = Route.useLoaderData()
+  const locale = useLocale()
+  const text = useMessages(gr92Messages)
+  const { home, seeAllBeaches } = useMessages(planningMessages)
+  const gr92 = getGr92(locale)
   const figures = [
     {
       value: gr92.lengthText.charAt(0).toUpperCase() + gr92.lengthText.slice(1),
-      label: 'De punta a punta',
+      label: text.endToEnd,
     },
-    { value: String(gr92.stages.length), label: 'Etapas' },
+    { value: String(gr92.stages.length), label: text.stages },
     {
       value: String(gr92Municipalities.length),
-      label: 'Municipios',
-      detail: `${gr92Municipalities.slice(0, -1).join(', ')} y ${gr92Municipalities.at(-1) ?? ''}`,
+      label: text.municipalities,
+      detail: text.list(gr92Municipalities),
     },
   ]
 
   return (
     <main className="min-h-screen bg-sand-50">
       <PageHero
-        backgroundAlt="Costa de Calblanque sobre la playa Negrete"
+        backgroundAlt={text.heroAlt}
         backgroundImage={pictureUrl('hero-gr-92.jpg')}
-        breadcrumb={[{ label: 'Inicio', href: '/' }, { label: 'GR-92' }]}
+        breadcrumb={[{ label: home, href: '/' }, { label: 'GR-92' }]}
         optimizedName="hero-gr-92"
       >
         <h1 className="mb-4 text-3xl font-normal tracking-tight text-white sm:text-5xl">
-          GR-92, el sendero de la Costa Cálida
+          {text.heading}
         </h1>
         <p className="max-w-xl text-lg text-ocean-100 sm:text-xl">
-          De la {gr92.start}, a {gr92.end}.
+          {text.heroLead(gr92.start, gr92.end)}
         </p>
       </PageHero>
 
-      <Band labelledBy="cifras-gr92" title="La costa entera, a pie">
+      <Band labelledBy="cifras-gr92" title={text.figuresTitle}>
         <FigureRow figures={figures} />
       </Band>
 
       <Band
         labelledBy="etapas-gr92"
-        lead="La guía recomienda las etapas de dificultad alta solo a personas expertas."
-        title={`Las ${String(gr92.stages.length)} etapas`}
+        lead={text.stagesLead}
+        title={text.stagesTitle(gr92.stages.length)}
         tone="wet"
       >
         <StageRoute beaches={beaches} stages={gr92.stages} />
         {beaches.length > 0 && (
-          <Disclosure className="mt-8" summary="Playas en los puntos de etapa">
+          <Disclosure className="mt-8" summary={text.stagePointBeaches}>
             <ul className="max-w-3xl space-y-3 text-sm text-gray-700">
               {beaches.map((beach) => (
                 <li key={beach.code}>
@@ -114,21 +127,20 @@ function Gr92Page() {
                   >
                     {beach.name}
                   </Link>
-                  {getGr92Note(beach.code) && (
-                    <span className="block">{getGr92Note(beach.code)}</span>
+                  {getGr92Note(beach.code, locale) && (
+                    <span className="block">
+                      {getGr92Note(beach.code, locale)}
+                    </span>
                   )}
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-xs text-gray-600">
-              Solo figuran las playas y localidades que la guía nombra como
-              punto de etapa; el sendero pasa junto a muchas más.
-            </p>
+            <p className="mt-3 text-xs text-gray-600">{text.stagePointNote}</p>
           </Disclosure>
         )}
       </Band>
 
-      <Band labelledBy="siguiente-gr92" title="Las playas del camino">
+      <Band labelledBy="siguiente-gr92" title={text.beachesTitle}>
         {beaches.length > 0 && (
           <ul className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {beaches.map((beach) => (
@@ -139,11 +151,11 @@ function Gr92Page() {
           </ul>
         )}
         <Link className={pillLinkClass} to="/explorar">
-          Ver todas las playas
+          {seeAllBeaches}
         </Link>
-        <Disclosure className="mt-8" summary="Fuente y avisos">
+        <Disclosure className="mt-8" summary={text.sourceAndNotes}>
           <p className="max-w-3xl text-sm text-gray-700">
-            Longitud y etapas según el{' '}
+            {text.sourceBefore}{' '}
             <a
               className={inlineLinkClass}
               href={gr92.source.url}
@@ -152,9 +164,7 @@ function Gr92Page() {
             >
               {gr92.source.label}
             </a>{' '}
-            ({gr92.source.year}). El reparto en etapas es la propuesta de la
-            editorial {gr92.stagesBy}. Los tiempos son aproximados y la guía
-            recomienda las etapas de dificultad alta solo a personas expertas.
+            {text.sourceAfter(gr92.source.year, gr92.stagesBy)}
           </p>
         </Disclosure>
       </Band>

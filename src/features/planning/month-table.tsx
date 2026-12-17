@@ -1,11 +1,10 @@
 import type { ClimateStation } from '@/lib/climate-normals'
 import type { MonthRow } from '@/lib/when-to-go'
 
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { planningMessages } from '@/i18n/messages/planning'
 import { formatOneDecimal, formatTemperatureRange } from '@/lib/climate-normals'
-import {
-  formatMonthName,
-  formatSeaTemperature,
-} from '@/lib/sea-temperature-normals'
+import { formatMonth } from '@/lib/when-to-go'
 
 type MonthTableProps = {
   rows: MonthRow[]
@@ -23,11 +22,13 @@ export function MonthTable({ rows, stations }: MonthTableProps) {
   const [rainStation] = stations
   const sunStation = stations.find((station) => station.sunHours)
   const hasSunHours = rows.some((row) => row.sunHours !== undefined)
+  const locale = useLocale()
+  const { metrics, monthTable } = useMessages(planningMessages)
 
   return (
     // Seven columns do not fit a phone: the table scrolls and the month stays put
     <div
-      aria-label="Clima, mar y socorrismo por meses"
+      aria-label={monthTable.regionLabel}
       className="overflow-x-auto border-y border-gray-200 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:outline-none"
       role="region"
       tabIndex={0}
@@ -36,27 +37,26 @@ export function MonthTable({ rows, stations }: MonthTableProps) {
         <thead>
           <tr className="border-b border-gray-200">
             <th className={`sticky left-0 bg-sand-50 ${headClass}`} scope="col">
-              Mes
+              {monthTable.month}
             </th>
             {stations.map((station) => (
               <th key={station.id} className={headClass} scope="col">
-                Máx. / mín. en {station.name}
+                {monthTable.maxMinAt(station.name)}
               </th>
             ))}
             <th className={headClass} scope="col">
-              Días de lluvia en {rainStation.name}
+              {metrics.rainDaysAt(rainStation.name)}
             </th>
             {hasSunHours && (
               <th className={headClass} scope="col">
-                Horas de sol al día
-                {sunStation ? ` en ${sunStation.name}` : ''}
+                {monthTable.sunHoursAt(sunStation?.name)}
               </th>
             )}
             <th className={headClass} scope="col">
-              Agua del Mediterráneo
+              {metrics.seaWater}
             </th>
             <th className={headClass} scope="col">
-              Playas con socorrista
+              {metrics.lifeguardedBeaches}
             </th>
           </tr>
         </thead>
@@ -67,23 +67,26 @@ export function MonthTable({ rows, stations }: MonthTableProps) {
                 className="sticky left-0 bg-sand-50 px-3 py-3 text-left text-sm font-medium text-gray-900 capitalize"
                 scope="row"
               >
-                {formatMonthName(row.month)}
+                {formatMonth(row.month, locale)}
               </th>
               {row.air.map(({ max, min }, index) => (
                 <td key={stations[index].id} className={cellClass}>
-                  {formatTemperatureRange(max, min)}
+                  {formatTemperatureRange(max, min, locale)}
                 </td>
               ))}
-              <td className={cellClass}>{formatOneDecimal(row.rainDays)}</td>
+              <td className={cellClass}>
+                {formatOneDecimal(row.rainDays, locale)}
+              </td>
               {hasSunHours && (
                 <td className={cellClass}>
                   {row.sunHours === undefined
                     ? '—'
-                    : formatOneDecimal(row.sunHours)}
+                    : formatOneDecimal(row.sunHours, locale)}
                 </td>
               )}
               <td className={cellClass}>
-                {formatSeaTemperature(row.seaTemperature)}
+                {/* One decimal, as `formatSeaTemperature` prints it in Spanish */}
+                {`${formatOneDecimal(row.seaTemperature, locale)} °C`}
               </td>
               <td className={cellClass}>{row.lifeguardedBeaches}</td>
             </tr>

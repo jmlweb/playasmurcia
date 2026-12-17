@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest'
 import type { ClimateStation } from '@/lib/climate-normals'
 import type { MonthRow } from '@/lib/when-to-go'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { YearChart } from './year-chart'
 
 const flat = (value: number) => Array.from({ length: 12 }, () => value)
@@ -75,5 +77,20 @@ describe('YearChart', () => {
     const items = within(bars).getAllByRole('listitem')
     expect(items[7].lastElementChild?.className).toContain('bg-ocean-600')
     expect(items[6].lastElementChild?.className).toContain('bg-ocean-300')
+  })
+})
+
+describe('YearChart in English', () => {
+  it('translates the chart titles, months and decimal separators', () => {
+    render(
+      <LocaleProvider locale="en">
+        <YearChart bathingMonths={[7]} rows={rows} stations={stations} />
+      </LocaleProvider>,
+    )
+
+    const sea = chart(/Mediterranean water/)
+    expect(within(sea).getAllByText('August:').length).toBeGreaterThan(0)
+    expect(chart(/Beaches with a lifeguard/)).toBeTruthy()
+    expect(screen.queryByText(/agosto|Agua|Playas/)).toBeNull()
   })
 })

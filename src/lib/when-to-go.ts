@@ -1,6 +1,13 @@
 import type { ClimateNormals } from '@/lib/climate-normals'
 import type { SeaTemperatureNormals } from '@/lib/sea-temperature-normals'
 
+import {
+  DEFAULT_LOCALE,
+  INTL_LOCALE,
+  type Locale,
+  type Messages,
+} from '@/i18n/locale'
+
 export type MonthRow = {
   /** 0 = January */
   month: number
@@ -23,32 +30,56 @@ export type Season = {
   monthsLabel: string
 }
 
-export const seasons: Season[] = [
-  {
-    id: 'primavera',
-    name: 'Primavera',
-    months: [2, 3, 4],
-    monthsLabel: 'marzo a mayo',
+type SeasonCopy = Pick<Season, 'name' | 'monthsLabel'>
+
+export const SeasonMessages: Messages<Record<Season['id'], SeasonCopy>> = {
+  es: {
+    primavera: { name: 'Primavera', monthsLabel: 'marzo a mayo' },
+    verano: { name: 'Verano', monthsLabel: 'junio a agosto' },
+    otono: { name: 'Otoño', monthsLabel: 'septiembre a noviembre' },
+    invierno: { name: 'Invierno', monthsLabel: 'diciembre a febrero' },
   },
-  {
-    id: 'verano',
-    name: 'Verano',
-    months: [5, 6, 7],
-    monthsLabel: 'junio a agosto',
+  en: {
+    primavera: { name: 'Spring', monthsLabel: 'March to May' },
+    verano: { name: 'Summer', monthsLabel: 'June to August' },
+    otono: { name: 'Autumn', monthsLabel: 'September to November' },
+    invierno: { name: 'Winter', monthsLabel: 'December to February' },
   },
-  {
-    id: 'otono',
-    name: 'Otoño',
-    months: [8, 9, 10],
-    monthsLabel: 'septiembre a noviembre',
-  },
-  {
-    id: 'invierno',
-    name: 'Invierno',
-    months: [11, 0, 1],
-    monthsLabel: 'diciembre a febrero',
-  },
+}
+
+// Month indices in calendar order of each season
+const SEASON_MONTHS: { id: Season['id']; months: number[] }[] = [
+  { id: 'primavera', months: [2, 3, 4] },
+  { id: 'verano', months: [5, 6, 7] },
+  { id: 'otono', months: [8, 9, 10] },
+  { id: 'invierno', months: [11, 0, 1] },
 ]
+
+/** The four seasons with their name and months in the page language. */
+export const getSeasons = (locale: Locale = DEFAULT_LOCALE): Season[] =>
+  SEASON_MONTHS.map((season) => ({
+    ...season,
+    ...SeasonMessages[locale][season.id],
+  }))
+
+export const seasons: Season[] = getSeasons()
+
+const monthName: Record<Locale, Intl.DateTimeFormat> = {
+  es: new Intl.DateTimeFormat(INTL_LOCALE.es, {
+    month: 'long',
+    timeZone: 'UTC',
+  }),
+  en: new Intl.DateTimeFormat(INTL_LOCALE.en, {
+    month: 'long',
+    timeZone: 'UTC',
+  }),
+}
+
+/** "enero" / "January" for 0, the same in every time zone. */
+export const formatMonth = (
+  monthIndex: number,
+  locale: Locale = DEFAULT_LOCALE,
+): string => monthName[locale].format(new Date(Date.UTC(2020, monthIndex, 1)))
 
 export const buildMonthRows = (
   climate: ClimateNormals,

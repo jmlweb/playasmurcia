@@ -1,15 +1,21 @@
 // Hand-edited; see docs/data-schema.md (Stay bases).
 import type { Beach } from '@/types/beach'
 
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/locale'
+import {
+  type CountedCollectionSlug,
+  planningMessages,
+} from '@/i18n/messages/planning'
 import {
   getCollectionBySlug,
   SEA_MAR_MENOR,
   SEA_MEDITERRANEO,
 } from '@/lib/collections'
 import { getLifeguardSeason } from '@/lib/lifeguard-season'
-import { getTrainAccess } from '@/lib/train-access'
+import { formatWalkDistance, getTrainAccess } from '@/lib/train-access'
 
 import curation from '../../data/stay-bases.json'
+import curationEn from '../../data/translations/en/stay-bases.json'
 
 export const GoodFor = {
   NINOS: 'ninos',
@@ -20,13 +26,8 @@ export const GoodFor = {
 } as const
 export type GoodFor = (typeof GoodFor)[keyof typeof GoodFor]
 
-export const goodForLabels: Record<GoodFor, string> = {
-  ninos: 'Con niños pequeños',
-  calas: 'Calas y snorkel',
-  'sin-coche': 'Sin coche',
-  tranquilidad: 'Tranquilidad',
-  ambiente: 'Playa con ambiente',
-}
+export const goodForLabels: Record<GoodFor, string> =
+  planningMessages.es.goodFor
 
 export type StayBase = {
   id: string
@@ -57,6 +58,18 @@ export const stayBases: StayBase[] = curation.bases.map((base) => ({
   }),
 }))
 
+const copyEn: Readonly<Record<string, { name: string; summary: string }>> =
+  curationEn
+
+const stayBasesEn: StayBase[] = stayBases.map((base) => {
+  const copy = Object.hasOwn(copyEn, base.id) ? copyEn[base.id] : undefined
+  return copy ? { ...base, name: copy.name, summary: copy.summary } : base
+})
+
+/** The bases with their name and summary in the page language. */
+export const getStayBases = (locale: Locale = DEFAULT_LOCALE): StayBase[] =>
+  locale === DEFAULT_LOCALE ? stayBases : stayBasesEn
+
 /** The first sentence of a summary and whatever follows it. */
 export const splitSummary = (
   summary: string,
@@ -71,13 +84,13 @@ export const stayBasesVerifiedOn = curation.verifiedOn
 
 // Each count reuses the rule of the collection it links to, so the number on
 // the card and the collection page never disagree
-const COUNTED_COLLECTIONS = [
-  { slug: 'playas-familiares', label: 'Familiares' },
-  { slug: 'calas-escondidas', label: 'Calas escondidas' },
-  { slug: 'playas-tranquilas', label: 'Tranquilas' },
-  { slug: 'accesibles', label: 'Accesibles' },
-  { slug: 'bandera-azul', label: 'Bandera Azul' },
-  { slug: 'playas-para-perros', label: 'Para perros' },
+const COUNTED_COLLECTIONS: CountedCollectionSlug[] = [
+  'playas-familiares',
+  'calas-escondidas',
+  'playas-tranquilas',
+  'accesibles',
+  'bandera-azul',
+  'playas-para-perros',
 ]
 
 export type BaseCount = { label: string; count: number }
@@ -116,15 +129,17 @@ const municipalitiesByBeachCount = (beaches: Beach[]): number[] => {
 export const buildBaseProfile = (
   base: StayBase,
   allBeaches: Beach[],
+  locale: Locale = DEFAULT_LOCALE,
 ): BaseProfile => {
   const zones = new Set(base.zones)
   const beaches = allBeaches.filter(
     (beach) => beach.zone !== undefined && zones.has(beach.zone),
   )
-  const counts = COUNTED_COLLECTIONS.flatMap(({ slug, label }) => {
+  const labels = planningMessages[locale].collectionCounts
+  const counts = COUNTED_COLLECTIONS.flatMap((slug) => {
     const collection = getCollectionBySlug(slug)
     const count = collection ? beaches.filter(collection.filterFn).length : 0
-    return count > 0 ? [{ label, count }] : []
+    return count > 0 ? [{ label: labels[slug], count }] : []
   })
   return {
     base,
@@ -159,16 +174,43 @@ export const buildBaseProfile = (
   }
 }
 
-export const buildBaseProfiles = (beaches: Beach[]): BaseProfile[] =>
-  stayBases.map((base) => buildBaseProfile(base, beaches))
+export const buildBaseProfiles = (
+  beaches: Beach[],
+  locale: Locale = DEFAULT_LOCALE,
+): BaseProfile[] =>
+  getStayBases(locale).map((base) => buildBaseProfile(base, beaches, locale))
 
 /** Bases for each need, in the order of the label map; needs nobody covers drop out. */
 export const groupBasesByGoodFor = (
   bases: StayBase[],
+  locale: Locale = DEFAULT_LOCALE,
 ): { goodFor: GoodFor; label: string; bases: StayBase[] }[] =>
   Object.values(GoodFor).flatMap((goodFor) => {
     const matching = bases.filter((base) => base.goodFor.includes(goodFor))
     return matching.length > 0
-      ? [{ goodFor, label: goodForLabels[goodFor], bases: matching }]
+      ? [
+          {
+            goodFor,
+            label: planningMessages[locale].goodFor[goodFor],
+            bases: matching,
+          },
+        ]
       : []
   })
+
+const KILOMETRE_METRES = 1000
+const WALK_ROUNDING_METRES = 50
+
+/**
+ * "unos 300 m" / "about 300 m" from the station to the nearest beach. The
+ * Spanish wording belongs to `train-access`; only the English is built here.
+ */
+export const formatStationDistance = (
+  meters: number,
+  locale: Locale = DEFAULT_LOCALE,
+): string => {
+  if (locale === DEFAULT_LOCALE) return formatWalkDistance(meters)
+  return meters < KILOMETRE_METRES
+    ? `about ${String(Math.round(meters / WALK_ROUNDING_METRES) * WALK_ROUNDING_METRES)} m`
+    : `about ${(meters / KILOMETRE_METRES).toFixed(1)} km`
+}

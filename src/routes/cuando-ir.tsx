@@ -11,6 +11,9 @@ import {
 import { MonthTable } from '@/features/planning/month-table'
 import { SeasonSummaryBlock } from '@/features/planning/season-summary'
 import { YearChart } from '@/features/planning/year-chart'
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { layoutMessages } from '@/i18n/messages/layout'
+import { planningMessages } from '@/i18n/messages/planning'
 import { pageLinks, pageUrlMeta } from '@/lib/canonical'
 import { climateNormals } from '@/lib/climate-normals'
 import { pictureUrl } from '@/lib/images'
@@ -20,7 +23,7 @@ import {
   lifeguardSeasonSource,
 } from '@/lib/lifeguard-season'
 import { seaTemperatureNormals } from '@/lib/sea-temperature-normals'
-import { buildMonthRows, seasons, summarizeSeason } from '@/lib/when-to-go'
+import { buildMonthRows, getSeasons, summarizeSeason } from '@/lib/when-to-go'
 
 const WHEN_TO_GO_PATH = '/cuando-ir'
 
@@ -33,87 +36,75 @@ const easterBeaches = countEasterLifeguardedBeaches()
 // June to September: the months the page recommends for bathing
 const BATHING_MONTHS = [5, 6, 7, 8]
 
-// Hand-written readings of the table; the figures beside them are computed
-const verdicts: Record<(typeof seasons)[number]['id'], string> = {
-  primavera:
-    'Para recorrer la costa: el agua sigue fría y casi no hay socorrismo.',
-  verano:
-    'La temporada de baño: agua templada, casi sin lluvia y más playas vigiladas.',
-  otono:
-    'Septiembre conserva agua de verano; en octubre el socorrismo casi desaparece y vuelven las lluvias.',
-  invierno: 'Para pasear, no para bañarse: agua en su mínimo y sin socorrismo.',
-}
-
-const description = `Cuándo ir a las playas de la Región de Murcia: temperatura del aire y del mar, días de lluvia, horas de sol y playas con socorrista, mes a mes.`
-
 export const Route = createFileRoute('/cuando-ir')({
-  head: ({ match }) => ({
-    meta: [
-      {
-        title: 'Cuándo ir a las playas de Murcia, mes a mes - Playas de Murcia',
-      },
-      { name: 'description', content: description },
-      ...pageUrlMeta(WHEN_TO_GO_PATH, match.context.i18n.locale),
-    ],
-    links: pageLinks(WHEN_TO_GO_PATH, match.context.i18n.locale),
-  }),
+  head: ({ match }) => {
+    const { locale } = match.context.i18n
+    const { documentTitle, description } = planningMessages[locale].whenToGo
+    return {
+      meta: [
+        { title: documentTitle },
+        { name: 'description', content: description },
+        ...pageUrlMeta(WHEN_TO_GO_PATH, locale),
+      ],
+      links: pageLinks(WHEN_TO_GO_PATH, locale),
+    }
+  },
   component: WhenToGoPage,
 })
 
 function WhenToGoPage() {
   const { period, stations } = climateNormals
+  const locale = useLocale()
+  const { nav } = useMessages(layoutMessages)
+  const {
+    whenToGo: text,
+    home,
+    seeAllBeaches,
+    sources,
+    and,
+  } = useMessages(planningMessages)
 
   return (
     <main className="min-h-screen bg-sand-50">
       <PageHero
-        backgroundAlt="Bañistas en Cala Flores, Cabo de Palos"
+        backgroundAlt={text.heroAlt}
         backgroundImage={pictureUrl('hero-cuando-ir.jpg')}
-        breadcrumb={[{ label: 'Inicio', href: '/' }, { label: 'Cuándo ir' }]}
+        breadcrumb={[{ label: home, href: '/' }, { label: nav.whenToGo }]}
         optimizedName="hero-cuando-ir"
       >
         <h1 className="mb-4 text-3xl font-normal tracking-tight text-white sm:text-5xl">
-          Cuándo ir a las playas de Murcia
+          {text.heading}
         </h1>
         <p className="max-w-xl text-lg text-ocean-100 sm:text-xl">
-          Para bañarse, de junio a septiembre. Para pasear, primavera y otoño.
+          {text.heroLead}
         </p>
       </PageHero>
 
       <Band
         labelledBy="el-ano"
-        lead={
-          <>
-            En teal oscuro, los meses de baño. Medias de {period.from} a{' '}
-            {period.to}, no una previsión.
-          </>
-        }
-        title="El año de un vistazo"
+        lead={text.yearLead(period.from, period.to)}
+        title={text.yearTitle}
       >
         <YearChart
           bathingMonths={BATHING_MONTHS}
           rows={rows}
           stations={stations}
         />
-        <Disclosure className="mt-8" summary="Ver la tabla completa">
+        <Disclosure className="mt-8" summary={text.fullTable}>
           <MonthTable rows={rows} stations={stations} />
           <p className="mt-3 max-w-3xl text-xs text-gray-600">
-            Temperatura del aire: media de las máximas y de las mínimas diarias.
-            Días de lluvia: días con 1 mm o más. Playas con socorrista: las que
-            tienen servicio al menos un día del mes según el{' '}
-            {lifeguardSeasonSource.label}; aparte, {easterBeaches} playas lo
-            tienen en Semana Santa. Las fechas se publican cada verano y pueden
-            cambiar.
+            {text.tableNote(lifeguardSeasonSource.label, easterBeaches)}
           </p>
         </Disclosure>
       </Band>
 
-      <Band labelledBy="por-estaciones" title="Por estaciones" tone="wet">
+      <Band labelledBy="por-estaciones" title={text.seasonsTitle} tone="wet">
         <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {seasons.map((season) => (
+          {getSeasons(locale).map((season) => (
             <SeasonSummaryBlock
               key={season.id}
               summary={summarizeSeason(season, rows)}
-              verdict={verdicts[season.id]}
+              verdict={text.verdicts[season.id]}
             />
           ))}
         </div>
@@ -123,36 +114,35 @@ function WhenToGoPage() {
         labelledBy="mar-menor-meses"
         lead={
           <>
-            El satélite no mide la laguna y su estado cambia de un año a otro.
-            Antes de reservar, lee el{' '}
+            {text.marMenorLead}{' '}
             <Link
               className={inlineLinkOnNightClass}
               hash="informe-mar-menor"
               params={{ slug: 'mar-menor' }}
               to="/colecciones/$slug"
             >
-              último informe científico sobre la laguna
+              {text.marMenorLink}
             </Link>
             .
           </>
         }
-        title="El Mar Menor va aparte"
+        title={text.marMenorTitle}
         tone="night"
       />
 
-      <Band labelledBy="siguiente-cuando-ir" title="Ahora, elige zona">
+      <Band labelledBy="siguiente-cuando-ir" title={text.nextTitle}>
         <div className="flex flex-wrap gap-3">
           <Link className={pillLinkClass} to="/donde-alojarse">
-            Dónde alojarse
+            {nav.whereToStay}
           </Link>
           <Link className={pillLinkClass} to="/explorar">
-            Ver todas las playas
+            {seeAllBeaches}
           </Link>
         </div>
-        <Disclosure className="mt-8" summary="Fuentes">
+        <Disclosure className="mt-8" summary={sources}>
           <ul className="max-w-3xl space-y-1 text-sm text-gray-700">
             <li>
-              Aire, lluvia y sol:{' '}
+              {text.sourceAir}{' '}
               <a
                 className={inlineLinkClass}
                 href={climateNormals.sourceUrl}
@@ -161,12 +151,15 @@ function WhenToGoPage() {
               >
                 {climateNormals.source}
               </a>{' '}
-              {period.from}–{period.to}, estaciones de{' '}
-              {stations.map((station) => station.name).join(' y ')}.{' '}
-              {climateNormals.attribution}.
+              {text.sourceAirDetail(
+                period.from,
+                period.to,
+                stations.map((station) => station.name).join(` ${and} `),
+                climateNormals.attribution,
+              )}
             </li>
             <li>
-              Agua: elaboración propia con datos de{' '}
+              {text.sourceWater}{' '}
               <a
                 className={inlineLinkClass}
                 href={seaTemperatureNormals.sourceUrl}
@@ -179,7 +172,7 @@ function WhenToGoPage() {
               {seaTemperatureNormals.period.to}.
             </li>
             <li>
-              Socorrismo:{' '}
+              {text.sourceLifeguards}{' '}
               <a
                 className={inlineLinkClass}
                 href={lifeguardSeasonSource.url}

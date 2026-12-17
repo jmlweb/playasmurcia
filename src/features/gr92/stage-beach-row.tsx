@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router'
 
 import { ResponsiveImage } from '@/components/ui/responsive-image'
+import { useMessages } from '@/i18n/locale-context'
+import { gr92Messages } from '@/i18n/messages/gr92'
 import { parseImageFilename } from '@/lib/images'
 
 type StageBeachRowProps = {
@@ -21,6 +23,7 @@ export function StageBeachRow({
   picture,
 }: StageBeachRowProps) {
   const { baseName, ext } = parseImageFilename(picture ?? '')
+  const text = useMessages(gr92Messages)
 
   return (
     <Link
@@ -44,7 +47,7 @@ export function StageBeachRow({
           {name}
         </h3>
         <p className="text-sm text-gray-600">
-          Etapa {stage}
+          {text.stage(stage)}
           {municipality && ` · ${municipality}`}
         </p>
       </div>

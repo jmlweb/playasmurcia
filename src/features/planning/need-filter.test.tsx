@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { GoodFor } from '@/lib/stay-bases'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { NeedFilter } from './need-filter'
 
 const needs: { goodFor: GoodFor; label: string; count: number }[] = [
@@ -79,5 +81,25 @@ describe('NeedFilter', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: /Calas y snorkel/ }))
     expect(onSelect).toHaveBeenLastCalledWith(undefined)
+  })
+})
+
+describe('NeedFilter in English', () => {
+  it('counts the matching areas in English', () => {
+    const { container } = render(
+      <LocaleProvider locale="en">
+        <NeedFilter
+          labelledBy="que-buscas"
+          needs={needs}
+          selected="calas"
+          zones={zones}
+          onSelect={vi.fn()}
+        />
+      </LocaleProvider>,
+    )
+
+    expect(container.querySelector('[aria-live]')?.textContent).toBe(
+      '1 of 2 areas: Águilas.',
+    )
   })
 })
