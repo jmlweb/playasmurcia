@@ -43,6 +43,9 @@ const fetchNavData = createServerFn({ method: 'GET' }).handler(
   },
 )
 
+// Cookieless page-view and Web Vitals beacon; only production builds carry the token
+const CF_BEACON_TOKEN = import.meta.env.VITE_CF_BEACON_TOKEN
+
 export const Route = createRootRoute({
   loader: () => fetchNavData(),
   errorComponent: RootErrorComponent,
@@ -141,6 +144,13 @@ function RootComponent() {
           />
         )}
         <Scripts />
+        {CF_BEACON_TOKEN && (
+          <script
+            data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })}
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            type="module"
+          />
+        )}
       </body>
     </html>
   )

@@ -5,11 +5,13 @@ const liveDevSource = import.meta.env.DEV ? ' http://localhost:8400' : ''
 // 'unsafe-inline' is needed for TanStack Start's hydration scripts and JSON-LD.
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${liveDevSource}`,
+  // static.cloudflareinsights.com serves the Cloudflare Web Analytics beacon
+  `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com${liveDevSource}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://img.playasmurcia.com https://api.mapbox.com https://unpkg.com",
-  `connect-src 'self' https://api.mapbox.com https://events.mapbox.com${liveDevSource}`,
+  // The beacon reports to /cdn-cgi/rum on this origin, or to cloudflareinsights.com when not proxied
+  `connect-src 'self' https://api.mapbox.com https://events.mapbox.com https://cloudflareinsights.com${liveDevSource}`,
   "frame-ancestors 'self'",
   "base-uri 'self'",
   "form-action 'self'",

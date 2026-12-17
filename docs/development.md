@@ -87,10 +87,15 @@ Copy `.env.example` to `.env` and set real Turso credentials.
 | `TURSO_DATABASE_URL`     | Secret   | The sitemap step of `pnpm build` queries the database        |
 | `TURSO_AUTH_TOKEN`       | Secret   | Same                                                         |
 | `VITE_PICTURES_BASE_URL` | Variable | `https://img.playasmurcia.com`                               |
+| `VITE_CF_BEACON_TOKEN`   | Variable | Web Analytics site token; unset turns the beacon off         |
 
 Runtime secrets of the Worker (`TURSO_*`, `AEMET_API_KEY`) live in Cloudflare (`wrangler secret put`), not in GitHub.
 
 `VITE_MAPBOX_TOKEN` (Mapbox public `pk.*` token) powers the beach maps. Vite inlines it into the client bundle at build time, so it must also be set in the Cloudflare build environment, and it should be URL-restricted in the Mapbox dashboard. Never hardcode it: GitHub push protection rejects commits that contain it.
+
+#### Analytics
+
+Traffic is measured with Cloudflare Web Analytics: a beacon script that sets no cookies and stores nothing on the visitor's device, so the site needs no consent banner. `src/routes/__root.tsx` renders the script only when `VITE_CF_BEACON_TOKEN` is set at build time, which keeps local development and tests out of the numbers. The token is public (it ships in the HTML) and comes from the Cloudflare dashboard: Analytics & Logs → Web Analytics → the site → Manage site → JS snippet. Cloudflare's automatic setup does not inject the beacon into this Worker's responses, so the site uses the JS snippet installation. Reports live in the same dashboard section. The CSP in `src/lib/security-headers.ts` allows the beacon's script and reporting origins.
 
 #### HTTPS and security headers
 

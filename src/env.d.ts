@@ -12,6 +12,8 @@ interface ImportMetaEnv {
   readonly PLAYASMURCIA_OPTIMIZED_IMAGES: boolean
   /** Mapbox public token, inlined at build time. */
   readonly VITE_MAPBOX_TOKEN: string
+  /** Cloudflare Web Analytics site token. Unset outside production builds, which turns the beacon off. */
+  readonly VITE_CF_BEACON_TOKEN?: string
   /** R2 pictures domain, e.g. `https://img.playasmurcia.com`. Unset in local dev (falls back to `/pictures`). */
   readonly VITE_PICTURES_BASE_URL?: string
 }

@@ -34,6 +34,8 @@ jobs:
         env:
           VITE_MAPBOX_TOKEN: ${{ secrets.VITE_MAPBOX_TOKEN }}
           VITE_PICTURES_BASE_URL: ${{ vars.VITE_PICTURES_BASE_URL }}
+          # Public site token; an empty value leaves the analytics beacon out
+          VITE_CF_BEACON_TOKEN: ${{ vars.VITE_CF_BEACON_TOKEN }}
           # Pictures live in R2, so the optimized variants cannot be detected from public/
           PLAYASMURCIA_OPTIMIZED_IMAGES: 'true'
           # The sitemap step queries the database

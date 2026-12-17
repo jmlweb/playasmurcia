@@ -51,6 +51,18 @@ describe('withSecurityHeaders', () => {
     expect(csp).toContain("frame-ancestors 'self'")
   })
 
+  it('lets the Cloudflare Web Analytics beacon load and report', () => {
+    const csp = withSecurityHeaders(
+      new Response(''),
+      'https://www.playasmurcia.com/',
+    ).headers.get('Content-Security-Policy')
+
+    expect(csp).toMatch(
+      /script-src [^;]*https:\/\/static\.cloudflareinsights\.com/,
+    )
+    expect(csp).toMatch(/connect-src [^;]*https:\/\/cloudflareinsights\.com/)
+  })
+
   it('does not send HSTS over plain HTTP', () => {
     const result = withSecurityHeaders(
       new Response(''),

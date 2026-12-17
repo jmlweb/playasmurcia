@@ -21,6 +21,7 @@
 | **AEMET Open Data**           | Official beach forecasts where `aemetId` is set                                                                                              |
 | **112 COPLA (112rmurcia.es)** | Live beach flag color and sea state                                                                                                          |
 | **Cloudflare Workers AI**     | Reads a free-text question as explorer filters (`AI` binding, `@cf/meta/llama-3.3-70b-instruct-fp8-fast`); see _Free-text search_ |
+| **Cloudflare Web Analytics**  | Cookieless page views and Core Web Vitals (beacon script in the root route); see _Analytics_ in `docs/development.md`                        |
 | **Leaflet + react-leaflet**   | Interactive maps on beach detail and the explorer (lazy-loaded, client-only); `leaflet.markercluster` groups explorer markers                |
 
 ## Current State
