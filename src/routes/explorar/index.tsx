@@ -57,7 +57,9 @@ import { pictureUrl } from '@/lib/images'
 import { beachToSlug } from '@/lib/slugs'
 
 const fetchExplorerData = createServerFn({ method: 'GET' })
-  .validator((data: { locale: Locale }) => ({ locale: toLocale(data.locale) }))
+  .validator((data: { locale: Locale } | undefined) => ({
+    locale: toLocale(data?.locale),
+  }))
   .handler(async ({ data }) => {
     const [
       {

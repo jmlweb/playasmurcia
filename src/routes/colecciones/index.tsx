@@ -18,7 +18,9 @@ import {
 import { pictureUrl } from '@/lib/images'
 
 const fetchCollectionsData = createServerFn({ method: 'GET' })
-  .validator((data: { locale: Locale }) => ({ locale: toLocale(data.locale) }))
+  .validator((data: { locale: Locale } | undefined) => ({
+    locale: toLocale(data?.locale),
+  }))
   .handler(async ({ data: { locale } }) => {
     const { getAllBeaches } = await import('@/lib/db-data/beach-queries')
     const beaches = await getAllBeaches()

@@ -31,7 +31,9 @@ import {
 const WHERE_TO_STAY_PATH = '/donde-alojarse'
 
 const fetchBaseCards = createServerFn({ method: 'GET' })
-  .validator((data: { locale: Locale }) => ({ locale: toLocale(data.locale) }))
+  .validator((data: { locale: Locale } | undefined) => ({
+    locale: toLocale(data?.locale),
+  }))
   .handler(async ({ data }): Promise<BaseCardData[]> => {
     const {
       beachToSlug,
