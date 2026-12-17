@@ -110,3 +110,51 @@ describe('pickCollectionHeroPicture', () => {
     expect(pickCollectionHeroPicture(beaches, 'no-existe')).toBeUndefined()
   })
 })
+
+describe('pinned covers', () => {
+  // playas-para-perros pins beach 524
+  it('uses the pinned beach over a better-scored member', () => {
+    const beaches = [
+      makeBeach({ code: 'a', dogFriendly: true, pictureQualityScore: 3 }),
+      makeBeach({ code: '524', dogFriendly: true, pictureQualityScore: 1 }),
+    ]
+
+    const covers = assignCollectionCovers(beaches)
+
+    expect(covers.get('playas-para-perros')?.code).toBe('524')
+    // The sea collection comes first but cannot take a pinned beach
+    expect(covers.get('mar-mediterraneo')?.code).toBe('a')
+    expect(pickCollectionHeroPicture(beaches, 'playas-para-perros')).toBe(
+      '524.jpg',
+    )
+  })
+
+  it('ignores a pin whose beach has no photo', () => {
+    const beaches = [
+      makeBeach({ code: '524', dogFriendly: true, pictures: [] }),
+      // Takes the sea cover, so `a` is left for the dog collection
+      makeBeach({ code: 'z', pictureQualityScore: 3 }),
+      makeBeach({ code: 'a', dogFriendly: true, pictureQualityScore: 2 }),
+    ]
+
+    expect(
+      assignCollectionCovers(beaches).get('playas-para-perros')?.code,
+    ).toBe('a')
+  })
+})
+
+describe('unfit covers', () => {
+  // 562 scores 3 but its first photo is a row of apartment blocks
+  it('never picks a beach marked as unfit', () => {
+    const beaches = [
+      makeBeach({
+        code: '562',
+        pictureQualityScore: 3,
+        recommendationScore: 99,
+      }),
+      makeBeach({ code: 'a', pictureQualityScore: 2 }),
+    ]
+
+    expect(pickCoverPicture(beaches, new Set())).toBe('a.jpg')
+  })
+})

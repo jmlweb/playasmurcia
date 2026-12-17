@@ -26,7 +26,7 @@ import {
   ZoneJumpBar,
   ZoneTodayStrip,
 } from '@/features/municipalities/zone-today-strip'
-import { filterBeaches, sortBeaches } from '@/lib/beach-filters'
+import { filterBeaches, photoFirst, sortBeaches } from '@/lib/beach-filters'
 import { canonicalLink, ogUrlMeta } from '@/lib/canonical'
 import { isFlagSeason } from '@/lib/coast-today'
 import { validateMunicipalitySearch } from '@/lib/explorer-search'
@@ -161,10 +161,10 @@ function MunicipalityPage() {
   const filters = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
   const sort = filters.sort ?? 'recomendados'
-  const sortedBeaches = useMemo(
-    () => sortBeaches(filterBeaches(beaches, filters), sort),
-    [beaches, filters, sort],
-  )
+  const sortedBeaches = useMemo(() => {
+    const sorted = sortBeaches(filterBeaches(beaches, filters), sort)
+    return sort === 'recomendados' ? photoFirst(sorted) : sorted
+  }, [beaches, filters, sort])
   // Zone sections replace pagination: splitting a zone across pages hides it
   const groupedByZone = useMemo(() => shouldGroupByZone(beaches), [beaches])
   const totalPages = groupedByZone

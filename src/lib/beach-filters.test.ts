@@ -8,6 +8,7 @@ import {
   countActiveFilters,
   countResultsWith,
   filterBeaches,
+  photoFirst,
   sortBeaches,
 } from './beach-filters'
 
@@ -383,5 +384,48 @@ describe('blueFlag and flagGreen filters', () => {
 
   it('counts results if a patch were applied', () => {
     expect(countResultsWith([blue, plain], {}, { blueFlag: true })).toBe(1)
+  })
+})
+
+describe('photoFirst', () => {
+  const ranked = [
+    makeBeach({ name: 'Sin foto mejor', recommendationScore: 0.9 }),
+    makeBeach({
+      name: 'Con foto',
+      recommendationScore: 0.8,
+      pictures: ['a.jpg'],
+    }),
+    makeBeach({
+      name: 'Lista vacía',
+      recommendationScore: 0.7,
+      pictures: [],
+    }),
+    makeBeach({
+      name: 'Con foto peor',
+      recommendationScore: 0.1,
+      pictures: ['b.jpg'],
+    }),
+  ]
+
+  it('puts beaches with a photo before beaches without one', () => {
+    const sorted = photoFirst(sortBeaches(ranked, 'recomendados'))
+    expect(sorted.map((b) => b.name)).toEqual([
+      'Con foto',
+      'Con foto peor',
+      'Sin foto mejor',
+      'Lista vacía',
+    ])
+  })
+
+  it('keeps the incoming order inside each group and does not mutate', () => {
+    const input = [ranked[3], ranked[0], ranked[1], ranked[2]]
+    const copy = [...input]
+    expect(photoFirst(input).map((b) => b.name)).toEqual([
+      'Con foto peor',
+      'Con foto',
+      'Sin foto mejor',
+      'Lista vacía',
+    ])
+    expect(input).toEqual(copy)
   })
 })

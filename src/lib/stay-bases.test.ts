@@ -204,6 +204,26 @@ describe('coverBeach', () => {
     expect(profile.coverBeach?.code).toBe('3')
   })
 
+  it('prefers the beach pinned by hand over a better photo', () => {
+    const base = { ...stayBases[0], coverBeachCode: '2' }
+    const [zone] = base.zones
+    const profile = buildBaseProfile(base, [
+      beach({
+        code: '2',
+        zone,
+        pictures: ['a.jpg'],
+        pictureQualityScore: 1,
+      }),
+      beach({
+        code: '3',
+        zone,
+        pictures: ['b.jpg'],
+        pictureQualityScore: 3,
+      }),
+    ])
+    expect(profile.coverBeach?.code).toBe('2')
+  })
+
   it('is undefined when no beach of the base has a photo', () => {
     const [base] = stayBases
     expect(buildBaseProfile(base, []).coverBeach).toBeUndefined()

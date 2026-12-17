@@ -20,7 +20,7 @@ import { SeaTemperatureNormalsCard } from '@/features/collections/sea-temperatur
 import { Pagination } from '@/features/listing/pagination'
 import { ResultsSummary } from '@/features/listing/results-summary'
 import { SortSelect } from '@/features/listing/sort-select'
-import { sortBeaches } from '@/lib/beach-filters'
+import { photoFirst, sortBeaches } from '@/lib/beach-filters'
 import { canonicalLink, ogUrlMeta } from '@/lib/canonical'
 import { pickCollectionHeroPicture } from '@/lib/collection-covers'
 import {
@@ -129,12 +129,13 @@ function CollectionPage() {
     const municipalityNames = new Map(
       items.map((i) => [i.beach.municipality, i.municipality.name]),
     )
-    return sortBeaches(
+    const sorted = sortBeaches(
       items.map((i) => i.beach),
       sort,
       undefined,
       (id) => municipalityNames.get(id) ?? '',
     )
+    return (sort === 'recomendados' ? photoFirst(sorted) : sorted)
       .map((beach) => itemByCode.get(beach.code))
       .filter((item): item is NonNullable<typeof item> => item != null)
   }, [items, sort])

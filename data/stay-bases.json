@@ -3,6 +3,7 @@
   "bases": [
     {
       "id": "san-pedro-del-pinatar",
+      "coverBeachCode": "664",
       "name": "San Pedro del Pinatar",
       "zones": [
         "el-mojon",
@@ -16,6 +17,7 @@
     },
     {
       "id": "santiago-de-la-ribera",
+      "coverBeachCode": "668",
       "name": "Santiago de la Ribera",
       "zones": [
         "santiago-de-la-ribera"

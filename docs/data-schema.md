@@ -207,6 +207,7 @@ Only San Javier Aeropuerto (`7031`) and Cartagena (`7012C`) have normals on this
 | `zones` | Zone ids from `data/zones.json`. Every zone belongs to exactly one base (checked by `src/lib/stay-bases.test.ts`) |
 | `summary` | One to three sentences of own copy: geography and what the counted figures show, no accommodation advice |
 | `goodFor` | One or more of `ninos`, `calas`, `sin-coche`, `tranquilidad`, `ambiente`; an unknown value throws at load |
+| `coverBeachCode` | Optional. Code of the beach whose first picture covers the card, for bases where the automatic pick breaks the photo rule (see Covers in business-rules.md) |
 
 The figures on each card are not stored: `buildBaseProfile` counts them from the beach catalogue.
 

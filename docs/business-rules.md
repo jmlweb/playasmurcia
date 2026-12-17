@@ -484,6 +484,20 @@ SEO meta descriptions (140-170 chars, Spanish, includes beach name + municipalit
 
 A `recommendationScore` (0-1) is computed at runtime from internal beach data. Used as default sort order ("Recomendados") in explorer, municipality, and collection pages.
 
+### Photo-first order
+
+On municipality and collection pages the "Recomendados" order is photo-first: beaches with at least one picture come before beaches with none, and each group keeps its score order (`photoFirst` in `src/lib/beach-filters.ts`). The pages are grids of photo cards, so they must not open on placeholders. Other sort orders and the explorer are not changed. On municipality pages with zone sections the rule applies inside each zone.
+
+### Covers
+
+Collection cards, collection heroes and the base cards of `/donde-alojarse` take the first picture of one member beach.
+
+- Automatic pick: best `pictureQualityScore`, then best `recommendationScore`. On `/colecciones` a beach covers one collection only, seas first (`assignCollectionCovers` in `src/lib/collection-covers.ts`)
+- The score is automatic and sometimes rates a photo 3 that breaks the photo rule in `docs/ui-guidelines.md` (daylight, water and sand visible, no high-rise close-up). Two hand-edited overrides fix that:
+  - `coverBeachCode` pins a beach as the cover of a collection (`src/lib/collections.ts`) or of a stay base (`data/stay-bases.json`). A pin that no longer names a member with a picture is ignored
+  - `UNFIT_COVER_CODES` (`src/lib/collection-covers.ts`) lists beaches that never cover a collection
+- A collection hero uses the cover when it is pinned or scores 3; otherwise the most recommended member with score 3; otherwise `hero-colecciones`
+
 ### Weights
 
 | Factor         | Weight | Normalization                                 |

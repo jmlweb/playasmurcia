@@ -4,10 +4,10 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 3 |
+| Pending | 2 |
 | Active | 0 |
 | Blocked | 2 |
-| Complete | 206 |
+| Complete | 207 |
 
 ## Active Tasks
 
@@ -18,7 +18,6 @@
 | ID | Title | Priority | Tags | Created |
 |----|-------|----------|------|---------|
 | TSK-172 | Fix: Search flushSync exception unverified on real phones | P4 | bug, navbar, needs-device | 2026-11-06 |
-| TSK-212 | Photo-first order and better covers for collections and stay zones | P3 | styling, images | 2026-12-17 |
 | TSK-213 | Readable season, hours and category in the beach accessibility panel | P3 | styling, data | 2026-12-17 |
 | TSK-214 | Show the beaches in the GR-92 closing band | P3 | styling | 2026-12-17 |
 
@@ -29,10 +28,10 @@
 | TSK-209 | Give each guide and collection page its own hero photo | 2026-12-17 |
 | TSK-210 | Add the guides to the navigation bar | 2026-12-17 |
 | TSK-211 | Compact rows for municipality and collection indexes on phones | 2026-12-17 |
+| TSK-212 | Photo-first order and better covers for collections and stay zones | 2026-12-17 |
 | TSK-188 | Lifeguard season per beach from the COPLA 2025 BORM annex | 2026-12-16 |
 | TSK-190 | Monthly sea temperature normals from Copernicus Marine | 2026-12-16 |
 | TSK-205 | Fix: COPLA segment match picks a stale closure over a fresh red flag | 2026-12-16 |
 | TSK-206 | Fix: Null marine sea temperature becomes 0 °C and blocks the AEMET fallback | 2026-12-16 |
 | TSK-207 | Cuándo ir page with AEMET climate normals | 2026-12-16 |
 | TSK-208 | Dónde alojarse page comparing coastal bases | 2026-12-16 |
-| TSK-204 | Fix: COPLA staleness check treats unparseable or future dia values as fresh | 2026-12-14 |

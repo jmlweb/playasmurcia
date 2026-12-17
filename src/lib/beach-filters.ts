@@ -218,6 +218,16 @@ export function filterBeaches(
   return result
 }
 
+/**
+ * Moves beaches with a photo ahead of those without one and keeps the order
+ * inside each group. Used on top of "Recomendados" where the page is a grid of
+ * photo cards, so it does not open on placeholders.
+ */
+export function photoFirst(beaches: Beach[]): Beach[] {
+  const hasPhoto = (beach: Beach) => Boolean(beach.pictures?.length)
+  return [...beaches.filter(hasPhoto), ...beaches.filter((b) => !hasPhoto(b))]
+}
+
 export function sortBeaches(
   beaches: Beach[],
   sort: BeachSearchParams['sort'],

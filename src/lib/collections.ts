@@ -43,6 +43,11 @@ export type Collection = {
   /** One line of at most 60 characters: cards clamp it to two lines */
   description: string
   metaDescription: string
+  /**
+   * Beach code pinned by hand as the cover, for collections where the
+   * automatic pick breaks the photo rule (daylight, water and sand visible)
+   */
+  coverBeachCode?: string
   filterFn: (beach: Beach) => boolean
 }
 
@@ -53,6 +58,8 @@ export const seaCollections: Collection[] = [
     description: 'Mar abierto: calas, acantilados y playas largas con oleaje.',
     metaDescription:
       'Playas del Mediterráneo en Murcia. Calas, acantilados y aguas cristalinas en la Costa Cálida.',
+    // Playa de Calblanque
+    coverBeachCode: '590',
     filterFn: (b) => b.sea === SEA_MEDITERRANEO,
   },
   {
@@ -102,6 +109,8 @@ export const collections: Collection[] = [
     description: 'Playas caninas oficiales, donde los perros pueden bañarse.',
     metaDescription:
       'Playas para perros en Murcia. Encuentra las playas caninas oficiales de la Costa Cálida.',
+    // Playa La Calera
+    coverBeachCode: '524',
     filterFn: (b) => b.dogFriendly,
   },
   {
@@ -152,6 +161,8 @@ export const collections: Collection[] = [
     description: 'Playas para vela, windsurf, kitesurf y buceo.',
     metaDescription:
       'Deportes acuáticos en playas de Murcia. Vela, windsurf, kitesurf y buceo.',
+    // Playa Cala de Leño
+    coverBeachCode: '642',
     filterFn: (b) =>
       [
         ACTIVITY_SAILING,

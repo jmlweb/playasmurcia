@@ -201,7 +201,7 @@ Fixed heroes live in `public/pictures/` (variants in `optimized/`) and are mirro
 | `hero-donde-alojarse.jpg` | `/donde-alojarse` | Seafront of Playa de La Ermita, Puerto de Mazarrón (copy of `ermita-mazarron-3_g.jpg`) |
 | `hero-gr-92.jpg`          | `/gr-92`          | Calblanque coast above Playa Negrete (copy of `negrete-cartagena-2_g.jpg`) |
 
-Detail pages take a beach photo instead. `/municipios/$slug` uses the best-scored beach of the town. `/colecciones/$slug` uses the collection's cover beach when its `pictureQualityScore` is 3, otherwise the most recommended member with score 3, otherwise `hero-colecciones` (`pickCollectionHeroPicture` in `src/lib/collection-covers.ts`).
+Detail pages take a beach photo instead. `/municipios/$slug` uses the best-scored beach of the town. `/colecciones/$slug` uses the collection's cover beach when it is pinned by hand or its `pictureQualityScore` is 3, otherwise the most recommended member with score 3, otherwise `hero-colecciones` (`pickCollectionHeroPicture` in `src/lib/collection-covers.ts`).
 
 ### Heading size tiers
 

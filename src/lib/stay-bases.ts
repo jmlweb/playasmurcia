@@ -35,6 +35,8 @@ export type StayBase = {
   zones: string[]
   summary: string
   goodFor: GoodFor[]
+  /** Beach code pinned by hand as the cover, when the automatic pick breaks the photo rule */
+  coverBeachCode?: string
 }
 
 class UnknownGoodForError extends Error {
@@ -95,7 +97,7 @@ export type BaseProfile = {
   municipalities: number[]
   /** Best-rated beaches of the base */
   topBeaches: Beach[]
-  /** Beach whose cover photo stands for the base: best photo first, then best rated */
+  /** Beach whose cover photo stands for the base: the pinned one, else best photo first, then best rated */
   coverBeach: Beach | undefined
 }
 
@@ -148,6 +150,8 @@ export const buildBaseProfile = (
       .filter((beach) => beach.pictures?.[0])
       .sort(
         (a, b) =>
+          Number(b.code === base.coverBeachCode) -
+            Number(a.code === base.coverBeachCode) ||
           (b.pictureQualityScore ?? 0) - (a.pictureQualityScore ?? 0) ||
           b.recommendationScore - a.recommendationScore,
       )
