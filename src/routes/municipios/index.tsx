@@ -4,7 +4,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { PageHero } from '@/components/layout/page-hero'
 import { MunicipalityCard } from '@/features/municipalities/municipality-card'
 import { MunicipalityRow } from '@/features/municipalities/municipality-row'
-import { canonicalLink, ogUrlMeta } from '@/lib/canonical'
+import { pageLinks, pageUrlMeta } from '@/lib/canonical'
 import { pictureUrl } from '@/lib/images'
 
 const fetchMunicipalitiesData = createServerFn({ method: 'GET' }).handler(
@@ -34,7 +34,7 @@ const fetchMunicipalitiesData = createServerFn({ method: 'GET' }).handler(
 
 export const Route = createFileRoute('/municipios/')({
   loader: () => fetchMunicipalitiesData(),
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { title: 'Municipios con Playas - Playas de Murcia' },
       {
@@ -42,9 +42,9 @@ export const Route = createFileRoute('/municipios/')({
         content:
           'Descubre las playas de cada municipio costero de la Región de Murcia: Cartagena, Mazarrón, San Javier, Águilas y más.',
       },
-      ogUrlMeta('/municipios'),
+      ...pageUrlMeta('/municipios', match.context.i18n.locale),
     ],
-    links: [canonicalLink('/municipios')],
+    links: pageLinks('/municipios', match.context.i18n.locale),
   }),
   component: MunicipiosPage,
 })

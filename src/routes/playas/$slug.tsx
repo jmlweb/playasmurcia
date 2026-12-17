@@ -37,7 +37,7 @@ import {
 import { MAR_MENOR_SEA } from '@/lib/beach-facts'
 import { getAccessRestriction } from '@/lib/beach-notices'
 import { getBeachSummary } from '@/lib/beach-summary'
-import { canonicalLink, ogUrlMeta } from '@/lib/canonical'
+import { pageLinks, pageUrlMeta } from '@/lib/canonical'
 import { parseImageFilename, pictureUrl } from '@/lib/images'
 import { getLifeguardSeason } from '@/lib/lifeguard-season'
 import { getNearestMarina } from '@/lib/marinas'
@@ -157,7 +157,7 @@ export const Route = createFileRoute('/playas/$slug')({
     return data
   },
   errorComponent: BeachErrorComponent,
-  head: ({ loaderData }) => {
+  head: ({ loaderData, match }) => {
     if (!loaderData) {
       return { meta: [{ title: 'Playa no encontrada' }] }
     }
@@ -187,9 +187,9 @@ export const Route = createFileRoute('/playas/$slug')({
         { name: 'twitter:title', content: `${beach.name} - Playas de Murcia` },
         { name: 'twitter:description', content: description },
         { name: 'twitter:image', content: ogImage },
-        ogUrlMeta(`/playas/${slug}`),
+        ...pageUrlMeta(`/playas/${slug}`, match.context.i18n.locale),
       ],
-      links: [canonicalLink(`/playas/${slug}`)],
+      links: pageLinks(`/playas/${slug}`, match.context.i18n.locale),
       scripts: [
         {
           type: 'application/ld+json',

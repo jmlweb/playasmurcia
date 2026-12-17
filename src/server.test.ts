@@ -30,4 +30,34 @@ describe('Worker entry', () => {
 
     expect(response.status).toBe(200)
   })
+
+  it.each([
+    ['/en/playas/cala-cortina?x=1', '/en/beaches/cala-cortina?x=1'],
+    ['/en/', '/en'],
+  ])('redirects %s to the one English URL of the page', async (from, to) => {
+    vi.stubEnv('DATABASE_URL', 'http://db.test')
+    const { default: worker } = await import('./server')
+    const response = await worker.fetch(
+      new Request(`https://www.playasmurcia.com${from}`),
+      {},
+      { waitUntil: () => undefined },
+    )
+
+    expect(response.status).toBe(301)
+    expect(response.headers.get('location')).toBe(
+      `https://www.playasmurcia.com${to}`,
+    )
+  })
+
+  it('does not redirect a canonical English URL', async () => {
+    vi.stubEnv('DATABASE_URL', 'http://db.test')
+    const { default: worker } = await import('./server')
+    const response = await worker.fetch(
+      new Request('https://www.playasmurcia.com/en/beaches/cala-cortina'),
+      {},
+      { waitUntil: () => undefined },
+    )
+
+    expect(response.status).toBe(200)
+  })
 })

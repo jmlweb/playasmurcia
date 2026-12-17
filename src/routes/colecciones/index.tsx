@@ -4,7 +4,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { PageHero } from '@/components/layout/page-hero'
 import { CollectionCard } from '@/features/collections/collection-card'
 import { CollectionRow } from '@/features/collections/collection-row'
-import { canonicalLink, ogUrlMeta } from '@/lib/canonical'
+import { pageLinks, pageUrlMeta } from '@/lib/canonical'
 import { assignCollectionCovers } from '@/lib/collection-covers'
 import {
   collections,
@@ -36,7 +36,7 @@ const fetchCollectionsData = createServerFn({ method: 'GET' }).handler(
 
 export const Route = createFileRoute('/colecciones/')({
   loader: () => fetchCollectionsData(),
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       {
         title: 'Colecciones de Playas - Playas de Murcia',
@@ -46,9 +46,9 @@ export const Route = createFileRoute('/colecciones/')({
         content:
           'Explora nuestras colecciones temáticas de playas: familiares, nudistas, con chiringuito, bandera azul y más.',
       },
-      ogUrlMeta('/colecciones'),
+      ...pageUrlMeta('/colecciones', match.context.i18n.locale),
     ],
-    links: [canonicalLink('/colecciones')],
+    links: pageLinks('/colecciones', match.context.i18n.locale),
   }),
   component: ColeccionesPage,
 })

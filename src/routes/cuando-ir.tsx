@@ -11,7 +11,7 @@ import {
 import { MonthTable } from '@/features/planning/month-table'
 import { SeasonSummaryBlock } from '@/features/planning/season-summary'
 import { YearChart } from '@/features/planning/year-chart'
-import { canonicalLink, ogUrlMeta } from '@/lib/canonical'
+import { pageLinks, pageUrlMeta } from '@/lib/canonical'
 import { climateNormals } from '@/lib/climate-normals'
 import { pictureUrl } from '@/lib/images'
 import {
@@ -47,15 +47,15 @@ const verdicts: Record<(typeof seasons)[number]['id'], string> = {
 const description = `Cuándo ir a las playas de la Región de Murcia: temperatura del aire y del mar, días de lluvia, horas de sol y playas con socorrista, mes a mes.`
 
 export const Route = createFileRoute('/cuando-ir')({
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       {
         title: 'Cuándo ir a las playas de Murcia, mes a mes - Playas de Murcia',
       },
       { name: 'description', content: description },
-      ogUrlMeta(WHEN_TO_GO_PATH),
+      ...pageUrlMeta(WHEN_TO_GO_PATH, match.context.i18n.locale),
     ],
-    links: [canonicalLink(WHEN_TO_GO_PATH)],
+    links: pageLinks(WHEN_TO_GO_PATH, match.context.i18n.locale),
   }),
   component: WhenToGoPage,
 })

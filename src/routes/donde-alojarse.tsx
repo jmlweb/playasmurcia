@@ -14,7 +14,7 @@ import {
   pillLinkOnNightClass,
 } from '@/features/planning/links'
 import { NeedFilter } from '@/features/planning/need-filter'
-import { canonicalLink, ogUrlMeta } from '@/lib/canonical'
+import { pageLinks, pageUrlMeta } from '@/lib/canonical'
 import { pictureUrl } from '@/lib/images'
 import { lifeguardSeasonSource } from '@/lib/lifeguard-season'
 import { factSources, getMunicipalityFacts } from '@/lib/municipality-facts'
@@ -90,13 +90,13 @@ const description = `Dónde alojarse en la costa de la Región de Murcia: las zo
 
 export const Route = createFileRoute('/donde-alojarse')({
   loader: () => fetchBaseCards(),
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { title: 'Dónde alojarse en la costa de Murcia - Playas de Murcia' },
       { name: 'description', content: description },
-      ogUrlMeta(WHERE_TO_STAY_PATH),
+      ...pageUrlMeta(WHERE_TO_STAY_PATH, match.context.i18n.locale),
     ],
-    links: [canonicalLink(WHERE_TO_STAY_PATH)],
+    links: pageLinks(WHERE_TO_STAY_PATH, match.context.i18n.locale),
   }),
   component: WhereToStayPage,
 })

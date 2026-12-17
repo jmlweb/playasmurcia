@@ -2,6 +2,8 @@ import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { runWithDbScope } from '../src/db/request-scope'
+import { LOCALES } from '../src/i18n/locale'
+import { alternateLinks, canonicalUrl } from '../src/lib/canonical'
 import { allCollections } from '../src/lib/collections'
 import {
   beachToSlug,
@@ -10,7 +12,32 @@ import {
   municipalityToSlug,
 } from '../src/lib/db-data/beach-queries'
 
-const BASE_URL = 'https://www.playasmurcia.com'
+type SitemapPage = {
+  /** Internal route path; each language version gets its own `<url>` */
+  path: string
+  changefreq: 'weekly' | 'monthly' | 'yearly'
+  priority: string
+}
+
+// Every language version lists all versions, itself included, as Google
+// requires for hreflang annotations in sitemaps
+const urlEntries = (page: SitemapPage, today: string): string[] => {
+  const alternates = alternateLinks(page.path)
+    .map(
+      ({ hrefLang, href }) =>
+        `    <xhtml:link rel="alternate" hreflang="${hrefLang}" href="${href}"/>`,
+    )
+    .join('\n')
+  return LOCALES.map(
+    (locale) => `  <url>
+    <loc>${canonicalUrl(page.path, locale)}</loc>
+${alternates}
+    <lastmod>${today}</lastmod>
+    <changefreq>${page.changefreq}</changefreq>
+    <priority>${page.priority}</priority>
+  </url>`,
+  )
+}
 
 async function generateSitemap() {
   const [beaches, municipalities] = await Promise.all([
@@ -19,73 +46,37 @@ async function generateSitemap() {
   ])
   const today = new Date().toISOString().split('T')[0]
 
-  const urls = [
-    `  <url>
-    <loc>${BASE_URL}/</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>`,
-    `  <url>
-    <loc>${BASE_URL}/municipios</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>`,
-    ...municipalities.map(
-      (municipality) => `  <url>
-    <loc>${BASE_URL}/municipios/${municipalityToSlug(municipality)}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>`,
-    ),
-    `  <url>
-    <loc>${BASE_URL}/explorar</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>`,
-    `  <url>
-    <loc>${BASE_URL}/colecciones</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>`,
-    ...allCollections.map(
-      (collection) => `  <url>
-    <loc>${BASE_URL}/colecciones/${collection.slug}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>`,
-    ),
-    `  <url>
-    <loc>${BASE_URL}/gr-92</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.5</priority>
-  </url>`,
-    ...['/cuando-ir', '/donde-alojarse'].map(
-      (path) => `  <url>
-    <loc>${BASE_URL}${path}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.6</priority>
-  </url>`,
-    ),
-    ...beaches.map(
-      (beach) => `  <url>
-    <loc>${BASE_URL}/playas/${beachToSlug(beach)}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>`,
-    ),
+  const pages: SitemapPage[] = [
+    { path: '/', changefreq: 'weekly', priority: '1.0' },
+    { path: '/municipios', changefreq: 'monthly', priority: '0.8' },
+    ...municipalities.map((municipality) => ({
+      path: `/municipios/${municipalityToSlug(municipality)}`,
+      changefreq: 'monthly' as const,
+      priority: '0.7',
+    })),
+    { path: '/explorar', changefreq: 'weekly', priority: '0.8' },
+    { path: '/colecciones', changefreq: 'monthly', priority: '0.8' },
+    ...allCollections.map((collection) => ({
+      path: `/colecciones/${collection.slug}`,
+      changefreq: 'monthly' as const,
+      priority: '0.7',
+    })),
+    { path: '/gr-92', changefreq: 'yearly', priority: '0.5' },
+    ...['/cuando-ir', '/donde-alojarse'].map((path) => ({
+      path,
+      changefreq: 'yearly' as const,
+      priority: '0.6',
+    })),
+    ...beaches.map((beach) => ({
+      path: `/playas/${beachToSlug(beach)}`,
+      changefreq: 'monthly' as const,
+      priority: '0.8',
+    })),
   ]
+  const urls = pages.flatMap((page) => urlEntries(page, today))
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls.join('\n')}
 </urlset>
 `

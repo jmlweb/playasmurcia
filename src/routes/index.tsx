@@ -10,7 +10,7 @@ import { MunicipalitiesSection } from '@/features/home/municipalities-section'
 import { PlanningSection } from '@/features/home/planning-section'
 import { useCoastToday } from '@/features/home/use-coast-today'
 import { useScrollReveal } from '@/hooks/use-scroll-reveal'
-import { canonicalLink, ogUrlMeta } from '@/lib/canonical'
+import { pageLinks, pageUrlMeta } from '@/lib/canonical'
 import { countBeachesBySea, isFlagSeason } from '@/lib/coast-today'
 import { addMunicipalityCovers } from '@/lib/home-curation'
 import { beachToSlug } from '@/lib/slugs'
@@ -52,16 +52,16 @@ const fetchHomeData = createServerFn({ method: 'GET' }).handler(async () => {
 
 export const Route = createFileRoute('/')({
   loader: () => fetchHomeData(),
-  head: ({ loaderData }) => ({
+  head: ({ loaderData, match }) => ({
     meta: [
       { title: 'Playas de Murcia - Guía de la Costa Cálida' },
       {
         name: 'description',
         content: `Guía de las ${loaderData?.totalBeaches ?? 193} playas y calas de la Región de Murcia, en la Costa Cálida, entre el Mediterráneo y el Mar Menor.`,
       },
-      ogUrlMeta('/'),
+      ...pageUrlMeta('/', match.context.i18n.locale),
     ],
-    links: [canonicalLink('/')],
+    links: pageLinks('/', match.context.i18n.locale),
   }),
   component: HomePage,
 })

@@ -5,13 +5,14 @@
 | Status | Count |
 |--------|-------|
 | Pending | 0 |
-| Active | 0 |
+| Active | 1 |
 | Blocked | 2 |
 | Complete | 209 |
 
 ## Active Tasks
 
 - TSK-194: Photos for the 55 beaches that still have none (P3) [BLOCKED: Open-licence sources are exhausted (Openverse/Flickr CC and Commons geosearch on 2026-12-17 yielded 1 usable photo, El Rihuete). The other 54 beaches need own photos or written reuse permission from ITREM or the municipal tourism offices, which a person must obtain]
+- TSK-215: English version of the site under /en/ (P2)
 
 ## Pending Tasks
 

@@ -41,7 +41,7 @@ import {
   countActiveFilters,
   dropUnknownFilterIds,
 } from '@/lib/beach-filters'
-import { canonicalLink, ogUrlMeta } from '@/lib/canonical'
+import { pageLinks, pageUrlMeta } from '@/lib/canonical'
 import {
   explorerPageSearch,
   keepUnsettledFlagGreen,
@@ -95,16 +95,16 @@ const MapPlaceholder = () => (
 export const Route = createFileRoute('/explorar/')({
   validateSearch,
   loader: () => fetchExplorerData(),
-  head: ({ loaderData }) => ({
+  head: ({ loaderData, match }) => ({
     meta: [
       { title: 'Todas las playas - Playas de Murcia' },
       {
         name: 'description',
         content: `Explora y filtra las ${loaderData?.beaches.length ?? 193} playas de la Región de Murcia. Busca por municipio, mar, servicios, actividades y más.`,
       },
-      ogUrlMeta('/explorar'),
+      ...pageUrlMeta('/explorar', match.context.i18n.locale),
     ],
-    links: [canonicalLink('/explorar')],
+    links: pageLinks('/explorar', match.context.i18n.locale),
   }),
   component: ExplorerPage,
 })

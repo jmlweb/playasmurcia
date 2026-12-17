@@ -90,6 +90,17 @@ describe('htmlCacheKey', () => {
     )
   })
 
+  it('keys English pages apart and applies the same search rules', () => {
+    expect(keyOf('/en/explore?sort=name&fbclid=abc')).toBe(
+      'https://playasmurcia.cache/html/v1/en/explore?sort=name',
+    )
+    expect(keyOf('/en/explore')).not.toBe(keyOf('/explorar'))
+    expect(keyOf('/en/municipalities/cartagena?page=2')).not.toBe(
+      keyOf('/en/municipalities/cartagena'),
+    )
+    expect(keyOf('/en/beaches/cala?x=1')).toBe(keyOf('/en/beaches/cala'))
+  })
+
   it('drops the whole query on routes without search parameters', () => {
     expect(keyOf('/playas/cala?x=1')).toBe(keyOf('/playas/cala'))
     expect(keyOf('/?fbclid=abc')).toBe(keyOf('/'))

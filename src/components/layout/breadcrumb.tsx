@@ -1,5 +1,8 @@
 import { Link } from '@tanstack/react-router'
 
+import { useMessages } from '@/i18n/locale-context'
+import { layoutMessages } from '@/i18n/messages/layout'
+
 type BreadcrumbItem = {
   label: string
   href?: string
@@ -15,9 +18,10 @@ export function Breadcrumb({
   tone?: 'default' | 'onPhoto'
 }) {
   const isOnPhoto = tone === 'onPhoto'
+  const { nav } = useMessages(layoutMessages)
   return (
     <nav
-      aria-label="Ruta de navegación"
+      aria-label={nav.breadcrumb}
       className={
         isOnPhoto ? 'mb-4 text-sm text-white' : 'mb-8 text-sm text-gray-500'
       }

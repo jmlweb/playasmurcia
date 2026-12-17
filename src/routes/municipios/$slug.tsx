@@ -27,7 +27,7 @@ import {
   ZoneTodayStrip,
 } from '@/features/municipalities/zone-today-strip'
 import { filterBeaches, photoFirst, sortBeaches } from '@/lib/beach-filters'
-import { canonicalLink, ogUrlMeta } from '@/lib/canonical'
+import { pageLinks, pageUrlMeta } from '@/lib/canonical'
 import { isFlagSeason } from '@/lib/coast-today'
 import { validateMunicipalitySearch } from '@/lib/explorer-search'
 import { parseImageFilename, pictureUrl } from '@/lib/images'
@@ -112,7 +112,7 @@ export const Route = createFileRoute('/municipios/$slug')({
     if (!data) throw notFound()
     return data
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, match }) => {
     if (!loaderData) {
       return { meta: [{ title: 'Municipio no encontrado' }] }
     }
@@ -131,9 +131,9 @@ export const Route = createFileRoute('/municipios/$slug')({
           name: 'description',
           content: `Descubre ${beaches.length === 1 ? 'la playa' : `las ${beaches.length} playas`} de ${municipality.name}${blueFlagCount > 0 ? `, con ${blueFlagCount} ${blueFlagCount === 1 ? 'bandera azul' : 'banderas azules'}` : ''}, en la Región de Murcia.`,
         },
-        ogUrlMeta(`/municipios/${slug}`),
+        ...pageUrlMeta(`/municipios/${slug}`, match.context.i18n.locale),
       ],
-      links: [canonicalLink(`/municipios/${slug}`)],
+      links: pageLinks(`/municipios/${slug}`, match.context.i18n.locale),
       scripts: [
         {
           type: 'application/ld+json',

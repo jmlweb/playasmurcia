@@ -1,5 +1,6 @@
 import type { Beach, Municipality } from '@/types/beach'
 
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/locale'
 import { getCollectionBySlug } from '@/lib/collections'
 import { municipalityToSlug } from '@/lib/slugs'
 
@@ -65,22 +66,32 @@ export function sortMunicipalitiesAlphabetically<T extends { name: string }>(
 // Footer counts must match the collection pages they link to, so they reuse
 // each collection's filter instead of duplicating the criteria here.
 const FOOTER_COLLECTIONS = [
-  { label: 'Mar Menor', slug: 'mar-menor' },
-  { label: 'Mediterráneo', slug: 'mar-mediterraneo' },
-  { label: 'Bandera Azul', slug: 'bandera-azul' },
-  { label: 'Accesibles', slug: 'accesibles' },
-  { label: 'Nudistas', slug: 'playas-nudistas' },
-  { label: 'Para perros', slug: 'playas-para-perros' },
-  { label: 'Familiares', slug: 'playas-familiares' },
+  { label: { es: 'Mar Menor', en: 'Mar Menor' }, slug: 'mar-menor' },
+  {
+    label: { es: 'Mediterráneo', en: 'Mediterranean' },
+    slug: 'mar-mediterraneo',
+  },
+  { label: { es: 'Bandera Azul', en: 'Blue Flag' }, slug: 'bandera-azul' },
+  { label: { es: 'Accesibles', en: 'Accessible' }, slug: 'accesibles' },
+  { label: { es: 'Nudistas', en: 'Nudist' }, slug: 'playas-nudistas' },
+  {
+    label: { es: 'Para perros', en: 'For dogs' },
+    slug: 'playas-para-perros',
+  },
+  { label: { es: 'Familiares', en: 'Family' }, slug: 'playas-familiares' },
 ] as const
 
+/** `href` is the internal route path in every locale; links localize it. */
 export function buildCharacteristicCounts(
   beaches: Beach[],
+  locale: Locale = DEFAULT_LOCALE,
 ): NavCharacteristic[] {
   return FOOTER_COLLECTIONS.flatMap(({ label, slug }) => {
     const collection = getCollectionBySlug(slug)
     const count = collection ? beaches.filter(collection.filterFn).length : 0
-    return count > 0 ? [{ label, href: `/colecciones/${slug}`, count }] : []
+    return count > 0
+      ? [{ label: label[locale], href: `/colecciones/${slug}`, count }]
+      : []
   })
 }
 

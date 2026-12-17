@@ -8,7 +8,7 @@ import { Band } from '@/features/planning/band'
 import { Disclosure } from '@/features/planning/disclosure'
 import { FigureRow } from '@/features/planning/figure-row'
 import { inlineLinkClass, pillLinkClass } from '@/features/planning/links'
-import { canonicalLink, ogUrlMeta } from '@/lib/canonical'
+import { pageLinks, pageUrlMeta } from '@/lib/canonical'
 import {
   getGr92Note,
   gr92,
@@ -49,13 +49,13 @@ const description = `El GR-92 recorre ${gr92.lengthText} de la costa de la RegiÃ
 
 export const Route = createFileRoute('/gr-92')({
   loader: () => fetchGr92Beaches(),
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { title: 'GR-92, el sendero de la Costa CÃ¡lida - Playas de Murcia' },
       { name: 'description', content: description },
-      ogUrlMeta(GR92_PATH),
+      ...pageUrlMeta(GR92_PATH, match.context.i18n.locale),
     ],
-    links: [canonicalLink(GR92_PATH)],
+    links: pageLinks(GR92_PATH, match.context.i18n.locale),
   }),
   component: Gr92Page,
 })

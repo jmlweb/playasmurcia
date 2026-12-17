@@ -7,6 +7,7 @@ import {
 import type { CacheVariant } from '@/lib/html-cache'
 
 import { runWithDbScope } from '@/db/request-scope'
+import { canonicalPublicPath } from '@/i18n/paths'
 import { withBeachConditions } from '@/lib/beach-conditions-markdown'
 import { isCacheableRequest, withHtmlCache } from '@/lib/html-cache'
 import {
@@ -41,11 +42,33 @@ const startEntry = createServerEntry({
 const isHtmlCacheEnabled = (): boolean =>
   !import.meta.env.DEV && typeof caches !== 'undefined'
 
+const PERMANENT_REDIRECT = 301
+
+/**
+ * An English page has one URL. Other spellings that would render the same
+ * page (`/en/`, `/en/playas/x`) redirect to it, so they are never indexed or
+ * cached as duplicates.
+ */
+const redirectToCanonicalPath = (request: Request): Response | null => {
+  if (!isCacheableRequest(request)) return null
+  const url = new URL(request.url)
+  const canonicalPath = canonicalPublicPath(url.pathname)
+  if (canonicalPath === null) return null
+  url.pathname = canonicalPath
+  return new Response(null, {
+    status: PERMANENT_REDIRECT,
+    headers: { Location: url.toString() },
+  })
+}
+
 const handleRequest = async (
   request: Request,
   env: WorkerEnv,
   ctx: WorkerContext,
 ) => {
+  const redirect = redirectToCanonicalPath(request)
+  if (redirect) return redirect
+
   // Agents sending `Accept: text/markdown` get the same page as markdown;
   // it is converted from the (cached) HTML render and cached separately
   const isMarkdownRequest =

@@ -68,7 +68,7 @@ export function withDiscoveryLinks(
   if (!isHtmlResponse(response)) return response
   const { pathname } = new URL(requestUrl)
   const links = [`<${pathname}>; rel="alternate"; type="${MARKDOWN_TYPE}"`]
-  if (pathname === '/') {
+  if (pathname === '/' || pathname === '/en') {
     links.push('</sitemap.xml>; rel="sitemap"; type="application/xml"')
   }
   const headers = new Headers(response.headers)

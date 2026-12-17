@@ -2,6 +2,8 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { delocalizePath } from '@/i18n/paths'
+
 const root = resolve(import.meta.dirname, '../..')
 const routesDir = resolve(root, 'src/routes')
 
@@ -33,13 +35,41 @@ function matchesPattern(pathname: string, pattern: string): boolean {
 
 describe('public/sitemap.xml', () => {
   const sitemap = readFileSync(resolve(root, 'public/sitemap.xml'), 'utf-8')
-  const pathnames = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+  const publicPathnames = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
     ([, loc]) => new URL(loc).pathname,
+  )
+  // Routes are declared with Spanish paths; English URLs map back to them
+  const pathnames = publicPathnames.map(
+    (pathname) => delocalizePath(pathname).path,
   )
   const patterns = listRoutePatterns(routesDir)
 
   it('lists URLs', () => {
     expect(pathnames.length).toBeGreaterThan(0)
+  })
+
+  it('lists every page in both languages', () => {
+    const spanish = publicPathnames.filter(
+      (pathname) => delocalizePath(pathname).locale === 'es',
+    )
+    const english = publicPathnames.filter(
+      (pathname) => delocalizePath(pathname).locale === 'en',
+    )
+    expect(english.length).toBe(spanish.length)
+    expect(new Set(english.map((p) => delocalizePath(p).path))).toEqual(
+      new Set(spanish),
+    )
+  })
+
+  it('annotates each URL with its es, en and x-default alternates', () => {
+    const entries = sitemap.split('<url>').slice(1)
+    expect(
+      entries.every((entry) =>
+        ['es', 'en', 'x-default'].every((lang) =>
+          entry.includes(`hreflang="${lang}"`),
+        ),
+      ),
+    ).toBe(true)
   })
 
   it.each([

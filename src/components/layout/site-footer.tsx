@@ -3,7 +3,11 @@ import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 
 import { darkFocusRing } from '@/components/layout/focus-ring'
+import { LanguageSwitch } from '@/components/layout/language-switch'
 import { ChevronDownIcon, WaveMarkIcon } from '@/components/ui/icons'
+import { useMessages } from '@/i18n/locale-context'
+import { commonMessages } from '@/i18n/messages/common'
+import { layoutMessages } from '@/i18n/messages/layout'
 import { summarizeCoast } from '@/lib/coast-summary'
 
 type FooterMunicipality = {
@@ -26,31 +30,33 @@ type SiteFooterProps = {
 type SourceLink = {
   label: string
   // Shown only where the column fits it on one line
-  detail?: string
+  hasMinistryDetail?: boolean
   href: string
 }
 
-const SOURCES: readonly { fact: string; links: readonly SourceLink[] }[] = [
+type SourceFact = keyof (typeof layoutMessages)['es']['footer']['sourceFacts']
+
+const SOURCES: readonly { fact: SourceFact; links: readonly SourceLink[] }[] = [
   {
-    fact: 'Banderas del día',
+    fact: 'flags',
     links: [
       { label: '112 Región de Murcia', href: 'https://www.112rmurcia.es/' },
     ],
   },
   {
-    fact: 'Socorristas',
+    fact: 'lifeguards',
     links: [{ label: '112 (COPLA)', href: 'https://www.112rmurcia.es/' }],
   },
   {
-    fact: 'Bandera Azul',
+    fact: 'blueFlag',
     links: [{ label: 'ADEAC/FEE', href: 'https://www.banderaazul.org/' }],
   },
   {
-    fact: 'Calidad del agua',
+    fact: 'waterQuality',
     links: [
       {
         label: 'NÁYADE',
-        detail: ' (Ministerio de Sanidad)',
+        hasMinistryDetail: true,
         href: 'https://nayadeciudadano.sanidad.gob.es/',
       },
       {
@@ -60,14 +66,14 @@ const SOURCES: readonly { fact: string; links: readonly SourceLink[] }[] = [
     ],
   },
   {
-    fact: 'Previsión',
+    fact: 'forecast',
     links: [
       { label: 'AEMET', href: 'https://www.aemet.es/' },
       { label: 'Open-Meteo', href: 'https://open-meteo.com/' },
     ],
   },
   {
-    fact: 'Guía de playas',
+    fact: 'beachGuide',
     // Every guia-playas path on miteco.gob.es lands on its 404 page
     links: [
       {
@@ -99,11 +105,6 @@ function CountPill({ count }: { count: number }) {
     </span>
   )
 }
-
-// An aria-label, not sr-only spans: browsers add a space around out-of-flow
-// text, which would read "Cartagena , 69 playas"
-const countedName = (name: string, count: number) =>
-  `${name}, ${count} ${count === 1 ? 'playa' : 'playas'}`
 
 function IndexRow({ children }: { children: ReactNode }) {
   return <li className="mt-1">{children}</li>
@@ -148,6 +149,12 @@ export function SiteFooter({
   // oxlint-disable-next-line react/purity
   const currentYear = new Date().getFullYear()
   const { beachCount, municipalityCount } = summarizeCoast(municipalities)
+  const common = useMessages(commonMessages)
+  const { footer, nav } = useMessages(layoutMessages)
+  // An aria-label, not sr-only spans: browsers add a space around out-of-flow
+  // text, which would read "Cartagena , 69 playas"
+  const countedName = (name: string, count: number) =>
+    `${name}, ${common.beachCount(count)}`
 
   return (
     <footer className="bg-ocean-900 text-ocean-200">
@@ -160,12 +167,11 @@ export function SiteFooter({
               to="/"
             >
               <WaveMarkIcon className="h-6 w-6 shrink-0 text-ocean-400" />
-              Playas de Murcia
+              {common.siteName}
             </Link>
             {beachCount > 0 && (
               <p className="mt-1 max-w-xs text-sm leading-relaxed text-ocean-200 sm:mt-3">
-                {beachCount} playas y calas de los {municipalityCount}{' '}
-                municipios costeros de la Región de Murcia.
+                {footer.summary(beachCount, municipalityCount)}
               </p>
             )}
             <Link
@@ -173,34 +179,40 @@ export function SiteFooter({
               className={`mr-4 inline-flex min-h-11 items-center text-sm text-ocean-200 underline decoration-ocean-400 underline-offset-2 aria-[current=page]:font-semibold aria-[current=page]:text-white sm:mt-2 sm:min-h-6 ${linkBaseClass}`}
               to="/explorar"
             >
-              Todas las playas
+              {common.allBeaches}
             </Link>
             <Link
               activeOptions={{ exact: true, includeSearch: false }}
               className={`mr-4 inline-flex min-h-11 items-center text-sm text-ocean-200 underline decoration-ocean-400 underline-offset-2 aria-[current=page]:font-semibold aria-[current=page]:text-white sm:min-h-6 ${linkBaseClass}`}
               to="/gr-92"
             >
-              Sendero GR-92
+              {footer.gr92}
             </Link>
             <Link
               activeOptions={{ exact: true, includeSearch: false }}
               className={`mr-4 inline-flex min-h-11 items-center text-sm text-ocean-200 underline decoration-ocean-400 underline-offset-2 aria-[current=page]:font-semibold aria-[current=page]:text-white sm:min-h-6 ${linkBaseClass}`}
               to="/cuando-ir"
             >
-              Cuándo ir
+              {nav.whenToGo}
             </Link>
             <Link
               activeOptions={{ exact: true, includeSearch: false }}
               className={`inline-flex min-h-11 items-center text-sm text-ocean-200 underline decoration-ocean-400 underline-offset-2 aria-[current=page]:font-semibold aria-[current=page]:text-white sm:min-h-6 ${linkBaseClass}`}
               to="/donde-alojarse"
             >
-              Dónde alojarse
+              {nav.whereToStay}
             </Link>
+            <div>
+              <LanguageSwitch
+                className={`inline-flex min-h-11 items-center text-sm text-ocean-200 underline decoration-ocean-400 underline-offset-2 sm:min-h-6 ${linkBaseClass}`}
+                variant="full"
+              />
+            </div>
           </div>
 
           <FooterLinkGroup
             id="footer-municipios"
-            label="Municipios, por orden alfabético"
+            label={footer.municipalitiesHeading}
           >
             {municipalities.map((m) => (
               <li key={m.slug}>
@@ -222,14 +234,14 @@ export function SiteFooter({
                 className={indexRowClass}
                 to="/municipios"
               >
-                Todos los municipios
+                {footer.allMunicipalities}
               </Link>
             </IndexRow>
           </FooterLinkGroup>
 
           <FooterLinkGroup
             id="footer-colecciones"
-            label="Colecciones destacadas"
+            label={footer.collectionsHeading}
           >
             {characteristics.map((c) => (
               <li key={c.href}>
@@ -251,7 +263,7 @@ export function SiteFooter({
                 className={indexRowClass}
                 to="/colecciones"
               >
-                Todas las colecciones
+                {footer.allCollections}
               </Link>
             </IndexRow>
           </FooterLinkGroup>
@@ -259,7 +271,7 @@ export function SiteFooter({
 
         <div className="mt-4 text-sm sm:mt-10 sm:border-t sm:border-ocean-800 sm:pt-6">
           <p className={`mb-1 sm:mb-3 ${eyebrowClass}`} id="footer-fuentes">
-            Fuentes
+            {footer.sources}
           </p>
           <dl aria-labelledby="footer-fuentes" className={columnsClass}>
             {SOURCES.map(({ fact, links }) => (
@@ -268,12 +280,12 @@ export function SiteFooter({
               // overflowing the page
               <div key={fact} className="flex flex-wrap gap-x-2">
                 <dt className="flex min-h-11 shrink-0 basis-[7.5rem] items-center sm:min-h-7">
-                  {fact}:
+                  {footer.sourceFacts[fact]}:
                 </dt>
                 <dd className="flex min-w-0 flex-1 basis-24 flex-wrap items-center gap-x-1">
-                  {links.map(({ label, detail, href }, index) => (
+                  {links.map(({ label, hasMinistryDetail, href }, index) => (
                     <span key={href} className="inline-flex items-center gap-1">
-                      {index > 0 && <span>y</span>}
+                      {index > 0 && <span>{footer.and}</span>}
                       <a
                         className={`inline-flex min-h-11 items-center whitespace-nowrap underline decoration-ocean-400 underline-offset-2 sm:min-h-7 ${linkBaseClass}`}
                         href={href}
@@ -282,8 +294,10 @@ export function SiteFooter({
                       >
                         <span>
                           {label}
-                          {detail && (
-                            <span className="hidden xl:inline">{detail}</span>
+                          {hasMinistryDetail && (
+                            <span className="hidden xl:inline">
+                              {footer.healthMinistry}
+                            </span>
                           )}
                         </span>
                       </a>
@@ -294,10 +308,10 @@ export function SiteFooter({
             ))}
           </dl>
           <div className="mt-4 border-t border-ocean-800 pt-4 sm:mt-6 sm:pt-6">
-            <p className="text-ocean-100">
-              Proyecto personal, sin publicidad ni fines comerciales.
+            <p className="text-ocean-100">{footer.disclaimer}</p>
+            <p className="mt-1">
+              &copy; {currentYear} {common.siteName}
             </p>
-            <p className="mt-1">&copy; {currentYear} Playas de Murcia</p>
           </div>
         </div>
       </div>

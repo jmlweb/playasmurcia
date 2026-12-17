@@ -37,12 +37,22 @@ export const SEA_MAR_MENOR = 1
 
 // ---------------------------------------------------------------------------
 
+export type CollectionCopy = {
+  slug: string
+  title: string
+  /** One line of at most 60 characters: cards clamp it to two lines */
+  description: string
+  metaDescription: string
+}
+
 export type Collection = {
   slug: string
   title: string
   /** One line of at most 60 characters: cards clamp it to two lines */
   description: string
   metaDescription: string
+  /** English copy; its `slug` is the public one under `/en/collections/` */
+  en: CollectionCopy
   /**
    * Beach code pinned by hand as the cover, for collections where the
    * automatic pick breaks the photo rule (daylight, water and sand visible)
@@ -58,6 +68,13 @@ export const seaCollections: Collection[] = [
     description: 'Mar abierto: calas, acantilados y playas largas con oleaje.',
     metaDescription:
       'Playas del Mediterráneo en Murcia. Calas, acantilados y aguas cristalinas en la Costa Cálida.',
+    en: {
+      slug: 'mediterranean-sea',
+      title: 'Mediterranean Sea',
+      description: 'Open sea: coves, cliffs and long beaches with waves.',
+      metaDescription:
+        'Mediterranean beaches in Murcia. Coves, cliffs and clear water on the Costa Cálida.',
+    },
     // Playa de Calblanque
     coverBeachCode: '590',
     filterFn: (b) => b.sea === SEA_MEDITERRANEO,
@@ -68,6 +85,13 @@ export const seaCollections: Collection[] = [
     description: 'Laguna salada de agua cálida, poco profunda y sin oleaje.',
     metaDescription:
       'Playas del Mar Menor en Murcia. Aguas cálidas y tranquilas, ideales para familias.',
+    en: {
+      slug: 'mar-menor',
+      title: 'Mar Menor',
+      description: 'A warm, shallow saltwater lagoon with no waves.',
+      metaDescription:
+        'Mar Menor beaches in Murcia. Warm, calm water that suits families.',
+    },
     filterFn: (b) => b.sea === SEA_MAR_MENOR,
   },
 ]
@@ -79,6 +103,13 @@ export const collections: Collection[] = [
     description: 'Calas aisladas o salvajes, lejos de paseos y urbanizaciones.',
     metaDescription:
       'Calas escondidas y secretas en Murcia. Descubre rincones naturales aislados en la Costa Cálida.',
+    en: {
+      slug: 'hidden-coves',
+      title: 'Hidden coves',
+      description: 'Remote or wild coves, far from promenades and resorts.',
+      metaDescription:
+        'Hidden and secret coves in Murcia. Find remote natural spots on the Costa Cálida.',
+    },
     filterFn: (b) => {
       const tags = b.tags ?? []
       return (
@@ -93,6 +124,13 @@ export const collections: Collection[] = [
     description: 'Aguas tranquilas, socorrista y baño seguro para niños.',
     metaDescription:
       'Mejores playas familiares en Murcia. Aguas tranquilas, arena fina y servicios para toda la familia.',
+    en: {
+      slug: 'family-beaches',
+      title: 'Family beaches',
+      description: 'Calm water, lifeguards and safe bathing for children.',
+      metaDescription:
+        'The best family beaches in Murcia. Calm water, fine sand and services for the whole family.',
+    },
     filterFn: (b) => {
       const tags = b.tags ?? []
       return (
@@ -109,6 +147,13 @@ export const collections: Collection[] = [
     description: 'Playas caninas oficiales, donde los perros pueden bañarse.',
     metaDescription:
       'Playas para perros en Murcia. Encuentra las playas caninas oficiales de la Costa Cálida.',
+    en: {
+      slug: 'dog-beaches',
+      title: 'Dog beaches',
+      description: 'Official dog beaches, where dogs are allowed to swim.',
+      metaDescription:
+        'Dog beaches in Murcia. Find the official dog-friendly beaches of the Costa Cálida.',
+    },
     // Playa La Calera
     coverBeachCode: '524',
     filterFn: (b) => b.dogFriendly,
@@ -119,6 +164,13 @@ export const collections: Collection[] = [
     description: 'Playas nudistas y de práctica libre de la Región de Murcia.',
     metaDescription:
       'Playas nudistas en Murcia. Descubre las playas naturistas de la Costa Cálida.',
+    en: {
+      slug: 'nudist-beaches',
+      title: 'Nudist beaches',
+      description: 'Nudist and clothing-optional beaches in the Murcia region.',
+      metaDescription:
+        'Nudist beaches in Murcia. Find the naturist beaches of the Costa Cálida.',
+    },
     filterFn: (b) => b.nudist,
   },
   {
@@ -127,6 +179,14 @@ export const collections: Collection[] = [
     description: 'Playas con chiringuito o restaurante a pie de arena.',
     metaDescription:
       'Playas con chiringuito en Murcia. Come y bebe frente al mar en la Costa Cálida.',
+    en: {
+      slug: 'beach-bars',
+      title: 'With a beach bar',
+      description:
+        'Beaches with a chiringuito or restaurant right on the sand.',
+      metaDescription:
+        'Beaches with a beach bar in Murcia. Eat and drink by the sea on the Costa Cálida.',
+    },
     filterFn: (b) => b.services.includes(SERVICE_CHIRINGUITO),
   },
   {
@@ -135,6 +195,13 @@ export const collections: Collection[] = [
     description: 'Certificadas por calidad del agua, servicios y gestión.',
     metaDescription:
       'Playas Bandera Azul en Murcia. Las playas con mejor calidad certificada de la Costa Cálida.',
+    en: {
+      slug: 'blue-flag',
+      title: 'Blue Flag',
+      description: 'Certified for water quality, services and management.',
+      metaDescription:
+        'Blue Flag beaches in Murcia. The beaches with the best certified quality on the Costa Cálida.',
+    },
     filterFn: (b) => b.certifications?.includes('blue-flag') ?? false,
   },
   {
@@ -143,6 +210,13 @@ export const collections: Collection[] = [
     description: 'Playas y calas con fondos para ver con gafas y tubo.',
     metaDescription:
       'Mejores playas para snorkel en Murcia. Fondos marinos y aguas cristalinas en la Costa Cálida.',
+    en: {
+      slug: 'snorkelling',
+      title: 'For snorkelling',
+      description: 'Beaches and coves with seabeds worth a mask and snorkel.',
+      metaDescription:
+        'The best snorkelling beaches in Murcia. Seabeds and clear water on the Costa Cálida.',
+    },
     filterFn: (b) => {
       const tags = b.tags ?? []
       return (
@@ -161,6 +235,13 @@ export const collections: Collection[] = [
     description: 'Playas para vela, windsurf, kitesurf y buceo.',
     metaDescription:
       'Deportes acuáticos en playas de Murcia. Vela, windsurf, kitesurf y buceo.',
+    en: {
+      slug: 'water-sports',
+      title: 'Water sports',
+      description: 'Beaches for sailing, windsurfing, kitesurfing and diving.',
+      metaDescription:
+        'Water sports on the beaches of Murcia. Sailing, windsurfing, kitesurfing and diving.',
+    },
     // Playa Cala de Leño
     coverBeachCode: '642',
     filterFn: (b) =>
@@ -177,6 +258,13 @@ export const collections: Collection[] = [
     description: 'Playas orientadas al oeste, con el sol poniéndose en el mar.',
     metaDescription:
       'Mejores atardeceres en playas de Murcia. Puestas de sol impresionantes en la Costa Cálida.',
+    en: {
+      slug: 'best-sunsets',
+      title: 'Best sunsets',
+      description: 'West-facing beaches where the sun sets over the sea.',
+      metaDescription:
+        'The best sunsets on the beaches of Murcia. Striking sunsets on the Costa Cálida.',
+    },
     filterFn: (b) => {
       const tags = b.tags ?? []
       return (
@@ -192,6 +280,13 @@ export const collections: Collection[] = [
     description: 'Playas que no se llenan ni en pleno verano.',
     metaDescription:
       'Playas tranquilas y poco masificadas en Murcia. Encuentra tu rincón de paz en la Costa Cálida.',
+    en: {
+      slug: 'quiet-beaches',
+      title: 'Uncrowded beaches',
+      description: 'Beaches that do not fill up even in high summer.',
+      metaDescription:
+        'Quiet, uncrowded beaches in Murcia. Find your own peaceful spot on the Costa Cálida.',
+    },
     filterFn: (b) => b.occupancyLevel === 'low',
   },
   {
@@ -200,6 +295,14 @@ export const collections: Collection[] = [
     description: 'Con rampas, pasarelas, sillas anfibias o baño asistido.',
     metaDescription:
       'Playas accesibles en Murcia. Rampas, pasarelas y servicios adaptados en la Costa Cálida.',
+    en: {
+      slug: 'accessible-beaches',
+      title: 'Accessible beaches',
+      description:
+        'With ramps, walkways, amphibious chairs or assisted bathing.',
+      metaDescription:
+        'Accessible beaches in Murcia. Ramps, walkways and adapted services on the Costa Cálida.',
+    },
     filterFn: (b) => {
       const tags = b.tags ?? []
       return (
@@ -215,6 +318,13 @@ export const collections: Collection[] = [
     description: 'Las playas más fotografiadas de la Región de Murcia.',
     metaDescription:
       'Playas más bonitas y fotogénicas de Murcia. Paisajes espectaculares en la Costa Cálida.',
+    en: {
+      slug: 'photogenic-beaches',
+      title: 'Photogenic beaches',
+      description: 'The most photographed beaches in the Region of Murcia.',
+      metaDescription:
+        'The most beautiful and photogenic beaches in Murcia. Spectacular scenery on the Costa Cálida.',
+    },
     filterFn: (b) => {
       const tags = b.tags ?? []
       return tags.includes(TAG_FOTOGENICA)

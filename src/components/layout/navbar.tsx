@@ -8,26 +8,48 @@ import { flushSync } from 'react-dom'
 import type { NavData } from '@/lib/nav-builders'
 
 import { darkFocusRing } from '@/components/layout/focus-ring'
+import { LanguageSwitch } from '@/components/layout/language-switch'
 import { ChevronDownIcon, WaveMarkIcon } from '@/components/ui/icons'
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { commonMessages } from '@/i18n/messages/common'
+import { layoutMessages } from '@/i18n/messages/layout'
+import { localizeHref } from '@/i18n/paths'
+
+type NavLabels = (typeof layoutMessages)['es']['nav']
 
 const simpleNavLinks = [
   {
     to: '/explorar' as const,
-    label: 'Todas las playas',
+    label: 'allBeaches',
     section: ['/explorar', '/playas'],
   },
-  { to: '/municipios' as const, label: 'Municipios', section: ['/municipios'] },
-]
+  {
+    to: '/municipios' as const,
+    label: 'municipalities',
+    section: ['/municipios'],
+  },
+] as const
+
+function useSimpleNavLabel(): (
+  label: (typeof simpleNavLinks)[number]['label'],
+) => string {
+  const common = useMessages(commonMessages)
+  const { nav } = useMessages(layoutMessages)
+  return (label) => (label === 'allBeaches' ? common.allBeaches : nav[label])
+}
 
 const isInSection = (pathname: string, section: readonly string[]) =>
   section.some((root) => pathname === root || pathname.startsWith(`${root}/`))
 
 const collectionsSection = ['/colecciones']
 
-const guideLinks = [
-  { to: '/cuando-ir' as const, label: 'Cuándo ir' },
-  { to: '/donde-alojarse' as const, label: 'Dónde alojarse' },
-  { to: '/gr-92' as const, label: 'GR-92, el sendero de la costa' },
+const guideLinks: readonly {
+  to: '/cuando-ir' | '/donde-alojarse' | '/gr-92'
+  label: keyof NavLabels
+}[] = [
+  { to: '/cuando-ir', label: 'whenToGo' },
+  { to: '/donde-alojarse', label: 'whereToStay' },
+  { to: '/gr-92', label: 'gr92' },
 ]
 const guidesSection = guideLinks.map(({ to }) => to)
 
@@ -51,7 +73,10 @@ const isPlainClick = (event: MouseEvent) =>
   !event.altKey
 
 // Read as "43 playas" / "1 playa"; the pill still shows the bare number
-const beachCountUnit = (count: number) => (count === 1 ? ' playa' : ' playas')
+const useBeachCountUnit = () => {
+  const { beachUnit } = useMessages(commonMessages)
+  return (count: number) => ` ${beachUnit(count)}`
+}
 
 // Inactive items reserve the active underline's space, so the text never moves
 const navItemUnderline = (active: boolean) =>
@@ -155,6 +180,8 @@ function NavDropdown({
 
 function CollectionsPopoverItems({ navData }: { navData: NavData }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const beachCountUnit = useBeachCountUnit()
+  const { nav } = useMessages(layoutMessages)
 
   return (
     <>
@@ -185,7 +212,7 @@ function CollectionsPopoverItems({ navData }: { navData: NavData }) {
           className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-ocean-200 transition-colors hover:bg-ocean-700 hover:text-white focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-800 focus-visible:outline-none pointer-coarse:min-h-11"
           to="/colecciones"
         >
-          Ver todas →
+          {nav.seeAll}
         </Link>
       </div>
     </>
@@ -194,6 +221,7 @@ function CollectionsPopoverItems({ navData }: { navData: NavData }) {
 
 function GuidesPopoverItems() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const { nav } = useMessages(layoutMessages)
 
   return (
     <ul className="space-y-1">
@@ -206,7 +234,7 @@ function GuidesPopoverItems() {
               className={popoverItemClass(active)}
               to={to}
             >
-              {label}
+              {nav[label]}
             </Link>
           </li>
         )
@@ -258,6 +286,8 @@ function CollectionsMobileItems({
   onNavigate: () => void
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const beachCountUnit = useBeachCountUnit()
+  const { nav } = useMessages(layoutMessages)
 
   return (
     <>
@@ -286,7 +316,7 @@ function CollectionsMobileItems({
         to="/colecciones"
         onClick={onNavigate}
       >
-        Ver todas →
+        {nav.seeAll}
       </Link>
     </>
   )
@@ -294,6 +324,7 @@ function CollectionsMobileItems({
 
 function GuidesMobileItems({ onNavigate }: { onNavigate: () => void }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const { nav } = useMessages(layoutMessages)
 
   return (
     <>
@@ -307,7 +338,7 @@ function GuidesMobileItems({ onNavigate }: { onNavigate: () => void }) {
             to={to}
             onClick={onNavigate}
           >
-            {label}
+            {nav[label]}
           </Link>
         )
       })}
@@ -323,6 +354,7 @@ function TodayLink({
   onNavigate: () => void
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const { nav } = useMessages(layoutMessages)
 
   return (
     <Link
@@ -338,7 +370,7 @@ function TodayLink({
         document.getElementById('hoy')?.scrollIntoView()
       }}
     >
-      Hoy
+      {nav.today}
     </Link>
   )
 }
@@ -347,6 +379,10 @@ export function Navbar({ navData }: { navData: NavData }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const locale = useLocale()
+  const common = useMessages(commonMessages)
+  const { nav } = useMessages(layoutMessages)
+  const simpleNavLabel = useSimpleNavLabel()
   const navigate = useNavigate()
   const closeMenu = () => {
     setMobileOpen(false)
@@ -394,7 +430,7 @@ export function Navbar({ navData }: { navData: NavData }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-nav sm:bg-nav/95 sm:backdrop-blur-md">
-      <nav aria-label="Principal">
+      <nav aria-label={nav.main}>
         <div className="mx-auto flex max-w-7xl items-center px-4 py-3.5 sm:px-6 sm:py-4 lg:px-8">
           <Link
             className={`flex items-center gap-2 text-base font-bold tracking-tight text-white transition-opacity hover:opacity-80 sm:text-lg ${darkFocusRing}`}
@@ -404,7 +440,7 @@ export function Navbar({ navData }: { navData: NavData }) {
             <WaveMarkIcon className="h-6 w-6 shrink-0 text-ocean-400" />
             {/* Five links do not fit beside the name between sm and md */}
             <span className="whitespace-nowrap sm:max-md:sr-only">
-              Playas de Murcia
+              {common.siteName}
             </span>
           </Link>
           <div className="ml-auto hidden items-center gap-4 whitespace-nowrap sm:flex md:gap-6">
@@ -422,23 +458,28 @@ export function Navbar({ navData }: { navData: NavData }) {
                   className={`inline-flex items-center text-sm font-medium transition-colors ${active ? 'text-white' : 'text-ocean-200 hover:text-white focus-visible:text-white'} ${touchNavTarget} ${darkFocusRing}`}
                   to={to}
                 >
-                  <span className={navItemUnderline(active)}>{label}</span>
+                  <span className={navItemUnderline(active)}>
+                    {simpleNavLabel(label)}
+                  </span>
                 </Link>
               )
             })}
-            <NavDropdown label="Colecciones" section={collectionsSection}>
+            <NavDropdown label={nav.collections} section={collectionsSection}>
               <CollectionsPopoverItems navData={navData} />
             </NavDropdown>
-            <NavDropdown label="Guías" section={guidesSection}>
+            <NavDropdown label={nav.guides} section={guidesSection}>
               <GuidesPopoverItems />
             </NavDropdown>
+            <LanguageSwitch
+              className={`inline-flex items-center text-sm font-medium text-ocean-200 transition-colors hover:text-white focus-visible:text-white ${navItemUnderline(false)} ${touchNavTarget} ${darkFocusRing}`}
+            />
           </div>
           {/* A plain anchor, not a router Link: the router would mark it current
               on /explorar next to "Todas las playas", and ignores the hash */}
           <a
-            aria-label="Buscar playas"
+            aria-label={nav.searchBeaches}
             className={`ml-auto flex h-11 w-11 items-center justify-center rounded-md text-ocean-200 transition-colors hover:text-white focus-visible:text-white sm:ml-5 sm:h-7 sm:w-7 ${touchSearchTarget} ${darkFocusRing}`}
-            href="/explorar#buscar"
+            href={localizeHref('/explorar#buscar', locale)}
             onClick={(event) => {
               if (!isPlainClick(event)) return
               event.preventDefault()
@@ -476,7 +517,7 @@ export function Navbar({ navData }: { navData: NavData }) {
             ref={menuButtonRef}
             aria-controls="mobile-menu"
             aria-expanded={mobileOpen}
-            aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-label={mobileOpen ? nav.closeMenu : nav.openMenu}
             className={`rounded-lg p-2.5 text-ocean-200 hover:text-white sm:hidden ${darkFocusRing}`}
             type="button"
             onClick={() => {
@@ -538,19 +579,27 @@ export function Navbar({ navData }: { navData: NavData }) {
                   to={to}
                   onClick={closeMenu}
                 >
-                  {label}
+                  {simpleNavLabel(label)}
                 </Link>
               )
             })}
-            <MobileDropdown label="Colecciones" section={collectionsSection}>
+            <MobileDropdown
+              label={nav.collections}
+              section={collectionsSection}
+            >
               <CollectionsMobileItems
                 navData={navData}
                 onNavigate={closeMenu}
               />
             </MobileDropdown>
-            <MobileDropdown label="Guías" section={guidesSection}>
+            <MobileDropdown label={nav.guides} section={guidesSection}>
               <GuidesMobileItems onNavigate={closeMenu} />
             </MobileDropdown>
+            <LanguageSwitch
+              className={`flex min-h-11 items-center text-base font-medium text-ocean-200 transition-colors hover:text-white ${darkFocusRing}`}
+              variant="full"
+              onNavigate={closeMenu}
+            />
           </div>
         )}
       </nav>

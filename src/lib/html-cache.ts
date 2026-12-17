@@ -1,3 +1,4 @@
+import { delocalizePath } from '@/i18n/paths'
 import {
   validateListingSearch,
   validateMunicipalitySearch,
@@ -61,9 +62,14 @@ const SEARCH_KEYS_BY_ROUTE: readonly RouteSearchKeys[] = [
 
 const NO_SEARCH_KEYS: ReadonlySet<string> = new Set()
 
-const searchKeysForPath = (pathname: string): ReadonlySet<string> =>
-  SEARCH_KEYS_BY_ROUTE.find(({ pattern }) => pattern.test(pathname))
-    ?.searchKeys ?? NO_SEARCH_KEYS
+// Patterns are internal route paths, so an English URL is read back first
+const searchKeysForPath = (pathname: string): ReadonlySet<string> => {
+  const { path } = delocalizePath(pathname)
+  return (
+    SEARCH_KEYS_BY_ROUTE.find(({ pattern }) => pattern.test(path))
+      ?.searchKeys ?? NO_SEARCH_KEYS
+  )
+}
 
 /**
  * Keeps only the parameters the route validates, sorted by name. Unknown ones

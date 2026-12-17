@@ -21,7 +21,7 @@ import { Pagination } from '@/features/listing/pagination'
 import { ResultsSummary } from '@/features/listing/results-summary'
 import { SortSelect } from '@/features/listing/sort-select'
 import { photoFirst, sortBeaches } from '@/lib/beach-filters'
-import { canonicalLink, ogUrlMeta } from '@/lib/canonical'
+import { pageLinks, pageUrlMeta } from '@/lib/canonical'
 import { pickCollectionHeroPicture } from '@/lib/collection-covers'
 import {
   allCollections,
@@ -93,7 +93,7 @@ export const Route = createFileRoute('/colecciones/$slug')({
     if (!data) throw notFound()
     return data
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, match }) => {
     if (!loaderData) {
       return { meta: [{ title: 'Colección no encontrada' }] }
     }
@@ -106,9 +106,15 @@ export const Route = createFileRoute('/colecciones/$slug')({
           name: 'description',
           content: loaderData.collection.metaDescription,
         },
-        ogUrlMeta(`/colecciones/${loaderData.collection.slug}`),
+        ...pageUrlMeta(
+          `/colecciones/${loaderData.collection.slug}`,
+          match.context.i18n.locale,
+        ),
       ],
-      links: [canonicalLink(`/colecciones/${loaderData.collection.slug}`)],
+      links: pageLinks(
+        `/colecciones/${loaderData.collection.slug}`,
+        match.context.i18n.locale,
+      ),
     }
   },
   component: CollectionPage,

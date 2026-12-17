@@ -19,6 +19,13 @@ vi.mock('@tanstack/react-router', () => ({
       {children}
     </a>
   ),
+  useRouterState: ({
+    select,
+  }: {
+    select: (state: {
+      location: { pathname: string; searchStr: string }
+    }) => string
+  }) => select({ location: { pathname: '/municipios', searchStr: '?page=2' } }),
 }))
 
 const municipalities = [
@@ -44,6 +51,15 @@ const renderFooter = (overrides = {}) =>
   )
 
 describe('SiteFooter', () => {
+  it('links the same page in English, keeping the query', () => {
+    render(<SiteFooter characteristics={[]} municipalities={municipalities} />)
+
+    const link = screen.getByRole('link', { name: 'English version' })
+    expect(link.getAttribute('href')).toBe('/en/municipalities?page=2')
+    expect(link.getAttribute('hreflang')).toBe('en')
+    expect(link.getAttribute('lang')).toBe('en')
+  })
+
   it('derives the colophon line from the municipality counts', () => {
     renderFooter()
 
