@@ -15,4 +15,4 @@ Run a complete UI design review of the site.
 
 3. Read `.claude/templates/ui-review.md` and execute the workflow described there (Phases 0-5).
 
-**Screenshots:** Use Playwright through the repo script only — `pnpm tsx scripts/screenshot.ts <path> --full-page` and the same with `--mobile --full-page` per page (`scripts/screenshot.ts` wraps `playwright` Chromium). Read the PNGs; do not treat `curl` or HTML alone as the visual audit.
+**Screenshots:** Use Playwright through the repo script only — `pnpm tsx scripts/screenshot.ts <path> --full-page --scroll` and the same with `--mobile --full-page --scroll` per page (`scripts/screenshot.ts` wraps `playwright` Chromium). Read the PNGs; do not treat `curl` or HTML alone as the visual audit.

@@ -1,6 +1,6 @@
 # UI Review Workflow
 
-**Before starting:** Read [AGENTS.md](../../AGENTS.md) — *Reports, UI reviews, and audits (mandatory for agents)*. There is no JSON registry; tasks link directly to markdown paths.
+**Before starting:** Read [AGENTS.md](../../AGENTS.md) — _Reports, UI reviews, and audits (mandatory for agents)_. Tasks link directly to markdown paths.
 
 ## Phase 0: Verify Server
 
@@ -19,15 +19,16 @@ All **visual evidence** for this workflow must come from **Playwright**, via the
 
 Read `src/routes/` to build a page inventory. Select **one representative URL per route type**:
 
-| Route Type | File | Example URL |
-|------------|------|-------------|
-| Homepage | `src/routes/index.tsx` | `/` |
-| Beach detail | `src/routes/playas/$slug.tsx` | Pick a beach with a photo |
-| Municipality list | `src/routes/municipios/index.tsx` (if it exists) | `/municipios` |
-| Municipality detail | `src/routes/municipios/$slug.tsx` | Pick one with multiple beaches |
-| Collection index | `src/routes/colecciones/index.tsx` | `/colecciones` |
-| Collection detail | `src/routes/colecciones/$slug.tsx` | Pick one |
-| Explorer | `src/routes/explorar/index.tsx` | `/explorar` |
+| Route Type          | File                                                                                | Example URL                    |
+| ------------------- | ----------------------------------------------------------------------------------- | ------------------------------ |
+| Homepage            | `src/routes/index.tsx`                                                              | `/`                            |
+| Beach detail        | `src/routes/playas/$slug.tsx`                                                       | Pick a beach with a photo      |
+| Municipality list   | `src/routes/municipios/index.tsx`                                                   | `/municipios`                  |
+| Municipality detail | `src/routes/municipios/$slug.tsx`                                                   | Pick one with multiple beaches |
+| Collection index    | `src/routes/colecciones/index.tsx`                                                  | `/colecciones`                 |
+| Collection detail   | `src/routes/colecciones/$slug.tsx`                                                  | Pick one                       |
+| Explorer            | `src/routes/explorar/index.tsx`                                                     | `/explorar`                    |
+| Guide landing       | `src/routes/cuando-ir.tsx`, `src/routes/donde-alojarse.tsx`, `src/routes/gr-92.tsx` | Pick one, e.g. `/cuando-ir`    |
 
 To pick dynamic slugs, query the database or read the data to find good examples (beaches with photos, municipalities with several beaches, etc.).
 
@@ -41,7 +42,7 @@ For each page in the list, sequentially:
 2. **Read `docs/ui-guidelines.md`** (first iteration only, then reference as needed)
 3. **Read `src/styles.css`** for theme tokens (first iteration only)
 4. **Fetch the rendered page** from localhost:3000 to see the actual HTML output
-5. **Take Playwright screenshots** via `scripts/screenshot.ts` (see *Screenshots: Playwright only* above). Required commands per page:
+5. **Take Playwright screenshots** via `scripts/screenshot.ts` (see _Screenshots: Playwright only_ above). Required commands per page:
    ```bash
    pnpm tsx scripts/screenshot.ts /path --out /tmp/ui-review-{page-name}.png --full-page --scroll
    pnpm tsx scripts/screenshot.ts /path --out /tmp/ui-review-{page-name}-mobile.png --mobile --full-page --scroll
@@ -100,6 +101,6 @@ End with:
 UI_REVIEW_COMPLETE
 Pages reviewed: N
 Issues found: X critical, Y important, Z refinement
-Tasks created: #NNN, #NNN, ...
+Tasks created: TSK-NNN, TSK-NNN, ...
 Guidelines updated: yes/no
 ```

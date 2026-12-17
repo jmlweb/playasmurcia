@@ -25,15 +25,15 @@ Project documentation is in `docs/`:
 - [Business Rules](./docs/business-rules.md) — Data processing logic
 - [Development](./docs/development.md) — Commands and workflow
 - [UI Guidelines](./docs/ui-guidelines.md) — Visual design, colors, typography, accessibility
-- **Reports & UI reviews** — See [Reports, UI reviews, and audits (mandatory for agents)](#reports-ui-reviews-and-audits-mandatory-for-agents) in this file (`reports/`).
+- **Reports & UI reviews** — See [Reports, UI reviews, and audits (mandatory for agents)](#reports-ui-reviews-and-audits-mandatory-for-agents) in this file (`.backlog/reports/`).
 
 ## Project state
 
 - **Branch**: `main` — every push deploys to production (www.playasmurcia.com) through `.github/workflows/ci.yml`
 - **Package manager**: **pnpm** only — see [docs/development.md](./docs/development.md) for setup.
-- **Data access**: Route loaders use async queries via `src/lib/db-data.ts` against Turso (libSQL). There is **no** runtime JSON loader in `src/lib/`; `data/*.json` is the **editorial source** — edit JSON, then migrate (see `docs/architecture.md` and `docs/development.md`). CI does **not** migrate Turso; run the production migration by hand before pushing.
+- **Data access**: Route loaders use async queries via the modules in `src/lib/db-data/` against Turso (libSQL). There is **no** runtime JSON loader in `src/lib/`; `data/*.json` is the **editorial source** — edit JSON, then migrate (see `docs/architecture.md` and `docs/development.md`). CI does **not** migrate Turso; run the production migration by hand before pushing.
 - **Local DB**: `local.db` is created locally (not committed); use Drizzle push + migration script as documented.
-- **Next steps**: [.backlog/tasks/index.md](./.backlog/tasks/index.md) for the backlog; [.backlog/reports/complete/RPT-013-product-parity-and-feature-status.md](./.backlog/reports/complete/RPT-013-product-parity-and-feature-status.md) for product parity vs `main`.
+- **Next steps**: [.backlog/tasks/index.md](./.backlog/tasks/index.md) for the backlog.
 
 ## Task management
 
@@ -47,11 +47,11 @@ Tasks, ideas, reports and learnings live in `.backlog/`, managed by the **flowst
 
 ### Reports, UI reviews, and audits (mandatory for agents)
 
-**AI agents must read and follow this subsection** before creating, moving, or linking any UI review directive, standalone report, or data audit. Traceability is **task files + paths**; there is no JSON registry.
+**AI agents must read and follow this subsection** before creating, moving, or linking any UI review directive, standalone report, or data audit. Traceability is **task files + paths**.
 
 **Required behavior**
 
-1. **`/ui-review`**: Run the workflow in [`.claude/templates/ui-review.md`](./.claude/templates/ui-review.md) under the role in [`.claude/agents/ui-designer.md`](./.claude/agents/ui-designer.md). **Visual audit evidence** must use **Playwright** via `pnpm tsx scripts/screenshot.ts` (desktop + `--mobile`, both `--full-page` per page) — see the template’s _Screenshots: Playwright only_ section. File directives with `/flowstate:report` (they land in `.backlog/reports/pending/`); after creating backlog tasks, triage them (`flowstate report-move RPT-NNN --status triaged --task-id TSK-NNN`) and link each new task to the final path in `.backlog/reports/complete/`.
+1. **`/ui-review`**: Run the workflow in [`.claude/templates/ui-review.md`](./.claude/templates/ui-review.md) under the role in [`.claude/agents/ui-designer.md`](./.claude/agents/ui-designer.md). **Visual audit evidence** must use **Playwright** via `pnpm tsx scripts/screenshot.ts` (desktop + `--mobile`, both `--full-page --scroll` per page) — see the template’s _Screenshots: Playwright only_ section. File directives with `/flowstate:report` (they land in `.backlog/reports/pending/`); after creating backlog tasks, triage them (`flowstate report-move RPT-NNN --status triaged --task-id TSK-NNN`) and link each new task to the final path in `.backlog/reports/complete/`.
 2. **Other reports** (QA findings, audits): use `/flowstate:report`; when tasks reference the report, triage it and put the repo-relative path in the task body.
 3. **Moves/renames**: Search the repo for the old path and update the tasks and docs that linked to it.
 4. **Guidelines**: UI work still defers to [`docs/ui-guidelines.md`](./docs/ui-guidelines.md); propose updates per the UI review template Phase 4 when appropriate.
@@ -60,20 +60,20 @@ Tasks, ideas, reports and learnings live in `.backlog/`, managed by the **flowst
 
 Workflow commands come from the flowstate plugin (usable in any agent tool that loads it):
 
-| Command                      | Description                                  |
-| ---------------------------- | -------------------------------------------- |
-| `/flowstate:add-task`        | Groom and add a new task to the backlog      |
-| `/flowstate:start-task`      | Move a task to active                        |
-| `/flowstate:complete-task`   | Verify criteria, move a task to complete     |
-| `/flowstate:block-task`      | Block or unblock a task                      |
-| `/flowstate:check-task`      | Verify task status matches the code          |
-| `/flowstate:next-task`       | Suggest the next priority task               |
-| `/flowstate:overview`        | Show backlog stats and health                |
-| `/flowstate:log-progress`    | Record session progress on a task            |
-| `/flowstate:add-learning`    | Document a development insight               |
-| `/flowstate:report`          | File a bug, finding, improvement or security report |
-| `/flowstate:idea`            | Plan an implementation before coding         |
-| `/flowstate:parallel`        | Run independent tasks in parallel worktrees  |
+| Command                    | Description                                         |
+| -------------------------- | --------------------------------------------------- |
+| `/flowstate:add-task`      | Groom and add a new task to the backlog             |
+| `/flowstate:start-task`    | Move a task to active                               |
+| `/flowstate:complete-task` | Verify criteria, move a task to complete            |
+| `/flowstate:block-task`    | Block or unblock a task                             |
+| `/flowstate:check-task`    | Verify task status matches the code                 |
+| `/flowstate:next-task`     | Suggest the next priority task                      |
+| `/flowstate:overview`      | Show backlog stats and health                       |
+| `/flowstate:log-progress`  | Record session progress on a task                   |
+| `/flowstate:add-learning`  | Document a development insight                      |
+| `/flowstate:report`        | File a bug, finding, improvement or security report |
+| `/flowstate:idea`          | Plan an implementation before coding                |
+| `/flowstate:parallel`      | Run independent tasks in parallel worktrees         |
 
 Project-specific (`.claude/commands/`):
 
@@ -100,11 +100,11 @@ See [docs/development.md](./docs/development.md) for full environment setup, tro
 
 ## Complexity routing
 
-| Scope                                                | Approach                                |
-| ---------------------------------------------------- | --------------------------------------- |
-| Single-file, obvious change                          | Implement directly                      |
-| 2-5 files, multiple valid approaches                 | Use Plan mode (`EnterPlanMode`)         |
-| 6+ files or multi-domain (frontend + backend + data) | Use `/do-task` with agent orchestration |
+| Scope                                                | Approach                                                                           |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Single-file, obvious change                          | Implement directly                                                                 |
+| 2-5 files, multiple valid approaches                 | Use Plan mode (`EnterPlanMode`)                                                    |
+| 6+ files or multi-domain (frontend + backend + data) | Plan mode first; split into parallel subagents only where the parts share no files |
 
 ## Verification before completing any task
 
@@ -126,16 +126,9 @@ All three must pass before a task can be marked complete:
 
 ## Agent orchestration
 
-When implementing features (e.g. via a global `/do-task` skill), prefer this workflow:
-
-| Role               | Responsibility                                                 |
-| ------------------ | -------------------------------------------------------------- |
-| Explore            | Understand codebase structure before implementation            |
-| Plan               | Design approach for complex features                           |
-| frontend-developer | Implement UI + unit/integration tests for that code            |
-| backend-developer  | Implement APIs + unit/integration tests for that code          |
-| qa-engineer        | Verify coverage; E2E when infrastructure exists; quality audit |
-| code-reviewer      | Final review before merge                                      |
+Implement features in the main session. Delegate where a separate context pays off:
+`Explore` for a broad codebase search, `qa-engineer` to audit coverage and add E2E tests
+once a feature is finished, and `code-reviewer` for a final review before merge.
 
 **Testing**
 
