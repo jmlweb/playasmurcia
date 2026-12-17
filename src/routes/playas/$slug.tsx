@@ -27,6 +27,10 @@ import { ProtectedAreasNotice } from '@/features/beaches/protected-areas-notice'
 import { ServicesGrid } from '@/features/beaches/services-grid'
 import { SmokeFreeNotice } from '@/features/beaches/smoke-free-notice'
 import { TagsSection } from '@/features/beaches/tags-section'
+import { type Locale, toLocale } from '@/i18n/locale'
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { beachMessages } from '@/i18n/messages/beach'
+import { commonMessages } from '@/i18n/messages/common'
 import { getAccessibilitySheet } from '@/lib/accessibility'
 import { listedActivityIndices } from '@/lib/activities'
 import {
@@ -57,13 +61,14 @@ const fetchRenamedBeachSlug = createServerFn({ method: 'GET' })
   })
 
 const fetchBeachData = createServerFn({ method: 'GET' })
-  .validator((data: { slug: string }) => {
+  .validator((data: { slug: string; locale: Locale }) => {
     if (typeof data.slug !== 'string' || !data.slug.trim()) {
       throw new Error('Invalid slug')
     }
-    return { slug: data.slug.trim() }
+    return { slug: data.slug.trim(), locale: toLocale(data.locale) }
   })
   .handler(async ({ data }) => {
+    const { locale } = data
     const {
       beachToSlug: toSlug,
       getBeachBySlug,
@@ -74,6 +79,13 @@ const fetchBeachData = createServerFn({ method: 'GET' })
       getNearbyBeaches,
       getMunicipalityMap,
     } = await import('@/lib/db-data/beach-queries')
+    const {
+      localizeActivities,
+      localizeBeach,
+      localizeBeaches,
+      localizeServices,
+      localizeTags,
+    } = await import('@/lib/db-data/localize')
     const beach = await getBeachBySlug(data.slug)
     if (!beach) return null
 
@@ -93,44 +105,52 @@ const fetchBeachData = createServerFn({ method: 'GET' })
       getMunicipalityMap(),
     ])
 
-    const nearbyItems = nearbyBeaches.map((nearbyBeach) => {
-      const nearbyMunicipality = municipalityMap.get(
-        nearbyBeach.municipality,
-      ) ?? { name: '', id: '' }
-      return {
-        beach: nearbyBeach,
-        municipality: nearbyMunicipality,
-        slug: toSlug(nearbyBeach),
-      }
-    })
+    const nearbyItems = localizeBeaches(nearbyBeaches, locale).map(
+      (nearbyBeach) => {
+        const nearbyMunicipality = municipalityMap.get(
+          nearbyBeach.municipality,
+        ) ?? { name: '', id: '' }
+        return {
+          beach: nearbyBeach,
+          municipality: nearbyMunicipality,
+          slug: toSlug(nearbyBeach),
+        }
+      },
+    )
 
-    return { beach, municipality, services, activities, tags, nearbyItems }
+    return {
+      beach: localizeBeach(beach, locale),
+      municipality,
+      services: localizeServices(services, locale),
+      activities: localizeActivities(activities, locale),
+      tags: localizeTags(tags, locale),
+      nearbyItems,
+    }
   })
 
 function BeachErrorComponent({ reset }: ErrorComponentProps) {
+  const { page: messages } = useMessages(beachMessages)
+  const common = useMessages(commonMessages)
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-sand-50 px-4 text-center">
       <p className="mb-3 text-7xl font-normal text-ocean-700">!</p>
       <h1 className="mb-2 text-2xl font-normal text-gray-900">
-        No pudimos cargar esta playa
+        {messages.errorTitle}
       </h1>
-      <p className="mb-8 text-gray-500">
-        Ha ocurrido un error al cargar la información. Puedes intentarlo de
-        nuevo o explorar otras playas.
-      </p>
+      <p className="mb-8 text-gray-500">{messages.errorBody}</p>
       <div className="flex gap-3">
         <button
           className="rounded-full bg-ocean-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-ocean-700 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:outline-none"
           type="button"
           onClick={reset}
         >
-          Reintentar
+          {common.retry}
         </button>
         <Link
           className="rounded-full border border-gray-300 px-6 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
           to="/explorar"
         >
-          Todas las playas
+          {common.allBeaches}
         </Link>
       </div>
     </main>
@@ -139,8 +159,10 @@ function BeachErrorComponent({ reset }: ErrorComponentProps) {
 
 export const Route = createFileRoute('/playas/$slug')({
   notFoundComponent: NotFound,
-  loader: async ({ params }) => {
-    const data = await fetchBeachData({ data: { slug: params.slug } })
+  loader: async ({ params, context }) => {
+    const data = await fetchBeachData({
+      data: { slug: params.slug, locale: context.i18n.locale },
+    })
     if (!data) {
       const renamed = await fetchRenamedBeachSlug({
         data: { slug: params.slug },
@@ -158,13 +180,22 @@ export const Route = createFileRoute('/playas/$slug')({
   },
   errorComponent: BeachErrorComponent,
   head: ({ loaderData, match }) => {
+    const { locale } = match.context.i18n
+    const messages = beachMessages[locale].page
     if (!loaderData) {
-      return { meta: [{ title: 'Playa no encontrada' }] }
+      return { meta: [{ title: messages.notFoundTitle }] }
     }
     const { beach, municipality, services } = loaderData
     const slug = beachToSlug(beach)
+    const title = messages.documentTitle(beach.name)
 
-    const schema = generateBeachSchema(beach, municipality, services, slug)
+    const schema = generateBeachSchema(
+      beach,
+      municipality,
+      services,
+      slug,
+      locale,
+    )
     const description = getBeachSummary(beach.name, beach.description)
     const ogImage = beach.pictures?.[0]
       ? pictureUrl(
@@ -174,22 +205,22 @@ export const Route = createFileRoute('/playas/$slug')({
 
     return {
       meta: [
-        { title: `${beach.name} - Playas de Murcia` },
+        { title },
         { name: 'description', content: description },
         ...(beach.seoKeywords
           ? [{ name: 'keywords', content: beach.seoKeywords.join(', ') }]
           : []),
         { property: 'og:type', content: 'website' },
-        { property: 'og:title', content: `${beach.name} - Playas de Murcia` },
+        { property: 'og:title', content: title },
         { property: 'og:description', content: description },
         { property: 'og:image', content: ogImage },
         { name: 'twitter:card', content: 'summary_large_image' },
-        { name: 'twitter:title', content: `${beach.name} - Playas de Murcia` },
+        { name: 'twitter:title', content: title },
         { name: 'twitter:description', content: description },
         { name: 'twitter:image', content: ogImage },
-        ...pageUrlMeta(`/playas/${slug}`, match.context.i18n.locale),
+        ...pageUrlMeta(`/playas/${slug}`, locale),
       ],
-      links: pageLinks(`/playas/${slug}`, match.context.i18n.locale),
+      links: pageLinks(`/playas/${slug}`, locale),
       scripts: [
         {
           type: 'application/ld+json',
@@ -204,8 +235,10 @@ export const Route = createFileRoute('/playas/$slug')({
 function BeachPage() {
   const { beach, municipality, services, activities, tags, nearbyItems } =
     Route.useLoaderData()
-  const accessibilitySheet = getAccessibilitySheet(beach.code)
-  const marineReserve = getMarineReserveForZone(beach.zone)
+  const locale = useLocale()
+  const { page: messages } = useMessages(beachMessages)
+  const accessibilitySheet = getAccessibilitySheet(beach.code, locale)
+  const marineReserve = getMarineReserveForZone(beach.zone, locale)
   const protectedAreas = getProtectedAreas(beach.code)
   const dimensions = getBeachDimensions(beach.code)
 
@@ -215,7 +248,7 @@ function BeachPage() {
     <main className="min-h-screen bg-sand-50">
       <BeachHero
         breadcrumb={[
-          { label: 'Inicio', href: '/' },
+          { label: messages.breadcrumbHome, href: '/' },
           {
             label: municipality.name,
             href: `/municipios/${municipalityToSlug(municipality)}`,
@@ -335,7 +368,7 @@ function BeachPage() {
 
             <LocationMap
               access={beach.access || undefined}
-              accessRestriction={getAccessRestriction(beach.code)}
+              accessRestriction={getAccessRestriction(beach.code, locale)}
               address={beach.address}
               beachName={beach.name}
               coordinates={beach.coordinates}
@@ -372,10 +405,11 @@ function BeachGallery({
   municipalityName: string
   pictures: string[]
 }) {
+  const { gallery: messages } = useMessages(beachMessages)
   // Pictures carry no caption, so the alt names the place and the position
   const parsedPictures = pictures.map((p, i) => ({
     ...parseImageFilename(p),
-    alt: `${beachName}, ${municipalityName}: fotografía ${i + 1} de ${pictures.length}`,
+    alt: messages.photoAlt(beachName, municipalityName, i + 1, pictures.length),
   }))
 
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
@@ -447,7 +481,7 @@ function BeachGallery({
     const img = parsedPictures[index]
     return (
       <button
-        aria-label={`Ver ${img.alt} en grande`}
+        aria-label={messages.viewLarge(img.alt)}
         className="h-full w-full cursor-zoom-in overflow-hidden rounded-2xl focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:outline-none"
         type="button"
         onClick={() => {
@@ -471,7 +505,7 @@ function BeachGallery({
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-3xl font-normal tracking-tight text-gray-900">
-          Fotos
+          {messages.heading}
         </h2>
         {/* Full width on phones, so the pill never floats over the gap between tiles */}
         <button
@@ -481,7 +515,7 @@ function BeachGallery({
             openLightbox(0)
           }}
         >
-          Ver las {parsedPictures.length} fotos
+          {messages.viewAll(parsedPictures.length)}
         </button>
       </div>
       {/* Phones stack a wide tile over a row of two, so panoramas keep their shape; from sm the mosaic is 2fr/1fr */}
@@ -536,6 +570,7 @@ function Lightbox({
   onNext: () => void
 }) {
   const image = currentIndex !== null ? images[currentIndex] : null
+  const { gallery: messages } = useMessages(beachMessages)
   const swipeStartX = useRef<number | null>(null)
 
   const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
@@ -553,8 +588,8 @@ function Lightbox({
       ref={dialogRef}
       aria-label={
         currentIndex !== null
-          ? `Imagen ${currentIndex + 1} de ${images.length}`
-          : 'Visor de imagen'
+          ? messages.imagePosition(currentIndex + 1, images.length)
+          : messages.viewer
       }
       className="m-0 h-full max-h-none w-full max-w-none overflow-hidden bg-black/90 p-0 backdrop:bg-black/70 open:flex open:items-center open:justify-center"
       onClick={onBackdropClick}
@@ -572,7 +607,7 @@ function Lightbox({
         >
           {/* Close */}
           <button
-            aria-label="Cerrar visor"
+            aria-label={messages.closeViewer}
             className="absolute top-3 right-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
             type="button"
             onClick={onClose}
@@ -596,7 +631,7 @@ function Lightbox({
           {/* Previous */}
           {currentIndex !== null && currentIndex > 0 && (
             <button
-              aria-label="Foto anterior"
+              aria-label={messages.previousPhoto}
               className="absolute top-1/2 left-3 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
               type="button"
               onClick={onPrev}
@@ -621,7 +656,7 @@ function Lightbox({
           {/* Next */}
           {currentIndex !== null && currentIndex < images.length - 1 && (
             <button
-              aria-label="Foto siguiente"
+              aria-label={messages.nextPhoto}
               className="absolute top-1/2 right-3 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
               type="button"
               onClick={onNext}

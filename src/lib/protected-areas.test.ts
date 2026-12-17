@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import beaches from '../../data/beaches.json'
-import { getProtectedAreas, isMarineSite } from './protected-areas'
+import protectedAreas from '../../data/protected-areas.json'
+import {
+  formatRegionalFigure,
+  getProtectedAreas,
+  isMarineSite,
+  NaturaTypeMessages,
+} from './protected-areas'
 
 describe('getProtectedAreas', () => {
   it('puts Playa de Calblanque in the regional park and its Natura 2000 site', () => {
@@ -27,5 +33,26 @@ describe('getProtectedAreas', () => {
     expect(getProtectedAreas('646')?.regional.map((s) => s.name)).toEqual([
       'Gredas de Bolnuevo',
     ])
+  })
+})
+
+describe('protection figures in English', () => {
+  it('translates the figure and keeps it in Spanish by default', () => {
+    expect(formatRegionalFigure('Parque Regional', 'en')).toBe('Regional Park')
+    expect(formatRegionalFigure('Parque Regional')).toBe('Parque Regional')
+    expect(formatRegionalFigure('Figura nueva', 'en')).toBe('Figura nueva')
+  })
+
+  it('has an English name for every figure in the data', () => {
+    Object.values(protectedAreas.values)
+      .flatMap((areas) => areas.regional)
+      .forEach(({ figure }) => {
+        expect(formatRegionalFigure(figure, 'en'), figure).not.toBe(figure)
+      })
+  })
+
+  it('names the Natura 2000 site types with the EU abbreviations', () => {
+    expect(NaturaTypeMessages.en.C).toBe('SCI/SAC and SPA')
+    expect(NaturaTypeMessages.es.C).toBe('LIC/ZEC y ZEPA')
   })
 })

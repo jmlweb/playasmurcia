@@ -5,8 +5,10 @@ import lifeguardSeasons from '../../data/lifeguard-seasons.json'
 import {
   countEasterLifeguardedBeaches,
   countLifeguardedBeachesByMonth,
+  formatLifeguardDates,
   formatLifeguardPeriod,
   getLifeguardSeason,
+  getLifeguardSeasonSource,
   isEasterPeriod,
   lifeguardMonths,
   lifeguardSeasonSource,
@@ -116,5 +118,63 @@ describe('countLifeguardedBeachesByMonth', () => {
     })
     expect(countEasterLifeguardedBeaches()).toBeGreaterThan(0)
     expect(countEasterLifeguardedBeaches()).toBeLessThan(listed)
+  })
+})
+
+describe('lifeguard dates in English', () => {
+  it('rewrites the annex patterns', () => {
+    const cases: [string, string][] = [
+      ['Del 30 de mayo al 30 de junio', '30 May to 30 June'],
+      ['Del 1 al 30 de septiembre', '1 to 30 September'],
+      ['Semana Santa', 'Easter week'],
+      [
+        'Semana Santa, del 27 de marzo al 6 de abril',
+        'Easter week, 27 March to 6 April',
+      ],
+      [
+        'Semana Santa, del Viernes de Dolores al Domingo de Resurrección',
+        'Easter week, from the Friday of Sorrows to Easter Sunday',
+      ],
+      ['Julio y agosto', 'July and August'],
+      ['Septiembre', 'September'],
+      ['1 y 3 de mayo', '1 and 3 May'],
+      [
+        'Fines de semana de junio y días 8 y 9 de junio',
+        'Weekends in June and 8 and 9 June',
+      ],
+    ]
+    cases.forEach(([spanish, english]) => {
+      expect(formatLifeguardDates(spanish, 'en')).toBe(english)
+      expect(formatLifeguardDates(spanish)).toBe(spanish)
+    })
+  })
+
+  it('leaves no Spanish in any period of the annex and keeps its numbers', () => {
+    Object.values(lifeguardSeasons.values)
+      .flatMap((season) => season.periods)
+      .forEach(({ dates }) => {
+        const english = formatLifeguardDates(dates, 'en')
+        expect(english, dates).not.toMatch(
+          /\b(del?|al|y|días|fines|semana|santa|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/i,
+        )
+        expect(english.match(/\d+/g), dates).toEqual(dates.match(/\d+/g))
+      })
+  })
+
+  it('joins the hours to the translated dates', () => {
+    expect(
+      formatLifeguardPeriod(
+        { dates: 'Del 1 de julio al 31 de agosto', hours: '11:00–20:00' },
+        'en',
+      ),
+    ).toBe('1 July to 31 August: 11:00–20:00')
+  })
+
+  it('translates the source label and keeps its link and year', () => {
+    const english = getLifeguardSeasonSource('en')
+    expect(english.label).toBe('2026 deployment of Plan COPLA')
+    expect(english.url).toBe(lifeguardSeasonSource.url)
+    expect(english.year).toBe(lifeguardSeasonSource.year)
+    expect(getLifeguardSeasonSource()).toBe(lifeguardSeasonSource)
   })
 })

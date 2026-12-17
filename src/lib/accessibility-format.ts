@@ -1,6 +1,9 @@
 // Turns the raw strings of the FAMDIF sheets (data/accessibility.json) into the
 // site's own wording: long Spanish dates and HH:MM–HH:MM ranges, as in the
-// lifeguard hours, and a plain reading of each category.
+// lifeguard hours, and a plain reading of each category. In English the
+// category and the hours come already worded from the translation overlay
+// (data/translations/en/accessibility.json); only the season is built here.
+import { DEFAULT_LOCALE, type Locale, type Messages } from '@/i18n/locale'
 
 const MONTH_NAMES = [
   'enero',
@@ -15,6 +18,21 @@ const MONTH_NAMES = [
   'octubre',
   'noviembre',
   'diciembre',
+]
+
+const MONTH_NAMES_EN = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ]
 
 const HTML_ENTITIES: Record<string, string> = {
@@ -55,6 +73,15 @@ const mergeSameMonth = (text: string): string =>
     '$1 $3 $4 de $2',
   )
 
+// English dates have no "de": "15 June", and "13 to 30 June" in one month
+const longDayEn = (day: string, month: string): string | undefined => {
+  const name = MONTH_NAMES_EN[Number(month) - 1]
+  return name ? `${String(Number(day))} ${name}` : undefined
+}
+
+const mergeSameMonthEn = (text: string): string =>
+  text.replace(/(\d{1,2}) ([A-Z][a-z]+) to (\d{1,2}) \2\b/g, '$1 to $3 $2')
+
 export type FormattedSeason = {
   text: string
   /** Year the dates belong to; undefined when the source string was kept as is */
@@ -69,18 +96,30 @@ const fullYear = (year: string): number =>
 
 /**
  * "Del 15/06/24 al 01/10/24" becomes "Del 15 de junio al 1 de octubre de 2024".
+ * In English, "15 June to 1 October 2024".
  * A string in any other shape comes back unchanged, with no year.
  */
-export const formatAccessibilitySeason = (season: string): FormattedSeason => {
+export const formatAccessibilitySeason = (
+  season: string,
+  locale: Locale = DEFAULT_LOCALE,
+): FormattedSeason => {
   const raw = decodeEntities(season).trim()
   const match = SEASON_PATTERN.exec(raw)
   if (!match) return { text: raw }
   const [, fromDay, fromMonth, fromYear, toDay, toMonth, toYear] = match
-  const from = longDay(fromDay, fromMonth)
-  const to = longDay(toDay, toMonth)
+  const toLongDay = locale === 'en' ? longDayEn : longDay
+  const from = toLongDay(fromDay, fromMonth)
+  const to = toLongDay(toDay, toMonth)
   if (!from || !to) return { text: raw }
   const endYear = fullYear(toYear)
   const startYear = fullYear(fromYear)
+  if (locale === 'en') {
+    const text =
+      startYear === endYear
+        ? mergeSameMonthEn(`${from} to ${to} ${String(endYear)}`)
+        : `${from} ${String(startYear)} to ${to} ${String(endYear)}`
+    return { text, year: endYear }
+  }
   const text =
     startYear === endYear
       ? mergeSameMonth(`Del ${from} al ${to} de ${String(endYear)}`)
@@ -103,8 +142,15 @@ const TIME_RANGE =
  * ranges as "11:00–19:00" and one sentence per period, e.g.
  * "Del 1 de julio al 31 de agosto: 11:00–19:00". Words the sheet adds around
  * them (places, "fines de semana de junio") are kept.
+ *
+ * The rules read Spanish, so English text passes through: the overlay stores
+ * it in its final wording.
  */
-export const formatAccessibilityHours = (hours: string): string => {
+export const formatAccessibilityHours = (
+  hours: string,
+  locale: Locale = DEFAULT_LOCALE,
+): string => {
+  if (locale !== DEFAULT_LOCALE) return hours.trim()
   const cleaned = WIDGET_NOISE.reduce(
     (text, noise) => text.replace(noise, ' '),
     decodeEntities(hours),
@@ -147,67 +193,132 @@ export const formatAccessibilityHours = (hours: string): string => {
     .join('. ')
 }
 
+type Reading = [pattern: RegExp, reading: string]
+
+// The terms each language's category strings are written with, and the
+// reading of each. The English terms are the ones the translation overlay uses.
+type CategoryReadings = {
+  // Some sheets rate two stretches of the beach in one string
+  ratesSeveralZones: RegExp
+  severalZones: string
+  notAccessible: string
+  equipped: string
+  noAccess: string
+  noAccessButEquipped: string
+  access: Reading[]
+  equipment: Reading[]
+  assistedBathing: string
+  bathing: string
+}
+
 const NO_ACCESS_READING =
   'En silla de ruedas no se puede entrar en la playa, ni siquiera con acompañante.'
 
+const NO_ACCESS_READING_EN =
+  'A wheelchair cannot get onto the beach, not even with a companion.'
+
 // Definitions from "Plan regional de accesibilidad en las playas de la Región
 // de Murcia" (FAMDIF/COCEMFE-Murcia and ITREM, summer 2026), section 1
-const ACCESS_READINGS: [pattern: RegExp, reading: string][] = [
-  [
-    /no practicable/,
-    'El acceso tiene obstáculos, como rampas muy inclinadas o escalones: en silla de ruedas hace falta siempre un acompañante.',
-  ],
-  [
-    /punto accesible/,
-    'Se puede usar en silla de ruedas sin ayuda: el itinerario, la sombra, el aseo, el vestuario y la ducha cumplen la norma.',
-  ],
-  [
-    /practicable/,
-    'Se puede usar en silla de ruedas sin ayuda o con la ayuda puntual de un acompañante.',
-  ],
-]
-
-const EQUIPMENT_READINGS: [pattern: RegExp, reading: string][] = [
-  [/sin equipamientos/, 'No tiene equipamiento adaptado que se pueda usar.'],
-  [/parcialmente equipada/, 'Tiene parte del equipamiento adaptado.'],
-  [
-    /equipada/,
-    'Tiene todo el equipamiento adaptado: aseo, sombra, pasarela, aparcamiento reservado y apoyo al baño.',
-  ],
-]
-
-const BATHING_READING = 'Hay personal que ayuda a bañarse en silla anfibia.'
+const CATEGORY_READINGS: Messages<CategoryReadings> = {
+  es: {
+    ratesSeveralZones: /\bzona\b|levante|poniente|punto \d/,
+    severalZones:
+      'La valoración cambia según la zona de la playa; la ficha de ITREM describe cada una.',
+    notAccessible: 'no accesible',
+    equipped: 'equipada',
+    noAccess: NO_ACCESS_READING,
+    noAccessButEquipped: `${NO_ACCESS_READING.slice(0, -1)}, aunque tiene equipamiento adaptado.`,
+    access: [
+      [
+        /no practicable/,
+        'El acceso tiene obstáculos, como rampas muy inclinadas o escalones: en silla de ruedas hace falta siempre un acompañante.',
+      ],
+      [
+        /punto accesible/,
+        'Se puede usar en silla de ruedas sin ayuda: el itinerario, la sombra, el aseo, el vestuario y la ducha cumplen la norma.',
+      ],
+      [
+        /practicable/,
+        'Se puede usar en silla de ruedas sin ayuda o con la ayuda puntual de un acompañante.',
+      ],
+    ],
+    equipment: [
+      [
+        /sin equipamientos/,
+        'No tiene equipamiento adaptado que se pueda usar.',
+      ],
+      [/parcialmente equipada/, 'Tiene parte del equipamiento adaptado.'],
+      [
+        /equipada/,
+        'Tiene todo el equipamiento adaptado: aseo, sombra, pasarela, aparcamiento reservado y apoyo al baño.',
+      ],
+    ],
+    assistedBathing: 'baño asistido',
+    bathing: 'Hay personal que ayuda a bañarse en silla anfibia.',
+  },
+  en: {
+    ratesSeveralZones: /\barea\b|levante|poniente|point \d/,
+    severalZones:
+      'The rating changes from one area of the beach to another; the ITREM sheet describes each one.',
+    notAccessible: 'not accessible',
+    equipped: 'equipped',
+    noAccess: NO_ACCESS_READING_EN,
+    noAccessButEquipped: `${NO_ACCESS_READING_EN.slice(0, -1)}, although it has adapted equipment.`,
+    access: [
+      [
+        /not practicable/,
+        'The access has obstacles, such as very steep ramps or steps: a wheelchair user always needs a companion.',
+      ],
+      [
+        /accessible point/,
+        'It can be used in a wheelchair without help: the route, shade, toilet, changing room and shower meet the standard.',
+      ],
+      [
+        /practicable/,
+        'It can be used in a wheelchair without help or with occasional help from a companion.',
+      ],
+    ],
+    equipment: [
+      [/no equipment/, 'It has no adapted equipment that can be used.'],
+      [/partly equipped/, 'It has part of the adapted equipment.'],
+      [
+        /equipped/,
+        'It has all the adapted equipment: toilet, shade, walkway, reserved parking and bathing support.',
+      ],
+    ],
+    assistedBathing: 'assisted bathing',
+    bathing: 'Staff help you bathe in an amphibious chair.',
+  },
+}
 
 const firstReading = (
   category: string,
-  readings: [RegExp, string][],
+  readings: Reading[],
 ): string | undefined =>
   readings.find(([pattern]) => pattern.test(category))?.[1]
 
-// Some sheets rate two stretches of the beach in one string
-const RATES_SEVERAL_ZONES = /\bzona\b|levante|poniente|punto \d/
-
 /**
  * What a FAMDIF category means for a wheelchair user, in one line. Undefined
- * when the category has none of the known terms.
+ * when the category has none of the known terms. The category must be in
+ * the language of `locale` (see `getAccessibilitySheet`).
  */
 export const explainAccessibilityCategory = (
   category: string,
+  locale: Locale = DEFAULT_LOCALE,
 ): string | undefined => {
+  const terms = CATEGORY_READINGS[locale]
   const text = category.toLowerCase()
-  if (RATES_SEVERAL_ZONES.test(text)) {
-    return 'La valoración cambia según la zona de la playa; la ficha de ITREM describe cada una.'
-  }
+  if (terms.ratesSeveralZones.test(text)) return terms.severalZones
   // Equipment nobody in a wheelchair can reach is not worth listing as a plus
-  if (text.includes('no accesible')) {
-    return text.includes('equipada')
-      ? `${NO_ACCESS_READING.slice(0, -1)}, aunque tiene equipamiento adaptado.`
-      : NO_ACCESS_READING
+  if (text.includes(terms.notAccessible)) {
+    return text.includes(terms.equipped)
+      ? terms.noAccessButEquipped
+      : terms.noAccess
   }
   const readings = [
-    firstReading(text, ACCESS_READINGS),
-    firstReading(text, EQUIPMENT_READINGS),
-    text.includes('baño asistido') ? BATHING_READING : undefined,
+    firstReading(text, terms.access),
+    firstReading(text, terms.equipment),
+    text.includes(terms.assistedBathing) ? terms.bathing : undefined,
   ].filter((reading): reading is string => reading !== undefined)
   return readings.length > 0 ? readings.join(' ') : undefined
 }

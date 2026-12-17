@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { PracticalInfoCard } from './practical-info-card'
 
 describe('PracticalInfoCard', () => {
@@ -170,5 +172,58 @@ describe('PracticalInfoCard', () => {
     render(<PracticalInfoCard length={500} />)
     expect(screen.queryByText('Calidad del agua')).toBeNull()
     expect(screen.queryByText(/temporada/)).toBeNull()
+  })
+})
+
+describe('PracticalInfoCard in English', () => {
+  it('labels the facts in English with a decimal point', () => {
+    render(
+      <LocaleProvider locale="en">
+        <PracticalInfoCard
+          lifeguard
+          accessDifficulty="hard"
+          bestSeason={['spring', 'autumn']}
+          dogFriendly={false}
+          length={1250}
+          lifeguardSeason={{
+            periods: [
+              { dates: 'Del 1 de julio al 31 de agosto', hours: '11:00–20:00' },
+            ],
+          }}
+          occupancyLevel="high"
+          orientation="southeast"
+          waterQuality="excellent"
+          waterQualitySource={{
+            season: 2025,
+            samplingPointId: 'ES62000001',
+            samplingPointName: 'Punto',
+            distanceMeters: 100,
+          }}
+          waves="TRANQUILO"
+        />
+      </LocaleProvider>,
+    )
+    expect(
+      screen.getByRole('heading', { name: 'Practical information' }),
+    ).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Before you go' })).toBeTruthy()
+    expect(screen.getByText(/^Lifeguard in the \d{4} season$/)).toBeTruthy()
+    expect(screen.getByText('1 July to 31 August: 11:00–20:00')).toBeTruthy()
+    expect(
+      screen.getByText(/Dates and hours are approved each year\./),
+    ).toBeTruthy()
+    expect(screen.getByText('Difficult')).toBeTruthy()
+    expect(
+      screen.getByText('Dogs allowed').nextElementSibling?.textContent,
+    ).toBe('No')
+    expect(screen.getByText('High')).toBeTruthy()
+    expect(screen.getByText('Excellent')).toBeTruthy()
+    expect(
+      screen.getByText(/Official EU classification, 2025 season\. Source:/),
+    ).toBeTruthy()
+    expect(screen.getByText('1.3 km')).toBeTruthy()
+    expect(screen.getByText('Calm')).toBeTruthy()
+    expect(screen.getByText('Southeast')).toBeTruthy()
+    expect(screen.getByText('Spring, Autumn')).toBeTruthy()
   })
 })

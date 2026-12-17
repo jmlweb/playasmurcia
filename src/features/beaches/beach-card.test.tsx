@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { Beach, Municipality } from '@/types/beach'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { BeachCard } from './beach-card'
 
 vi.mock('@tanstack/react-router', () => ({
@@ -111,5 +113,22 @@ describe('BeachCard conditions', () => {
 
     expect(container.querySelector('.from-ocean-700')).toBeTruthy()
     expect(container.querySelector('img')).toBeNull()
+  })
+})
+
+describe('BeachCard in English', () => {
+  it('words the distance in English with a decimal point', () => {
+    render(
+      <LocaleProvider locale="en">
+        <BeachCard
+          beach={beach}
+          distanceKm={1.24}
+          municipality={municipality}
+          slug="playa-test"
+          tags={[]}
+        />
+      </LocaleProvider>,
+    )
+    expect(screen.getByText('Cartagena · 1.2 km away')).toBeTruthy()
   })
 })

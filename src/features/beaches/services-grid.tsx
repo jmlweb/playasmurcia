@@ -1,6 +1,8 @@
 import type { Service } from '@/types/beach'
 
 import { ServiceIcon } from '@/components/ui/icons'
+import { useMessages } from '@/i18n/locale-context'
+import { beachMessages } from '@/i18n/messages/beach'
 
 type ServicesGridProps = {
   serviceIndices: number[]
@@ -14,15 +16,16 @@ export function ServicesGrid({
   const resolvedServices = serviceIndices
     .map((i) => allServices[i])
     .filter(Boolean)
+  const { services: messages } = useMessages(beachMessages)
 
   if (resolvedServices.length === 0) {
     return null
   }
 
   return (
-    <section aria-label="Servicios disponibles">
+    <section aria-label={messages.label}>
       <h2 className="mb-4 text-3xl font-normal tracking-tight text-gray-900">
-        Servicios
+        {messages.heading}
       </h2>
       <ul className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
         {resolvedServices.map((service) => (

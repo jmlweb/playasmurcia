@@ -1,7 +1,12 @@
 import L from 'leaflet'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { mapboxAttribution, markerIcon, removeLeafletMap } from './leaflet-map'
+import {
+  getMapboxAttribution,
+  mapboxAttribution,
+  markerIcon,
+  removeLeafletMap,
+} from './leaflet-map'
 import { mapPinDataUrl } from './map-pin'
 
 const LEAFLET_ZOOM_TIMER_MS = 250
@@ -56,5 +61,13 @@ describe('removeLeafletMap', () => {
     removeLeafletMap(map)
 
     expect(() => L.map(container)).not.toThrow()
+  })
+})
+
+describe('getMapboxAttribution', () => {
+  it('keeps the Spanish credits by default and translates the feedback link', () => {
+    expect(getMapboxAttribution()).toBe(mapboxAttribution)
+    expect(getMapboxAttribution('en')).toContain('Improve this map</a>')
+    expect(getMapboxAttribution('en')).toContain('OpenStreetMap</a>')
   })
 })

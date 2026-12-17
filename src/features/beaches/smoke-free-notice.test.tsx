@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { SmokeFreeNotice } from './smoke-free-notice'
 
 describe('SmokeFreeNotice', () => {
@@ -24,5 +26,19 @@ describe('SmokeFreeNotice', () => {
   it('renders nothing for a beach outside the network', () => {
     const { container } = render(<SmokeFreeNotice beachCode="590" />)
     expect(container.innerHTML).toBe('')
+  })
+})
+
+describe('SmokeFreeNotice in English', () => {
+  it('names the covered stretch in English', () => {
+    render(
+      <LocaleProvider locale="en">
+        <SmokeFreeNotice beachCode="533" />
+      </LocaleProvider>,
+    )
+    const note = screen.getByRole('note')
+    expect(note.textContent).toContain('Smoke-free beach.')
+    expect(note.textContent).toContain('in the sports area')
+    expect(note.textContent).not.toMatch(/fine|penalt/i)
   })
 })

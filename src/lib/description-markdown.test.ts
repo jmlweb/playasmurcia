@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  getTipLabel,
   parseDescription,
   stripDescriptionMarkdown,
 } from './description-markdown'
@@ -131,5 +132,26 @@ describe('stripDescriptionMarkdown', () => {
 
   it('leaves plain text unchanged', () => {
     expect(stripDescriptionMarkdown('Una cala.')).toBe('Una cala.')
+  })
+})
+
+describe('English tip paragraph', () => {
+  it('detects the "Tip" marker and removes it', () => {
+    expect(
+      parseDescription('A long beach.\n\n**Tip:** bring water shoes.'),
+    ).toEqual([
+      { type: 'paragraph', inline: [{ text: 'A long beach.', bold: false }] },
+      { type: 'tip', inline: [{ text: 'bring water shoes.', bold: false }] },
+    ])
+  })
+
+  it('reads the tip label from the text itself', () => {
+    expect(getTipLabel('Playa larga.\n\n**Consejo:** trae escarpines.')).toBe(
+      'Consejo',
+    )
+    expect(getTipLabel('A long beach.\n\n**Tip:** bring water shoes.')).toBe(
+      'Tip',
+    )
+    expect(getTipLabel('A long beach.')).toBeUndefined()
   })
 })

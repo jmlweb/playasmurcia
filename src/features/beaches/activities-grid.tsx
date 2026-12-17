@@ -1,6 +1,8 @@
 import type { Activity } from '@/types/beach'
 
 import { ActivityIcon } from '@/components/ui/icons'
+import { useMessages } from '@/i18n/locale-context'
+import { beachMessages } from '@/i18n/messages/beach'
 import { listedActivityIndices } from '@/lib/activities'
 
 type ActivitiesGridProps = {
@@ -16,15 +18,16 @@ export function ActivitiesGrid({
     activityIndices,
     allActivities,
   ).map((index) => allActivities[index])
+  const { activities: messages } = useMessages(beachMessages)
 
   if (resolvedActivities.length === 0) {
     return null
   }
 
   return (
-    <section aria-label="Actividades disponibles">
+    <section aria-label={messages.label}>
       <h2 className="mb-4 text-3xl font-normal tracking-tight text-gray-900">
-        Actividades
+        {messages.heading}
       </h2>
       <ul className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
         {resolvedActivities.map((activity) => (

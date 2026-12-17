@@ -3,6 +3,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import type { Beach, Municipality } from '@/types/beach'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { NearbyCarousel } from './nearby-carousel'
 
 vi.mock('./use-card-weather', () => ({
@@ -209,5 +211,40 @@ describe('NearbyCarousel', () => {
     ])
     expect(screen.getByText('19°')).toBeTruthy()
     expect(screen.getByText('Bandera roja')).toBeTruthy()
+  })
+})
+
+describe('NearbyCarousel in English', () => {
+  it('links to the English beach URL and words the distance in English', () => {
+    render(
+      <LocaleProvider locale="en">
+        <NearbyCarousel
+          currentBeach={currentBeach}
+          items={[
+            {
+              beach: makeBeach({ code: '001', name: 'Playa A' }),
+              municipality: mockMunicipality,
+              slug: 'playa-a',
+            },
+            {
+              beach: makeBeach({
+                code: '002',
+                name: 'Playa B',
+                municipality: 1,
+              }),
+              municipality: { name: 'Mazarrón', id: '30026' },
+              slug: 'playa-b',
+            },
+          ]}
+        />
+      </LocaleProvider>,
+    )
+    expect(screen.getByRole('heading', { name: 'Nearby beaches' })).toBeTruthy()
+    const link = screen.getByRole('link', { name: /Playa A/ })
+    expect(link.getAttribute('href')).toBe('/en/beaches/playa-a')
+    expect(link.textContent).toContain('1.0 km away')
+    expect(screen.getByRole('link', { name: /Playa B/ }).textContent).toContain(
+      'Mazarrón · 1.0 km away',
+    )
   })
 })

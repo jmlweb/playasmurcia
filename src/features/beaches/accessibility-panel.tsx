@@ -1,6 +1,8 @@
 import type { AccessibilitySheet } from '@/lib/accessibility'
 
-import { accessibilitySource } from '@/lib/accessibility'
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { beachMessages } from '@/i18n/messages/beach'
+import { getAccessibilitySource } from '@/lib/accessibility'
 import {
   explainAccessibilityCategory,
   formatAccessibilityHours,
@@ -8,15 +10,9 @@ import {
 } from '@/lib/accessibility-format'
 
 type AccessibilityPanelProps = {
+  /** In the page language: see `getAccessibilitySheet` */
   sheet: AccessibilitySheet
 }
-
-const BathingLabels = {
-  staff:
-    'Baño asistido: personal de la playa acompaña al baño en silla anfibia',
-  loan: 'Préstamo de silla anfibia; hace falta ir con acompañante para el baño',
-  none: 'Sin ayuda al baño',
-} as const
 
 const linkClass =
   'rounded underline decoration-gray-400 underline-offset-2 hover:text-ocean-700 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:outline-none'
@@ -26,24 +22,24 @@ const capitalize = (text: string) =>
 
 /** FAMDIF accessibility sheet, shown as facts with the season they describe */
 export function AccessibilityPanel({ sheet }: AccessibilityPanelProps) {
+  const locale = useLocale()
+  const { accessibility: messages, source } = useMessages(beachMessages)
   const equipment = [
     sheet.amphibiousChairs !== undefined && sheet.amphibiousChairs > 0
-      ? `${String(sheet.amphibiousChairs)} ${sheet.amphibiousChairs === 1 ? 'silla anfibia' : 'sillas anfibias'}`
+      ? messages.amphibiousChairs(sheet.amphibiousChairs)
       : undefined,
     sheet.amphibiousCrutches !== undefined && sheet.amphibiousCrutches > 0
-      ? `${String(sheet.amphibiousCrutches)} ${sheet.amphibiousCrutches === 1 ? 'par de muletas anfibias' : 'pares de muletas anfibias'}`
+      ? messages.amphibiousCrutches(sheet.amphibiousCrutches)
       : undefined,
-    sheet.walkway ? 'pasarela sobre la arena' : undefined,
-    sheet.adaptedToilets ? 'aseo adaptado' : undefined,
-    sheet.adaptedChangingRooms ? 'vestuario adaptado' : undefined,
-    sheet.adaptedShade ? 'zona de sombra adaptada' : undefined,
-    sheet.adaptedBathingZone
-      ? 'zona de baño adaptada dentro del agua, con pasamanos y asientos'
-      : undefined,
+    sheet.walkway ? messages.walkway : undefined,
+    sheet.adaptedToilets ? messages.adaptedToilets : undefined,
+    sheet.adaptedChangingRooms ? messages.adaptedChangingRooms : undefined,
+    sheet.adaptedShade ? messages.adaptedShade : undefined,
+    sheet.adaptedBathingZone ? messages.adaptedBathingZone : undefined,
   ].filter((item): item is string => item !== undefined)
-  const categoryReading = explainAccessibilityCategory(sheet.category)
+  const categoryReading = explainAccessibilityCategory(sheet.category, locale)
   const season = sheet.season
-    ? formatAccessibilitySeason(sheet.season)
+    ? formatAccessibilitySeason(sheet.season, locale)
     : undefined
   // Some 2026 sheets still carry the dates of an earlier summer
   const isOldSeason = season?.year !== undefined && season.year !== sheet.year
@@ -54,12 +50,12 @@ export function AccessibilityPanel({ sheet }: AccessibilityPanelProps) {
         className="mb-4 text-3xl font-normal tracking-tight text-gray-900"
         id="accesibilidad-heading"
       >
-        Accesibilidad
+        {messages.heading}
       </h2>
       <dl className="space-y-3 text-gray-700">
         <div>
           <dt className="text-sm text-gray-600">
-            Valoración FAMDIF ({String(sheet.year)})
+            {messages.rating(sheet.year)}
           </dt>
           <dd className="font-medium text-gray-900">
             {capitalize(sheet.category)}
@@ -72,27 +68,28 @@ export function AccessibilityPanel({ sheet }: AccessibilityPanelProps) {
         </div>
         {sheet.assistedBathing && (
           <div>
-            <dt className="text-sm text-gray-600">Ayuda al baño</dt>
+            <dt className="text-sm text-gray-600">{messages.bathingHelp}</dt>
             <dd className="font-medium text-gray-900">
-              {BathingLabels[sheet.assistedBathing]}
+              {messages.bathing[sheet.assistedBathing]}
             </dd>
             {season && (
               <dd className="text-sm">
-                Temporada: {season.text}
-                {isOldSeason &&
-                  `. Son las fechas de ${String(season.year)}: la ficha de ${String(sheet.year)} no las actualiza`}
+                {messages.season(season.text)}
+                {season.year !== undefined &&
+                  isOldSeason &&
+                  messages.oldSeason(season.year, sheet.year)}
               </dd>
             )}
             {sheet.hours && (
               <dd className="max-w-[65ch] text-sm text-pretty">
-                Horario: {formatAccessibilityHours(sheet.hours)}
+                {messages.hours(formatAccessibilityHours(sheet.hours, locale))}
               </dd>
             )}
           </div>
         )}
         {equipment.length > 0 && (
           <div>
-            <dt className="text-sm text-gray-600">Equipamiento</dt>
+            <dt className="text-sm text-gray-600">{messages.equipment}</dt>
             <dd className="font-medium text-gray-900">
               {capitalize(equipment.join(', '))}.
             </dd>
@@ -100,17 +97,19 @@ export function AccessibilityPanel({ sheet }: AccessibilityPanelProps) {
         )}
       </dl>
       <p className="mt-4 text-sm text-gray-600">
-        Fuente:{' '}
+        {source}{' '}
         <a
           className={linkClass}
           href={sheet.sourceUrl}
           rel="noopener noreferrer"
           target="_blank"
         >
-          ficha de accesibilidad de ITREM
+          {messages.sourceLink}
         </a>{' '}
-        (datos de campo FAMDIF, temporada {String(sheet.year)}; consultada el{' '}
-        {accessibilitySource.fetchedOnText}).
+        {messages.sourceDetail(
+          sheet.year,
+          getAccessibilitySource(locale).fetchedOnText,
+        )}
         {sheet.imagesUrl && (
           <>
             {' '}
@@ -120,7 +119,7 @@ export function AccessibilityPanel({ sheet }: AccessibilityPanelProps) {
               rel="noopener noreferrer"
               target="_blank"
             >
-              Imágenes de los accesos (PDF)
+              {messages.accessPictures}
             </a>
             .
           </>

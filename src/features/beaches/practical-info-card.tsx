@@ -3,45 +3,27 @@ import type { ReactNode } from 'react'
 import type { LifeguardSeason } from '@/lib/lifeguard-season'
 import type { WaterQuality, WaterQualitySource } from '@/types/beach'
 
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { beachMessages } from '@/i18n/messages/beach'
 import { formatBeachLength, formatUsualWaves } from '@/lib/beach-facts'
 import {
   formatLifeguardPeriod,
-  lifeguardSeasonSource,
+  getLifeguardSeasonSource,
 } from '@/lib/lifeguard-season'
 import {
-  AccessDifficultyStyles,
-  OccupancyStyles,
-  WaterQualityStyles,
+  AccessDifficultyStyleMessages,
+  OccupancyStyleMessages,
+  WaterQualityStyleMessages,
 } from '@/lib/status-styles'
-
-const OrientationLabels: Record<string, string> = {
-  north: 'Norte',
-  south: 'Sur',
-  east: 'Este',
-  west: 'Oeste',
-  northeast: 'Noreste',
-  northwest: 'Noroeste',
-  southeast: 'Sureste',
-  southwest: 'Suroeste',
-} as const
-
-const SeasonConfig = {
-  spring: 'Primavera',
-  summer: 'Verano',
-  autumn: 'Otoño',
-  winter: 'Invierno',
-} as const
 
 const OccupancySteps = { low: 1, medium: 2, high: 3 } as const
 
-const SOURCE_LABEL = 'EEA / NÁYADE (Ministerio de Sanidad)'
-
-const yesNo = (value: boolean): string => (value ? 'Sí' : 'No')
-
 function WaterQualityCitation({ source }: { source: WaterQualitySource }) {
+  const { practical: messages } = useMessages(beachMessages)
+  const sourceLabel = messages.waterQualitySource
   return (
     <p className="mt-1 text-sm font-normal text-gray-600">
-      Clasificación oficial UE, temporada {source.season}. Fuente:{' '}
+      {messages.waterQualityCitation(source.season)}{' '}
       {source.profileUrl ? (
         <a
           className="rounded text-ocean-600 underline underline-offset-2 hover:text-ocean-700 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:outline-none"
@@ -49,25 +31,28 @@ function WaterQualityCitation({ source }: { source: WaterQualitySource }) {
           rel="noopener noreferrer"
           target="_blank"
         >
-          {SOURCE_LABEL}
+          {sourceLabel}
         </a>
       ) : (
-        SOURCE_LABEL
+        sourceLabel
       )}
     </p>
   )
 }
 
 function LifeguardSchedule({ season }: { season: LifeguardSeason }) {
+  const locale = useLocale()
+  const { practical: messages, source } = useMessages(beachMessages)
+  const lifeguardSeasonSource = getLifeguardSeasonSource(locale)
   return (
     <>
       <ul className="space-y-0.5">
         {season.periods.map((period) => (
-          <li key={period.dates}>{formatLifeguardPeriod(period)}</li>
+          <li key={period.dates}>{formatLifeguardPeriod(period, locale)}</li>
         ))}
       </ul>
       <p className="mt-1 text-sm font-normal text-gray-600">
-        Fuente:{' '}
+        {source}{' '}
         <a
           className="rounded text-ocean-600 underline underline-offset-2 hover:text-ocean-700 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:outline-none"
           href={lifeguardSeasonSource.url}
@@ -76,7 +61,7 @@ function LifeguardSchedule({ season }: { season: LifeguardSeason }) {
         >
           {lifeguardSeasonSource.label}
         </a>
-        . Las fechas y los horarios se aprueban cada año.
+        {messages.lifeguardNote}
       </p>
     </>
   )
@@ -85,6 +70,7 @@ function LifeguardSchedule({ season }: { season: LifeguardSeason }) {
 // Ocean tones instead of red: high occupancy is a fact, not a warning.
 function OccupancyMeter({ level }: { level: 'low' | 'medium' | 'high' }) {
   const filled = OccupancySteps[level]
+  const locale = useLocale()
   return (
     <span className="flex items-center gap-2">
       <span aria-hidden="true" className="flex gap-1">
@@ -95,7 +81,7 @@ function OccupancyMeter({ level }: { level: 'low' | 'medium' | 'high' }) {
           />
         ))}
       </span>
-      {OccupancyStyles[level].shortLabel}
+      {OccupancyStyleMessages[locale][level].shortLabel}
     </span>
   )
 }
@@ -166,42 +152,49 @@ export function PracticalInfoCard({
   bestSeason,
   orientation,
 }: PracticalInfoCardProps) {
-  const usualWaves = formatUsualWaves(waves)
+  const locale = useLocale()
+  const { practical: messages } = useMessages(beachMessages)
+  const usualWaves = formatUsualWaves(waves, locale)
+  const yesNo = (value: boolean): string => (value ? messages.yes : messages.no)
+  const orientations: Record<string, string> = messages.orientations
 
   const beforeGoing: Fact[] = [
     // One fact: where the hours are known they answer "is there a lifeguard?"
     ...(lifeguard && lifeguardSeason
       ? [
           {
-            label: `Socorrista en la temporada ${String(lifeguardSeasonSource.year)}`,
+            label: messages.lifeguardInSeason(
+              getLifeguardSeasonSource(locale).year,
+            ),
             value: <LifeguardSchedule season={lifeguardSeason} />,
             isWide: true,
           },
         ]
       : lifeguard === undefined
         ? []
-        : [{ label: 'Socorrista en temporada', value: yesNo(lifeguard) }]),
+        : [{ label: messages.lifeguard, value: yesNo(lifeguard) }]),
     ...(accessDifficulty
       ? [
           {
-            label: 'Acceso',
-            value: AccessDifficultyStyles[accessDifficulty].label,
+            label: messages.access,
+            value:
+              AccessDifficultyStyleMessages[locale][accessDifficulty].label,
           },
         ]
       : []),
     ...(childSafe === undefined
       ? []
-      : [{ label: 'Apta para niños', value: yesNo(childSafe) }]),
+      : [{ label: messages.childSafe, value: yesNo(childSafe) }]),
     ...(dogFriendly === undefined
       ? []
-      : [{ label: 'Se admiten perros', value: yesNo(dogFriendly) }]),
+      : [{ label: messages.dogFriendly, value: yesNo(dogFriendly) }]),
     ...(naturalShade === undefined
       ? []
-      : [{ label: 'Sombra natural', value: yesNo(naturalShade) }]),
+      : [{ label: messages.naturalShade, value: yesNo(naturalShade) }]),
     ...(occupancyLevel
       ? [
           {
-            label: 'Ocupación en verano',
+            label: messages.summerOccupancy,
             value: <OccupancyMeter level={occupancyLevel} />,
           },
         ]
@@ -209,11 +202,11 @@ export function PracticalInfoCard({
     ...(waterQuality
       ? [
           {
-            label: 'Calidad del agua',
+            label: messages.waterQuality,
             isWide: true,
             value: (
               <>
-                {WaterQualityStyles[waterQuality].label}
+                {WaterQualityStyleMessages[locale][waterQuality].label}
                 {waterQualitySource && (
                   <WaterQualityCitation source={waterQualitySource} />
                 )}
@@ -229,28 +222,30 @@ export function PracticalInfoCard({
       ? []
       : [
           {
-            label: 'Longitud',
+            label: messages.length,
             value: isOfficialLength
-              ? `${formatBeachLength(length)} (ITREM)`
-              : formatBeachLength(length),
+              ? `${formatBeachLength(length, locale)} (ITREM)`
+              : formatBeachLength(length, locale),
           },
         ]),
-    ...(width ? [{ label: 'Anchura media', value: `${width} (ITREM)` }] : []),
-    ...(soilType ? [{ label: 'Suelo', value: soilType }] : []),
-    ...(usualWaves ? [{ label: 'Oleaje habitual', value: usualWaves }] : []),
+    ...(width
+      ? [{ label: messages.averageWidth, value: `${width} (ITREM)` }]
+      : []),
+    ...(soilType ? [{ label: messages.soil, value: soilType }] : []),
+    ...(usualWaves ? [{ label: messages.usualWaves, value: usualWaves }] : []),
     ...(orientation
       ? [
           {
-            label: 'Orientación',
-            value: OrientationLabels[orientation] ?? orientation,
+            label: messages.orientation,
+            value: orientations[orientation] ?? orientation,
           },
         ]
       : []),
     ...(bestSeason && bestSeason.length > 0
       ? [
           {
-            label: 'Mejor temporada',
-            value: bestSeason.map((s) => SeasonConfig[s]).join(', '),
+            label: messages.bestSeason,
+            value: bestSeason.map((s) => messages.seasons[s]).join(', '),
           },
         ]
       : []),
@@ -261,13 +256,13 @@ export function PracticalInfoCard({
   }
 
   return (
-    <section aria-label="Información práctica">
+    <section aria-label={messages.heading}>
       <h2 className="mb-6 text-3xl font-normal tracking-tight text-gray-900">
-        Información práctica
+        {messages.heading}
       </h2>
       <div className="space-y-8">
-        <FactGroup facts={beforeGoing} title="Antes de ir" />
-        <FactGroup facts={theBeach} title="La playa" />
+        <FactGroup facts={beforeGoing} title={messages.beforeGoing} />
+        <FactGroup facts={theBeach} title={messages.theBeach} />
       </div>
     </section>
   )

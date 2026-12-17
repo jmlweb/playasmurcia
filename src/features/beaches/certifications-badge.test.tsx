@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { CertificationsBadge } from './certifications-badge'
 
 describe('CertificationsBadge', () => {
@@ -54,5 +56,22 @@ describe('CertificationsBadge', () => {
   it('omits the season year when it is unknown', () => {
     render(<CertificationsBadge certifications={['ecoplayas']} />)
     expect(screen.queryByText(/^Temporada|^Dato de/)).toBeNull()
+  })
+})
+
+describe('CertificationsBadge in English', () => {
+  it('names the certifications and their season in English', () => {
+    render(
+      <LocaleProvider locale="en">
+        <CertificationsBadge certifications={['blue-flag', 'q-quality']} />
+      </LocaleProvider>,
+    )
+    expect(screen.getByRole('heading', { name: 'Certifications' })).toBeTruthy()
+    expect(screen.getByText('Blue Flag')).toBeTruthy()
+    expect(screen.getByText('Q for Quality')).toBeTruthy()
+    expect(screen.getByText(/^\d{4} season$/)).toBeTruthy()
+    expect(
+      screen.getByText(/^\d{4} data, from the latest list consulted$/),
+    ).toBeTruthy()
   })
 })

@@ -1,4 +1,6 @@
 // Point-in-polygon results from scripts/fetch-protected-areas.ts; see docs/data-schema.md.
+import { DEFAULT_LOCALE, type Locale, type Messages } from '@/i18n/locale'
+
 import protectedAreas from '../../data/protected-areas.json'
 
 export type NaturaSite = {
@@ -46,6 +48,33 @@ export const NaturaTypeLabels: Record<NaturaSite['type'], string> = {
   B: 'LIC/ZEC',
   C: 'LIC/ZEC y ZEPA',
 }
+
+/** The labels above per locale; new code reads these. */
+export const NaturaTypeMessages: Messages<Record<NaturaSite['type'], string>> =
+  {
+    es: NaturaTypeLabels,
+    // SPA = Special Protection Area, SCI/SAC = Site of Community Importance /
+    // Special Area of Conservation: the EU names behind ZEPA and LIC/ZEC
+    en: { A: 'SPA', B: 'SCI/SAC', C: 'SCI/SAC and SPA' },
+  }
+
+// The regional law has a closed set of protection figures. Site names are
+// proper names and stay in Spanish.
+const REGIONAL_FIGURES_EN: Readonly<Record<string, string>> = {
+  'Parque Regional': 'Regional Park',
+  'Paisaje Protegido': 'Protected Landscape',
+  'Monumento Natural': 'Natural Monument',
+  'Reserva Natural': 'Nature Reserve',
+}
+
+/** "Parque Regional" reads "Regional Park" in English; unknown figures stay as written. */
+export const formatRegionalFigure = (
+  figure: string,
+  locale: Locale = DEFAULT_LOCALE,
+): string =>
+  locale !== DEFAULT_LOCALE && Object.hasOwn(REGIONAL_FIGURES_EN, figure)
+    ? REGIONAL_FIGURES_EN[figure]
+    : figure
 
 export const isMarineSite = (site: NaturaSite): boolean =>
   MarineSiteCodes.has(site.code)
