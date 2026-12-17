@@ -2,13 +2,15 @@ import { createServerFn } from '@tanstack/react-start'
 
 import type { BeachCatalog } from '@/features/webmcp/resolve-search'
 
+import { parseLocaleInput } from '@/features/webmcp/tool-input'
+
 import { parseAskInput } from './ask-prompt'
 import { visitorKey } from './visitor-key'
 
 // Listed by the Workers AI docs as supporting JSON Mode
 const ASK_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 // Bump when the prompt changes: cached answers were made by the old one
-const ASK_CACHE_NAMESPACE = 'ask-v1'
+const ASK_CACHE_NAMESPACE = 'ask-v2'
 const ASK_CACHE_TTL_SECONDS = 24 * 60 * 60
 const ASK_MODEL_TIMEOUT_MS = 8000
 
@@ -152,7 +154,13 @@ async function createModelAsker(
 
 /** Reads a free-text wish ("cala tranquila con perro") as explorer filters. */
 export const askBeachesFn = createServerFn({ method: 'POST' })
-  .validator(parseAskInput)
+  // The answer carries no text, only filters; the locale decides how a beach
+  // name in the question is matched (see `filterBeaches`). The model answer
+  // and its cache entry do not depend on it
+  .validator((data: unknown) => ({
+    ...parseAskInput(data),
+    locale: parseLocaleInput(data),
+  }))
   .handler(async ({ data }) => {
     // Nothing to read: answer before any database or model work
     if (!data.question) return { search: {}, source: 'rules' as const }
@@ -166,5 +174,10 @@ export const askBeachesFn = createServerFn({ method: 'POST' })
       getAllBeaches(),
       createModelAsker(catalog),
     ])
-    return answerQuestion(data.question, { catalog, beaches, askModel })
+    return answerQuestion(data.question, {
+      catalog,
+      beaches,
+      askModel,
+      locale: data.locale,
+    })
   })

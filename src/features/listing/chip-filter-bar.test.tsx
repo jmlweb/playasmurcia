@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { ChipFilterBar } from './chip-filter-bar'
 
 describe('ChipFilterBar', () => {
@@ -44,5 +46,31 @@ describe('ChipFilterBar', () => {
     render(<ChipFilterBar filters={{}} onChange={vi.fn()} />)
 
     expect(screen.queryByText(/Limpiar filtros/)).toBeNull()
+  })
+})
+
+describe('ChipFilterBar in English', () => {
+  it('labels groups, chips and the reset in English', () => {
+    const onChange = vi.fn()
+    render(
+      <LocaleProvider locale="en">
+        <ChipFilterBar filters={{ dogFriendly: true }} onChange={onChange} />
+      </LocaleProvider>,
+    )
+
+    expect(screen.getByRole('group', { name: 'Occupancy' })).toBeTruthy()
+    expect(
+      screen
+        .getByRole('button', { name: 'Dogs allowed' })
+        .getAttribute('aria-pressed'),
+    ).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: 'Easy access' }))
+    expect(onChange).toHaveBeenCalledWith({
+      dogFriendly: true,
+      accessDifficulty: ['easy'],
+    })
+    expect(
+      screen.getByRole('button', { name: 'Clear filters (1)' }),
+    ).toBeTruthy()
   })
 })

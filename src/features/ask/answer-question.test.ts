@@ -84,3 +84,22 @@ describe('answerQuestion', () => {
     })
   })
 })
+
+describe('answerQuestion on an English page', () => {
+  const askModel = async () => ({ query: 'Cortina cove' })
+
+  it('matches a beach name written with English words', async () => {
+    await expect(
+      answerQuestion('Cortina cove', { ...deps, askModel, locale: 'en' }),
+    ).resolves.toEqual({
+      search: { q: 'Cortina cove' },
+      total: 1,
+      source: 'model',
+    })
+  })
+
+  it('leaves the same name to the rules on a Spanish page', async () => {
+    const answer = await answerQuestion('Cortina cove', { ...deps, askModel })
+    expect(answer).toEqual({ search: { tags: [0] }, total: 1, source: 'rules' })
+  })
+})

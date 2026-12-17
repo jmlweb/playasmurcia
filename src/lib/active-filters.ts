@@ -1,11 +1,12 @@
 import type { BeachSearchParams } from '@/lib/beach-filters'
 
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/locale'
 import {
-  AccessDifficultyLabels,
+  AccessDifficultyMessages,
   NeedFilterKeys,
-  NeedFilterLabels,
-  OccupancyLabels,
-  TodayFilterLabels,
+  NeedFilterMessages,
+  OccupancyMessages,
+  TodayFilterMessages,
 } from '@/lib/beach-filters'
 
 type Named = { name: string }
@@ -43,6 +44,7 @@ const IndexedGroups: readonly {
 export function listActiveFilters(
   filters: BeachSearchParams,
   lookups: FilterLookups,
+  locale: Locale = DEFAULT_LOCALE,
 ): ActiveFilter[] {
   const indexed = IndexedGroups.flatMap(({ key, prefix, lookup }) =>
     (filters[key] ?? []).flatMap((index) => {
@@ -64,7 +66,7 @@ export function listActiveFilters(
 
   const flags = NeedFilterKeys.filter((key) => filters[key]).map((key) => ({
     key: `need-${key}`,
-    label: NeedFilterLabels[key],
+    label: NeedFilterMessages[locale][key],
     without: { ...filters, [key]: undefined },
   }))
 
@@ -72,13 +74,13 @@ export function listActiveFilters(
     .filter((key) => filters[key])
     .map((key) => ({
       key: `today-${key}`,
-      label: TodayFilterLabels[key],
+      label: TodayFilterMessages[locale][key],
       without: { ...filters, [key]: undefined },
     }))
 
   const access = (filters.accessDifficulty ?? []).map((level) => ({
     key: `access-${level}`,
-    label: AccessDifficultyLabels[level],
+    label: AccessDifficultyMessages[locale][level],
     without: {
       ...filters,
       accessDifficulty: filters.accessDifficulty?.filter((v) => v !== level),
@@ -87,7 +89,7 @@ export function listActiveFilters(
 
   const occupancy = (filters.occupancy ?? []).map((level) => ({
     key: `occupancy-${level}`,
-    label: OccupancyLabels[level],
+    label: OccupancyMessages[locale][level],
     without: {
       ...filters,
       occupancy: filters.occupancy?.filter((v) => v !== level),

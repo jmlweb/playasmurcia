@@ -5,6 +5,7 @@ import type { Beach } from '@/types/beach'
 import {
   dropUnknownFilterIds,
   applyFiltersAndSort,
+  beachCountLabel,
   countActiveFilters,
   countResultsWith,
   filterBeaches,
@@ -427,5 +428,47 @@ describe('photoFirst', () => {
       'Lista vacía',
     ])
     expect(input).toEqual(copy)
+  })
+})
+
+describe('beachCountLabel', () => {
+  it('agrees the noun with the count in each language', () => {
+    expect(beachCountLabel(1)).toBe('1 playa')
+    expect(beachCountLabel(12)).toBe('12 playas')
+    expect(beachCountLabel(1, 'en')).toBe('1 beach')
+    expect(beachCountLabel(12, 'en')).toBe('12 beaches')
+  })
+})
+
+describe('filterBeaches search text in English', () => {
+  const named = [
+    makeBeach({ name: 'Cala Cortina' }),
+    makeBeach({ name: 'Playa de Bolnuevo' }),
+    makeBeach({ name: 'Playa de la Cola' }),
+  ]
+  const namesFor = (q: string, locale?: 'es' | 'en') =>
+    filterBeaches(named, { q }, undefined, locale).map((beach) => beach.name)
+
+  it('still matches the Spanish name as typed', () => {
+    expect(namesFor('cala cortina', 'en')).toEqual(['Cala Cortina'])
+    expect(namesFor('bolnu', 'en')).toEqual(['Playa de Bolnuevo'])
+  })
+
+  it('reads "beach" and "cove" as "playa" and "cala", in any word order', () => {
+    expect(namesFor('Cortina cove', 'en')).toEqual(['Cala Cortina'])
+    expect(namesFor('Bolnuevo beach', 'en')).toEqual(['Playa de Bolnuevo'])
+    expect(namesFor('coves', 'en')).toEqual(['Cala Cortina'])
+  })
+
+  it('keeps the Spanish search a plain substring match', () => {
+    expect(namesFor('Cortina cove')).toEqual([])
+    expect(namesFor('Bolnuevo playa', 'es')).toEqual([])
+  })
+
+  it('counts with the same rule', () => {
+    expect(
+      countResultsWith(named, {}, { q: 'Cortina cove' }, undefined, 'en'),
+    ).toBe(1)
+    expect(countResultsWith(named, {}, { q: 'Cortina cove' })).toBe(0)
   })
 })

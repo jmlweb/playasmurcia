@@ -1,15 +1,14 @@
 import { useNavigate } from '@tanstack/react-router'
 import { type SubmitEvent, useEffect, useId, useState } from 'react'
 
+import { useLocale } from '@/i18n/locale-context'
+import { askMessages } from '@/i18n/messages/ask'
+
 import { ASK_MAX_LENGTH } from './ask-prompt'
 import { askBeachesFn } from './ask-server'
 
-export const AskExamples = [
-  'Cala tranquila con perro',
-  'Familiar con chiringuito en el Mar Menor',
-  'Arena fina y acceso fácil en Águilas',
-  'Salvaje y aislada cerca de Cartagena',
-] as const
+/** The Spanish examples; the bar types the ones of the page language */
+export const AskExamples = askMessages.es.examples
 
 const TYPE_MS = 45
 const ERASE_MS = 18
@@ -76,8 +75,10 @@ export function AskBar() {
   const [isFocused, setIsFocused] = useState(false)
   const [state, setState] = useState<AskState>({ status: 'idle' })
   const isPending = state.status === 'pending'
+  const locale = useLocale()
+  const messages = askMessages[locale]
   const placeholder = useTypedPlaceholder(
-    AskExamples,
+    messages.examples,
     isFocused || question.length > 0,
   )
 
@@ -90,7 +91,9 @@ export function AskBar() {
     }
     setState({ status: 'pending' })
     try {
-      const answer = await askBeachesFn({ data: { question: asked } })
+      const answer = await askBeachesFn({
+        data: { question: asked, locale },
+      })
       await navigate({
         to: '/explorar',
         search: { ...answer.search, ask: asked },
@@ -108,7 +111,7 @@ export function AskBar() {
   return (
     <form className="max-w-2xl" role="search" onSubmit={handleSubmit}>
       <label className="sr-only" htmlFor={inputId}>
-        Describe la playa que buscas
+        {messages.label}
       </label>
       <div className="relative">
         <input
@@ -145,11 +148,11 @@ export function AskBar() {
                 <span />
                 <span />
               </span>
-              <span className="sr-only">Buscando</span>
+              <span className="sr-only">{messages.searching}</span>
             </>
           ) : (
             <>
-              Buscar
+              {messages.submit}
               <svg
                 aria-hidden="true"
                 className="arrow-nudge h-4 w-4"
@@ -174,9 +177,8 @@ export function AskBar() {
         id={statusId}
         role="status"
       >
-        {state.status === 'pending' && 'Leyendo tu búsqueda…'}
-        {state.status === 'error' &&
-          'No hemos podido leer tu búsqueda. Inténtalo de nuevo o usa los filtros de Todas las playas.'}
+        {state.status === 'pending' && messages.reading}
+        {state.status === 'error' && messages.error}
       </p>
     </form>
   )

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 
 import { CheckIcon } from '@/components/ui/icons'
+import { useMessages } from '@/i18n/locale-context'
+import { commonMessages } from '@/i18n/messages/common'
 import { cn } from '@/lib/cn'
 
 const segmentStateClass = {
@@ -135,6 +137,8 @@ export function SegmentedFilter<TValue extends string>({
   selected,
   onToggle,
 }: SegmentedFilterProps<TValue>) {
+  const { beachCount } = useMessages(commonMessages)
+
   return (
     <div
       aria-label={label}
@@ -160,7 +164,7 @@ export function SegmentedFilter<TValue extends string>({
             title={
               option.count === undefined
                 ? option.title
-                : `${option.title ?? option.label} · ${option.count} ${option.count === 1 ? 'playa' : 'playas'}`
+                : `${option.title ?? option.label} · ${beachCount(option.count)}`
             }
             type="button"
             onClick={() => {

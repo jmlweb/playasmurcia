@@ -9,6 +9,9 @@ import {
   markerIcon,
   removeLeafletMap,
 } from '@/features/beaches/leaflet-map'
+import { useLocale } from '@/i18n/locale-context'
+import { listingMessages } from '@/i18n/messages/listing'
+import { localizeHref } from '@/i18n/paths'
 
 export type ExplorerMapMarker = {
   code: string
@@ -38,13 +41,10 @@ function clusterIcon(cluster: MarkerCluster) {
   })
 }
 
-// The plugin sets this as the cluster icon's aria-label, which replaces any
-// screen-reader text inside the icon, so the Spanish name has to live here
-function clusterLabel(cluster: MarkerCluster) {
-  return `${cluster.getChildCount()} playas, ampliar zona`
-}
-
 export function ExplorerMap({ markers }: { markers: ExplorerMapMarker[] }) {
+  const locale = useLocale()
+  // One object per locale, so it is stable for the life of the page
+  const messages = listingMessages[locale].map
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
   const layerRef = useRef<MarkerClusterGroup | null>(null)
@@ -66,7 +66,10 @@ export function ExplorerMap({ markers }: { markers: ExplorerMapMarker[] }) {
     layerRef.current = new MarkerClusterGroup({
       maxClusterRadius: 50,
       iconCreateFunction: clusterIcon,
-      clusterLabel,
+      // The plugin sets this as the cluster icon's aria-label, which replaces any
+      // screen-reader text inside the icon, so the translated name has to live here
+      clusterLabel: (cluster: MarkerCluster) =>
+        messages.clusterLabel(cluster.getChildCount()),
     }).addTo(map)
     mapRef.current = map
     return () => {
@@ -74,7 +77,7 @@ export function ExplorerMap({ markers }: { markers: ExplorerMapMarker[] }) {
       mapRef.current = null
       layerRef.current = null
     }
-  }, [])
+  }, [messages])
 
   useEffect(() => {
     const map = mapRef.current
@@ -88,7 +91,8 @@ export function ExplorerMap({ markers }: { markers: ExplorerMapMarker[] }) {
         title: marker.name,
       })
         .bindPopup(
-          `<a href="/playas/${encodeURIComponent(marker.slug)}">${escapeHtml(marker.name)}</a>`,
+          // A raw anchor: the router does not rewrite it to the English path
+          `<a href="${localizeHref(`/playas/${encodeURIComponent(marker.slug)}`, locale)}">${escapeHtml(marker.name)}</a>`,
         )
         .addTo(layer)
     }
@@ -98,19 +102,19 @@ export function ExplorerMap({ markers }: { markers: ExplorerMapMarker[] }) {
         maxZoom: 13,
       })
     }
-  }, [markers])
+  }, [markers, locale])
 
   return (
     <>
       <div
         ref={containerRef}
-        aria-label="Mapa de playas"
+        aria-label={messages.region}
         className="z-0 w-full overflow-hidden rounded-2xl ring-1 ring-gray-200/60"
         role="region"
         style={{ height: 'min(640px, 70vh)' }}
       />
       <p className="mt-2 hidden text-sm text-gray-600 pointer-coarse:block">
-        Usa dos dedos para mover el mapa.
+        {messages.touchHint}
       </p>
     </>
   )

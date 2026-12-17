@@ -8,12 +8,19 @@ import type {
   Tag,
 } from '@/types/beach'
 
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/locale'
+import {
+  ACTIVITY_NAMES_EN,
+  SEA_NAMES_EN,
+  SERVICE_NAMES_EN,
+  TAG_NAMES_EN,
+} from '@/i18n/messages/catalog'
 import { listedActivityIndices } from '@/lib/activities'
 import { getDisplayLength } from '@/lib/beach-dimensions'
 import {
-  AccessDifficultyLabels,
+  AccessDifficultyMessages,
   normalizeText,
-  OccupancyLabels,
+  OccupancyMessages,
 } from '@/lib/beach-filters'
 import { canonicalUrl } from '@/lib/canonical'
 import { beachToSlug } from '@/lib/slugs'
@@ -37,29 +44,59 @@ export type ResolvedSearch = {
   unresolved: string[]
 }
 
+type EnglishNames = Readonly<Record<string, string>>
+
+const NO_ENGLISH_NAMES: EnglishNames = {}
+
+// Catalog maps are keyed by id, or by the Spanish name where rows have no id
+// (seas). Own-property lookup: ids come from data, not from a closed set
+function englishName(
+  item: { name: string; id?: string },
+  englishNames: EnglishNames,
+): string | undefined {
+  const key = item.id ?? item.name
+  return Object.hasOwn(englishNames, key)
+    ? normalizeText(englishNames[key])
+    : undefined
+}
+
+/**
+ * An agent may send the Spanish name, the id or the English name, whatever
+ * the page language: it often repeats names read on another page or in
+ * another answer. Exact matches win over partial ones, Spanish over English.
+ */
 function findIndex(
   items: readonly { name: string; id?: string }[],
   needle: string,
+  englishNames: EnglishNames,
 ): number {
   const target = normalizeText(needle)
   const exact = items.findIndex(
     (item) =>
       normalizeText(item.name) === target ||
-      (item.id !== undefined && normalizeText(item.id) === target),
+      (item.id !== undefined && normalizeText(item.id) === target) ||
+      englishName(item, englishNames) === target,
   )
   if (exact >= 0) return exact
-  return items.findIndex((item) => normalizeText(item.name).includes(target))
+  const partial = items.findIndex((item) =>
+    normalizeText(item.name).includes(target),
+  )
+  if (partial >= 0) return partial
+  return items.findIndex((item) =>
+    englishName(item, englishNames)?.includes(target),
+  )
 }
 
 function resolveList(
   items: readonly { name: string; id?: string }[],
   needles: string[] | undefined,
   unresolved: string[],
+  englishNames: EnglishNames = NO_ENGLISH_NAMES,
 ): number[] | undefined {
   if (!needles) return undefined
   const indexes = needles
     .map((needle) => {
-      const index = findIndex(items, needle)
+      const index = findIndex(items, needle, englishNames)
       if (index < 0) unresolved.push(needle)
       return index
     })
@@ -67,7 +104,11 @@ function resolveList(
   return indexes.length > 0 ? [...new Set(indexes)] : undefined
 }
 
-/** Maps human-readable agent input onto the explorer's numeric filters. */
+/**
+ * Maps human-readable agent input onto the explorer's numeric filters.
+ * `catalog` is the database catalog, with Spanish names; English names are
+ * accepted on top of it.
+ */
 export function buildSearchParams(
   input: SearchToolInput,
   catalog: BeachCatalog,
@@ -88,10 +129,21 @@ export function buildSearchParams(
       catalog.seas,
       input.sea ? [input.sea] : undefined,
       unresolved,
+      SEA_NAMES_EN,
     ),
-    services: resolveList(catalog.services, input.services, unresolved),
-    activities: resolveList(catalog.activities, input.activities, unresolved),
-    tags: resolveList(catalog.tags, input.tags, unresolved),
+    services: resolveList(
+      catalog.services,
+      input.services,
+      unresolved,
+      SERVICE_NAMES_EN,
+    ),
+    activities: resolveList(
+      catalog.activities,
+      input.activities,
+      unresolved,
+      ACTIVITY_NAMES_EN,
+    ),
+    tags: resolveList(catalog.tags, input.tags, unresolved, TAG_NAMES_EN),
     accessDifficulty: input.accessDifficulty
       ? [input.accessDifficulty]
       : undefined,
@@ -133,25 +185,29 @@ export type BeachSummary = {
 const names = (items: readonly { name: string }[], indexes: number[]) =>
   indexes.map((index) => items[index]?.name).filter((name) => !!name)
 
-/** Compact, agent-friendly view of a beach with ids resolved to names. */
+/**
+ * Compact, agent-friendly view of a beach with ids resolved to names. Names
+ * come out as the catalog has them, so pass a catalog in the same locale.
+ */
 export function summarizeBeach(
   beach: Beach,
   catalog: BeachCatalog,
+  locale: Locale = DEFAULT_LOCALE,
 ): BeachSummary {
   const slug = beachToSlug(beach)
   return {
     name: beach.name,
     slug,
-    url: canonicalUrl(`/playas/${slug}`),
+    url: canonicalUrl(`/playas/${slug}`, locale),
     municipality: catalog.municipalities[beach.municipality]?.name ?? '',
     sea: catalog.seas[beach.sea]?.name ?? '',
     coordinates: beach.coordinates,
     lengthMeters: getDisplayLength(beach.code, beach.length),
     occupancy: beach.occupancyLevel
-      ? OccupancyLabels[beach.occupancyLevel]
+      ? OccupancyMessages[locale][beach.occupancyLevel]
       : undefined,
     accessDifficulty: beach.accessDifficulty
-      ? AccessDifficultyLabels[beach.accessDifficulty]
+      ? AccessDifficultyMessages[locale][beach.accessDifficulty]
       : undefined,
     dogFriendly: beach.dogFriendly,
     lifeguard: beach.lifeguard,

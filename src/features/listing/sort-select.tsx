@@ -3,17 +3,20 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { BeachSearchParams } from '@/lib/beach-filters'
 
 import { ChevronDownIcon } from '@/components/ui/icons'
+import { useMessages } from '@/i18n/locale-context'
+import { listingMessages } from '@/i18n/messages/listing'
 import { cn } from '@/lib/cn'
 
 type SortOption = NonNullable<BeachSearchParams['sort']>
 
-const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-  { value: 'recomendados', label: 'Recomendados' },
-  { value: 'name', label: 'Nombre A-Z' },
-  { value: 'municipality', label: 'Municipio' },
-  { value: 'length', label: 'Longitud' },
-  { value: 'occupancy', label: 'Ocupación' },
-  { value: 'cercania', label: 'Cerca de mí' },
+// Display order; the labels live in `listingMessages.sort.options`
+const SORT_VALUES: readonly SortOption[] = [
+  'recomendados',
+  'name',
+  'municipality',
+  'length',
+  'occupancy',
+  'cercania',
 ]
 
 type SortSelectProps = {
@@ -28,9 +31,10 @@ export function SortSelect({
   onChange,
   includeNearby = false,
 }: SortSelectProps) {
-  const options = SORT_OPTIONS.filter(
-    (o) => includeNearby || o.value !== 'cercania',
-  )
+  const { sort } = useMessages(listingMessages)
+  const options = SORT_VALUES.filter(
+    (sortValue) => includeNearby || sortValue !== 'cercania',
+  ).map((sortValue) => ({ value: sortValue, label: sort.options[sortValue] }))
   const [open, setOpen] = useState(false)
   const [focusedIndex, setFocusedIndex] = useState(-1)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -39,7 +43,7 @@ export function SortSelect({
   const labelId = useId()
   const triggerId = useId()
   const currentLabel =
-    options.find((o) => o.value === value)?.label ?? 'Nombre A-Z'
+    options.find((o) => o.value === value)?.label ?? sort.options.name
 
   // Reset focus during render (not in an effect) to avoid a cascading re-render
   const [prevOpen, setPrevOpen] = useState(open)
@@ -111,7 +115,7 @@ export function SortSelect({
     <div ref={containerRef} className="relative">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm whitespace-nowrap text-gray-500" id={labelId}>
-          Ordenar por
+          {sort.label}
         </span>
         <button
           ref={triggerRef}
