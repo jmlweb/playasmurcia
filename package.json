@@ -9,6 +9,7 @@
     "download:playas-nexo-images": "tsx scripts/download-playas-nexo-images.ts",
     "score:picture-quality": "tsx scripts/score-beach-picture-quality.ts",
     "prune:small-pictures": "tsx scripts/prune-small-beach-pictures.ts",
+    "check:translations": "tsx scripts/check-translations.ts",
     "fix:orthography": "node scripts/fix-orthography.js",
     "normalize:brightness": "tsx scripts/normalize-brightness.ts",
     "optimize:images": "tsx scripts/optimize-images.ts",

@@ -1,3 +1,4 @@
+import type { Messages } from '@/i18n/locale'
 import type { LatLng } from '@/lib/geo'
 import type { Beach } from '@/types/beach'
 
@@ -39,6 +40,52 @@ export const OccupancyLabels = {
   high: 'Muy concurrida en verano',
 } as const
 export type OccupancyLevel = keyof typeof OccupancyLabels
+
+/**
+ * The label sets above per locale. New code reads these; the Spanish-only
+ * constants remain for the keys and types derived from them.
+ */
+export const NeedFilterMessages: Messages<Record<NeedFilterKey, string>> = {
+  es: NeedFilterLabels,
+  en: {
+    dogFriendly: 'Dogs allowed',
+    lifeguard: 'With lifeguard',
+    childSafe: 'Suitable for children',
+    naturalShade: 'Natural shade',
+    nudist: 'Nudist',
+  },
+}
+
+export const TodayFilterMessages: Messages<
+  Record<keyof typeof TodayFilterLabels, string>
+> = {
+  es: TodayFilterLabels,
+  en: {
+    flagGreen: 'Green flag today',
+    lifeguard: 'With lifeguard',
+    blueFlag: 'Blue Flag',
+  },
+}
+
+export const AccessDifficultyMessages: Messages<
+  Record<AccessDifficulty, string>
+> = {
+  es: AccessDifficultyLabels,
+  en: {
+    easy: 'Easy access',
+    moderate: 'Moderate access',
+    hard: 'Difficult access',
+  },
+}
+
+export const OccupancyMessages: Messages<Record<OccupancyLevel, string>> = {
+  es: OccupancyLabels,
+  en: {
+    low: 'Quiet in summer',
+    medium: 'Busy in summer',
+    high: 'Very busy in summer',
+  },
+}
 
 export type BeachSearchParams = {
   q?: string

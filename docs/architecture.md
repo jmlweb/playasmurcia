@@ -150,7 +150,40 @@ Root layout in `__root.tsx` provides document shell, meta, and global styles.
 
 Route files stay thin; reusable UI lives under `src/components/` (layout + generic `ui/`) and cross-route features under `src/features/` (`ask/`, `beaches/`, `collections/`, `home/`, `listing/`, `municipalities/`).
 
+### Internationalization
+
+The site is served in Spanish (default, unprefixed URLs) and English (under `/en`). Code lives in `src/i18n/`.
+
+**URLs.** Routes are declared once, with Spanish paths (`src/routes/`). English pages use translated path words: `/en/beaches/…`, `/en/municipalities/…`, `/en/collections/…`, `/en/explore`, `/en/when-to-go`, `/en/where-to-stay`, `/en/gr-92`. Beach and municipality slugs are the same in both languages; collections have an English slug (`en.slug` in `src/lib/collections.ts`). `src/i18n/paths.ts` converts between the public URL and the internal route path (`delocalizePath`, `localizePath`, `localizeHref`), and the router `rewrite` option in `src/router.tsx` applies it in both directions. So `<Link to="/playas/$slug">`, `navigate({ to: '/explorar' })`, `location.pathname` and route `params` always use the internal Spanish path, in both languages. Only raw `<a href>` strings to internal pages need `localizeHref(href, locale)`.
+
+**Locale.** The first URL a router reads fixes its locale for the router's life (one router per SSR request, one per page load). The language switch (`src/components/layout/language-switch.tsx`) is a plain link, so changing language is a full page load. There is no `Accept-Language` redirect: each language has its own URL, linked by `hreflang`.
+
+| Where                           | How to read the locale                                                  |
+| ------------------------------- | ----------------------------------------------------------------------- |
+| Component                       | `useLocale()` or `useMessages(messages)` from `@/i18n/locale-context`   |
+| Route `loader` / `beforeLoad`   | `context.i18n.locale`                                                   |
+| Route `head`                    | `match.context.i18n.locale`                                             |
+| Server function                 | An explicit `locale` field in its input, coerced with `toLocale`        |
+| Pure function in `src/lib/`     | A trailing `locale: Locale = DEFAULT_LOCALE` parameter                  |
+| Root error component            | `useRouter().options.context.i18n.locale` (it renders above the provider) |
+
+Server functions are called at `/_serverFn/…`, so they cannot see the page URL: the loader or component passes the locale in.
+
+**Interface text.** Each area has a message module in `src/i18n/messages/` exporting one object typed `Messages<T>` (`{ es: T, en: T }`), so a missing key in either language is a type error. Entries are strings, or functions for counts and interpolation. Spanish strings are the original copy, moved verbatim. Label sets that also define keys or types stay in their `lib` module with a `…Messages` sibling (`OccupancyMessages`, `FlagMessages`, …). Numbers and dates use `INTL_LOCALE[locale]` (`es-ES`, `en-GB`). The site name "Playas de Murcia" and all place names stay in Spanish.
+
+**Data.** The database and `data/*.json` hold Spanish text only. English copy lives in `data/translations/en/` (see [data-schema.md](./data-schema.md)):
+
+- Beach `description` and `access`, catalog names (tags, services, activities, seas) and `soilType` are overlaid by `src/lib/db-data/localize.ts`, called inside server-function handlers so the 100 KB of beach text stays out of the browser bundle.
+- Bundled data files with prose have a sibling overlay merged by their accessor in `src/lib/` when the locale is English.
+
+`pnpm test` fails when an English entry is missing or its Spanish source has changed (`src/lib/translations.test.ts`, `scripts/translation-sources.ts`).
+
+**Server.** `src/server.ts` answers 301 for other spellings of an English URL (`/en/`, `/en/playas/x`), so each page has one URL per language. The HTML cache key keeps the public path, so languages never share an entry.
+
 ### SEO
+
+Every page emits a self-referencing canonical, `hreflang` links for `es`, `en` and `x-default` (Spanish), and `og:locale` (`pageLinks` and `pageUrlMeta` in `src/lib/canonical.ts`). The sitemap lists both language URLs of each page with `xhtml:link` alternates.
+
 
 Beach pages inject JSON-LD from `src/lib/schema.ts`. `scripts/generate-sitemap.ts` writes `public/sitemap.xml` from the database (home, section indexes, municipalities, collections, beach URLs). `robots.txt` references the sitemap.
 
