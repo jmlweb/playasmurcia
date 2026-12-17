@@ -27,7 +27,7 @@ import {
   ZoneTodayStrip,
 } from '@/features/municipalities/zone-today-strip'
 import { type Locale, toLocale } from '@/i18n/locale'
-import { useMessages } from '@/i18n/locale-context'
+import { useLocale, useMessages } from '@/i18n/locale-context'
 import { commonMessages } from '@/i18n/messages/common'
 import { municipalityMessages } from '@/i18n/messages/municipalities'
 import { filterBeaches, photoFirst, sortBeaches } from '@/lib/beach-filters'
@@ -37,7 +37,11 @@ import { validateMunicipalitySearch } from '@/lib/explorer-search'
 import { parseImageFilename, pictureUrl } from '@/lib/images'
 import { generateMunicipalitySchema } from '@/lib/schema'
 import { beachToSlug } from '@/lib/slugs'
-import { buildZoneToday, UNZONED_HEADING, zoneAnchorId } from '@/lib/zone-today'
+import {
+  buildZoneToday,
+  UnzonedHeadingMessages,
+  zoneAnchorId,
+} from '@/lib/zone-today'
 import { groupBeachesByZone, shouldGroupByZone } from '@/lib/zones'
 
 const fetchMunicipalityData = createServerFn({ method: 'GET' })
@@ -172,6 +176,7 @@ function MunicipalityPage() {
   const { home, blueFlagUnit, index, detail } =
     useMessages(municipalityMessages)
   const { beachUnit } = useMessages(commonMessages)
+  const locale = useLocale()
   const weatherData = useCardWeather(beaches)
   const flagData = useCardFlags(beaches)
   const PAGE_SIZE = 15
@@ -198,24 +203,27 @@ function MunicipalityPage() {
   const zoneToday = useMemo(
     () =>
       groupedByZone
-        ? buildZoneToday({
-            groups: groupBeachesByZone(beaches),
-            weather: weatherData,
-            flags: flagData,
-            shownCodes: new Set(sortedBeaches.map(({ code }) => code)),
-          })
+        ? buildZoneToday(
+            {
+              groups: groupBeachesByZone(beaches),
+              weather: weatherData,
+              flags: flagData,
+              shownCodes: new Set(sortedBeaches.map(({ code }) => code)),
+            },
+            locale,
+          )
         : undefined,
-    [groupedByZone, beaches, sortedBeaches, weatherData, flagData],
+    [groupedByZone, beaches, sortedBeaches, weatherData, flagData, locale],
   )
   // The jump bar sits below the controls, so it can follow the filters
   const jumpRows = useMemo(
     () =>
       groupBeachesByZone(sortedBeaches).map(({ zone, beaches: members }) => ({
         anchorId: zoneAnchorId(zone?.id),
-        name: zone?.name ?? UNZONED_HEADING,
+        name: zone?.name ?? UnzonedHeadingMessages[locale],
         beachCount: members.length,
       })),
-    [sortedBeaches],
+    [sortedBeaches, locale],
   )
   const renderBeachCard = (beach: (typeof beaches)[number]) => (
     <BeachCard
