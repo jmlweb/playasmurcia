@@ -1,4 +1,5 @@
 import type { BeachCatalog } from '@/features/webmcp/resolve-search'
+import type { Locale } from '@/i18n/locale'
 import type { BeachSearchParams } from '@/lib/beach-filters'
 import type { Beach } from '@/types/beach'
 
@@ -23,11 +24,13 @@ type AnswerDeps = {
   beaches: Beach[]
   /** Resolves to the model's raw answer, or undefined when it cannot be asked */
   askModel?: (question: string) => Promise<unknown>
+  /** Page language, for how a beach name in the question is matched; Spanish when absent */
+  locale?: Locale
 }
 
 function resolve(
   interpretation: unknown,
-  { catalog, beaches }: AnswerDeps,
+  { catalog, beaches, locale }: AnswerDeps,
 ): { search: BeachSearchParams; total: number } {
   // Model output is untrusted: the same coercion as agent input applies
   const { params } = buildSearchParams(
@@ -35,7 +38,14 @@ function resolve(
     catalog,
   )
   const count = (search: BeachSearchParams) =>
-    applyFiltersAndSort(beaches, search).length
+    applyFiltersAndSort(
+      beaches,
+      search,
+      undefined,
+      undefined,
+      undefined,
+      locale,
+    ).length
   const total = count(params)
   if (total > 0 || !params.q) return { search: params, total }
 

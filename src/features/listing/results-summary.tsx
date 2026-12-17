@@ -1,3 +1,7 @@
+import { useMessages } from '@/i18n/locale-context'
+import { commonMessages } from '@/i18n/messages/common'
+import { listingMessages } from '@/i18n/messages/listing'
+
 type ResultsSummaryProps = {
   totalItems: number
   currentPage: number
@@ -11,10 +15,16 @@ export function ResultsSummary({
   totalItems,
   currentPage,
   totalPages,
-  itemLabel = { singular: 'playa', plural: 'playas' },
+  itemLabel,
   live = false,
 }: ResultsSummaryProps) {
-  const label = totalItems === 1 ? itemLabel.singular : itemLabel.plural
+  const { beachUnit } = useMessages(commonMessages)
+  const { resultsSummary } = useMessages(listingMessages)
+  const label = itemLabel
+    ? totalItems === 1
+      ? itemLabel.singular
+      : itemLabel.plural
+    : beachUnit(totalItems)
 
   return (
     <p
@@ -27,9 +37,10 @@ export function ResultsSummary({
       {label}
       {totalPages > 1 && (
         <>
-          {' · '}página{' '}
+          {' · '}
+          {resultsSummary.page}{' '}
           <strong className="font-semibold text-gray-900">{currentPage}</strong>{' '}
-          de{' '}
+          {resultsSummary.of}{' '}
           <strong className="font-semibold text-gray-900">{totalPages}</strong>
         </>
       )}

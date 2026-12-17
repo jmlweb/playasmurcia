@@ -19,46 +19,38 @@ import type {
 } from '@/types/beach'
 
 import { ChevronDownIcon } from '@/components/ui/icons'
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { listingMessages } from '@/i18n/messages/listing'
 import { isListedActivity } from '@/lib/activities'
 import {
-  AccessDifficultyLabels,
+  AccessDifficultyMessages,
   type BeachSearchParams,
   beachCountLabel,
   countActiveFilters,
   countResultsWith,
   type FilterContext,
   NeedFilterKeys,
-  NeedFilterLabels,
-  OccupancyLabels,
-  TodayFilterLabels,
+  NeedFilterMessages,
+  OccupancyMessages,
+  TodayFilterMessages,
 } from '@/lib/beach-filters'
 import { cn } from '@/lib/cn'
 import { sortMunicipalitiesAlphabetically } from '@/lib/nav-builders'
 
 import { FilterRow, SegmentedFilter, toggleValue } from './filter-controls'
 
-const AccessOptions = [
-  { value: 'easy', label: 'Fácil', title: AccessDifficultyLabels.easy },
-  {
-    value: 'moderate',
-    label: 'Medio',
-    title: AccessDifficultyLabels.moderate,
-  },
-  { value: 'hard', label: 'Difícil', title: AccessDifficultyLabels.hard },
-] as const
+// Segment order; labels and titles come from the message sets per locale
+const AccessValues = ['easy', 'moderate', 'hard'] as const
 
-const OccupancyOptions = [
-  { value: 'low', label: 'Baja', title: OccupancyLabels.low },
-  { value: 'medium', label: 'Media', title: OccupancyLabels.medium },
-  { value: 'high', label: 'Alta', title: OccupancyLabels.high },
-] as const
+const OccupancyValues = ['low', 'medium', 'high'] as const
 
 // Lifeguard lives in "Para hoy"; the other needs keep their own group
 const OtherNeedKeys = NeedFilterKeys.filter((key) => key !== 'lifeguard')
 
 // Tags that repeat a Servicios, Actividades or Necesidades option. Snorkel
 // is not one: the Snorkel activity is unlisted, so the tag is the only filter
-const DuplicateTagNames = new Set(['Chiringuito', 'Nudista', 'Playa canina'])
+// By id, not name: the names arrive in the page language
+const DuplicateTagIds = new Set(['chiringuito', 'nudista', 'canina'])
 
 type FlagKey = (typeof NeedFilterKeys)[number] | 'blueFlag' | 'flagGreen'
 
@@ -112,10 +104,12 @@ function useOptionCounts({
   const serviceCount = services.length
   const activityCount = activities.length
   const tagCount = tags.length
+  // The text search reads English words for "playa" and "cala" on English pages
+  const locale = useLocale()
 
   return useMemo(() => {
     const countWith = (patch: Partial<BeachSearchParams>) =>
-      countResultsWith(beaches, filters, patch, context)
+      countResultsWith(beaches, filters, patch, context, locale)
     // Within a group the options widen the result, so each is counted alone;
     // across groups they narrow it, so each is added to the current choice
     const alone = (key: IndexKey, size: number) =>
@@ -128,13 +122,13 @@ function useOptionCounts({
 
     return {
       access: Object.fromEntries(
-        AccessOptions.map(({ value }) => [
+        AccessValues.map((value) => [
           value,
           countWith({ accessDifficulty: [value] }),
         ]),
       ),
       occupancy: Object.fromEntries(
-        OccupancyOptions.map(({ value }) => [
+        OccupancyValues.map((value) => [
           value,
           countWith({ occupancy: [value] }),
         ]),
@@ -154,6 +148,7 @@ function useOptionCounts({
     beaches,
     context,
     filters,
+    locale,
     municipalityCount,
     seaCount,
     serviceCount,
@@ -339,6 +334,9 @@ function FilterContent({
   onChange,
   showHeading = true,
 }: FilterPanelProps & { showHeading?: boolean }) {
+  const locale = useLocale()
+  const { filterPanel } = listingMessages[locale]
+  const todayLabels = TodayFilterMessages[locale]
   const counts = useOptionCounts({
     beaches,
     context,
@@ -387,8 +385,8 @@ function FilterContent({
 
   const totalActive = countActiveFilters(filters)
   const resultTotal = useMemo(
-    () => countResultsWith(beaches, filters, {}, context),
-    [beaches, filters, context],
+    () => countResultsWith(beaches, filters, {}, context, locale),
+    [beaches, filters, context, locale],
   )
   // An unchecked option that leaves every current result filters nothing
   const isRedundant = (checked: boolean, count: number) =>
@@ -417,7 +415,7 @@ function FilterContent({
     .map((item, index) => ({ item, index }))
     .filter(
       ({ item, index }) =>
-        (!DuplicateTagNames.has(item.name) ||
+        (!DuplicateTagIds.has(item.id) ||
           (filters.tags ?? []).includes(index)) &&
         !isRedundant(
           (filters.tags ?? []).includes(index),
@@ -442,7 +440,7 @@ function FilterContent({
       >
         {showHeading && (
           <h2 className="font-sans text-base font-semibold text-gray-900">
-            Filtros
+            {filterPanel.heading}
           </h2>
         )}
         {totalActive > 0 && (
@@ -451,17 +449,21 @@ function FilterContent({
             type="button"
             onClick={clearAll}
           >
-            Limpiar todo ({totalActive})
+            {filterPanel.clearAll(totalActive)}
           </button>
         )}
       </div>
 
-      <FilterSection grouped activeCount={todayActive} label="Para hoy">
+      <FilterSection
+        grouped
+        activeCount={todayActive}
+        label={filterPanel.today}
+      >
         <div className="-mx-2">
           {flagGreenAvailable && (
             <FilterRow
               count={counts.flags.flagGreen}
-              label={TodayFilterLabels.flagGreen}
+              label={todayLabels.flagGreen}
               pressed={Boolean(filters.flagGreen)}
               onToggle={() => {
                 toggleFlag('flagGreen')
@@ -470,7 +472,7 @@ function FilterContent({
           )}
           <FilterRow
             count={counts.flags.lifeguard}
-            label={TodayFilterLabels.lifeguard}
+            label={todayLabels.lifeguard}
             pressed={Boolean(filters.lifeguard)}
             onToggle={() => {
               toggleFlag('lifeguard')
@@ -478,7 +480,7 @@ function FilterContent({
           />
           <FilterRow
             count={counts.flags.blueFlag}
-            label={TodayFilterLabels.blueFlag}
+            label={todayLabels.blueFlag}
             pressed={Boolean(filters.blueFlag)}
             onToggle={() => {
               toggleFlag('blueFlag')
@@ -487,12 +489,14 @@ function FilterContent({
         </div>
       </FilterSection>
 
-      <FilterSection label="Acceso">
+      <FilterSection label={filterPanel.access}>
         <SegmentedFilter
-          label="Acceso"
-          options={AccessOptions.map((option) => ({
-            ...option,
-            count: counts.access[option.value],
+          label={filterPanel.access}
+          options={AccessValues.map((value) => ({
+            value,
+            label: filterPanel.accessShort[value],
+            title: AccessDifficultyMessages[locale][value],
+            count: counts.access[value],
           }))}
           selected={filters.accessDifficulty ?? []}
           onToggle={(value) => {
@@ -504,12 +508,14 @@ function FilterContent({
         />
       </FilterSection>
 
-      <FilterSection label="Ocupación en verano">
+      <FilterSection label={filterPanel.summerOccupancy}>
         <SegmentedFilter
-          label="Ocupación en verano"
-          options={OccupancyOptions.map((option) => ({
-            ...option,
-            count: counts.occupancy[option.value],
+          label={filterPanel.summerOccupancy}
+          options={OccupancyValues.map((value) => ({
+            value,
+            label: filterPanel.occupancyShort[value],
+            title: OccupancyMessages[locale][value],
+            count: counts.occupancy[value],
           }))}
           selected={filters.occupancy ?? []}
           onToggle={(value) => {
@@ -521,7 +527,11 @@ function FilterContent({
         />
       </FilterSection>
 
-      <FilterSection grouped activeCount={filters.sea?.length ?? 0} label="Mar">
+      <FilterSection
+        grouped
+        activeCount={filters.sea?.length ?? 0}
+        label={filterPanel.sea}
+      >
         <div className="-mx-2">
           {seas.map((s, i) => (
             <FilterRow
@@ -537,13 +547,17 @@ function FilterContent({
         </div>
       </FilterSection>
 
-      <FilterSection grouped activeCount={needsActive} label="Necesidades">
+      <FilterSection
+        grouped
+        activeCount={needsActive}
+        label={filterPanel.needs}
+      >
         <div className="-mx-2">
           {OtherNeedKeys.map((key) => (
             <FilterRow
               key={key}
               count={counts.flags[key]}
-              label={NeedFilterLabels[key]}
+              label={NeedFilterMessages[locale][key]}
               pressed={Boolean(filters[key])}
               onToggle={() => {
                 toggleFlag(key)
@@ -556,7 +570,7 @@ function FilterContent({
       <FilterSection
         grouped
         activeCount={filters.municipality?.length ?? 0}
-        label="Municipio"
+        label={filterPanel.municipality}
       >
         <div className="-mx-2">
           {sortedMunicipalities.map(({ name, index }) => (
@@ -577,12 +591,12 @@ function FilterContent({
         activeCount={moreActive}
         className="border-t border-gray-100"
         defaultOpen={moreActive > 0}
-        label="Más filtros"
+        label={filterPanel.moreFilters}
       >
         {visibleServices.length > 0 && (
           <FilterGroup
             activeCount={filters.services?.length ?? 0}
-            label="Servicios"
+            label={filterPanel.services}
           >
             {visibleServices.map(({ item, index }) => (
               <CheckboxItem
@@ -601,7 +615,7 @@ function FilterContent({
         {visibleActivities.length > 0 && (
           <FilterGroup
             activeCount={filters.activities?.length ?? 0}
-            label="Actividades"
+            label={filterPanel.activities}
           >
             {visibleActivities.map(({ item, index }) => (
               <CheckboxItem
@@ -618,7 +632,10 @@ function FilterContent({
         )}
 
         {visibleTags.length > 0 && (
-          <FilterGroup activeCount={filters.tags?.length ?? 0} label="Ambiente">
+          <FilterGroup
+            activeCount={filters.tags?.length ?? 0}
+            label={filterPanel.atmosphere}
+          >
             {visibleTags.map(({ item, index }) => (
               <CheckboxItem
                 key={item.id}
@@ -648,6 +665,8 @@ export function FilterToggleButton({
   expanded: boolean
   onClick: () => void
 }) {
+  const { filterPanel } = useMessages(listingMessages)
+
   return (
     <button
       aria-controls={expanded ? FilterDialogId : undefined}
@@ -671,12 +690,10 @@ export function FilterToggleButton({
           strokeWidth={2}
         />
       </svg>
-      Filtros
+      {filterPanel.heading}
       <CountBadge count={activeCount} />
       {activeCount > 0 && (
-        <span className="sr-only">
-          {activeCount === 1 ? 'activo' : 'activos'}
-        </span>
+        <span className="sr-only">{filterPanel.activeSuffix(activeCount)}</span>
       )}
     </button>
   )
@@ -747,6 +764,8 @@ export function FilterPanel(
   })
   const previousFocusRef = useRef<HTMLElement | null>(null)
   const isDesktop = useIsDesktop()
+  const locale = useLocale()
+  const { filterPanel } = listingMessages[locale]
 
   useEffect(() => {
     if (!mobileOpen) return
@@ -821,7 +840,7 @@ export function FilterPanel(
       {mobileOpen &&
         createPortal(
           <div
-            aria-label="Filtros"
+            aria-label={filterPanel.heading}
             aria-modal="true"
             className="fixed inset-0 z-50 lg:hidden"
             id={FilterDialogId}
@@ -840,10 +859,10 @@ export function FilterPanel(
             >
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="font-sans text-lg font-semibold text-gray-900">
-                  Filtros
+                  {filterPanel.heading}
                 </h2>
                 <button
-                  aria-label="Cerrar filtros"
+                  aria-label={filterPanel.closeFilters}
                   className="-mr-2.5 flex size-11 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:outline-none"
                   type="button"
                   onClick={() => {
@@ -876,8 +895,10 @@ export function FilterPanel(
                   }}
                 >
                   {resultCount > 0
-                    ? `Ver ${beachCountLabel(resultCount)}`
-                    : 'Sin resultados: cambia los filtros'}
+                    ? filterPanel.showResults(
+                        beachCountLabel(resultCount, locale),
+                      )
+                    : filterPanel.noResults}
                 </button>
               </div>
             </div>
@@ -886,7 +907,10 @@ export function FilterPanel(
         )}
 
       {/* Desktop sidebar */}
-      <aside aria-label="Filtros" className="hidden w-72 shrink-0 lg:block">
+      <aside
+        aria-label={filterPanel.heading}
+        className="hidden w-72 shrink-0 lg:block"
+      >
         <a
           className="sr-only focus-visible:not-sr-only focus-visible:mb-3 focus-visible:block focus-visible:rounded focus-visible:text-sm focus-visible:text-ocean-700 focus-visible:underline focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:outline-none"
           href="#resultados"
@@ -895,7 +919,7 @@ export function FilterPanel(
             document.getElementById('resultados')?.focus()
           }}
         >
-          Saltar a los resultados
+          {filterPanel.skipToResults}
         </a>
         {isDesktop && (
           <DesktopSidebar>

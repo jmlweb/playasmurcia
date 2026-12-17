@@ -35,6 +35,10 @@ import { Pagination } from '@/features/listing/pagination'
 import { ResultsSummary } from '@/features/listing/results-summary'
 import { SearchBar } from '@/features/listing/search-bar'
 import { SortSelect } from '@/features/listing/sort-select'
+import { type Locale, toLocale } from '@/i18n/locale'
+import { useLocale } from '@/i18n/locale-context'
+import { commonMessages } from '@/i18n/messages/common'
+import { listingMessages } from '@/i18n/messages/listing'
 import {
   applyFiltersAndSort,
   beachCountLabel,
@@ -52,16 +56,29 @@ import { haversineKm } from '@/lib/geo'
 import { pictureUrl } from '@/lib/images'
 import { beachToSlug } from '@/lib/slugs'
 
-const fetchExplorerData = createServerFn({ method: 'GET' }).handler(
-  async () => {
-    const {
-      getAllBeaches,
-      getAllMunicipalities,
-      getAllServices,
-      getAllActivities,
-      getAllTags,
-      getAllSeas,
-    } = await import('@/lib/db-data/beach-queries')
+const fetchExplorerData = createServerFn({ method: 'GET' })
+  .validator((data: { locale: Locale }) => ({ locale: toLocale(data.locale) }))
+  .handler(async ({ data }) => {
+    const [
+      {
+        getAllBeaches,
+        getAllMunicipalities,
+        getAllServices,
+        getAllActivities,
+        getAllTags,
+        getAllSeas,
+      },
+      {
+        localizeActivities,
+        localizeBeaches,
+        localizeSeas,
+        localizeServices,
+        localizeTags,
+      },
+    ] = await Promise.all([
+      import('@/lib/db-data/beach-queries'),
+      import('@/lib/db-data/localize'),
+    ])
     const [beaches, municipalities, services, activities, tags, seas] =
       await Promise.all([
         getAllBeaches(),
@@ -71,16 +88,17 @@ const fetchExplorerData = createServerFn({ method: 'GET' }).handler(
         getAllTags(),
         getAllSeas(),
       ])
+    // Only names change: filters and URLs work on array positions and flags,
+    // so the same URL selects the same beaches in both languages
     return {
-      beaches,
+      beaches: localizeBeaches(beaches, data.locale),
       municipalities,
-      services,
-      activities,
-      tags,
-      seas,
+      services: localizeServices(services, data.locale),
+      activities: localizeActivities(activities, data.locale),
+      tags: localizeTags(tags, data.locale),
+      seas: localizeSeas(seas, data.locale),
     }
-  },
-)
+  })
 
 const ExplorerMap = lazy(() =>
   import('@/features/explorer/explorer-map').then((m) => ({
@@ -94,18 +112,23 @@ const MapPlaceholder = () => (
 
 export const Route = createFileRoute('/explorar/')({
   validateSearch,
-  loader: () => fetchExplorerData(),
-  head: ({ loaderData, match }) => ({
-    meta: [
-      { title: 'Todas las playas - Playas de Murcia' },
-      {
-        name: 'description',
-        content: `Explora y filtra las ${loaderData?.beaches.length ?? 193} playas de la Región de Murcia. Busca por municipio, mar, servicios, actividades y más.`,
-      },
-      ...pageUrlMeta('/explorar', match.context.i18n.locale),
-    ],
-    links: pageLinks('/explorar', match.context.i18n.locale),
-  }),
+  loader: ({ context }) =>
+    fetchExplorerData({ data: { locale: context.i18n.locale } }),
+  head: ({ loaderData, match }) => {
+    const { locale } = match.context.i18n
+    const { explorer } = listingMessages[locale]
+    return {
+      meta: [
+        { title: explorer.documentTitle },
+        {
+          name: 'description',
+          content: explorer.metaDescription(loaderData?.beaches.length ?? 193),
+        },
+        ...pageUrlMeta('/explorar', locale),
+      ],
+      links: pageLinks('/explorar', locale),
+    }
+  },
   component: ExplorerPage,
 })
 
@@ -118,9 +141,11 @@ function ViewToggle({
   onChange: (next: 'list' | 'map') => void
   className?: string
 }) {
+  const { explorer } = listingMessages[useLocale()]
+
   return (
     <div
-      aria-label="Vista"
+      aria-label={explorer.view}
       className={`${className} overflow-hidden rounded-full border border-gray-200 bg-white text-sm font-medium`}
       role="group"
     >
@@ -134,7 +159,7 @@ function ViewToggle({
             onChange(option)
           }}
         >
-          {option === 'list' ? 'Lista' : 'Mapa'}
+          {option === 'list' ? explorer.list : explorer.map}
         </button>
       ))}
     </div>
@@ -150,6 +175,9 @@ function ExplorerPage() {
   const search = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
   const router = useRouter()
+  const locale = useLocale()
+  const common = commonMessages[locale]
+  const { explorer } = listingMessages[locale]
 
   const PAGE_SIZE = 15
   // "Bandera verde hoy" needs the live 112 feed, which is silent off season:
@@ -276,8 +304,9 @@ function ExplorerPage() {
         position,
         (id) => municipalities[id]?.name ?? '',
         filterContext,
+        locale,
       ),
-    [beaches, filters, sort, position, municipalities, filterContext],
+    [beaches, filters, sort, position, municipalities, filterContext, locale],
   )
   const mapMarkers = useMemo(
     () =>
@@ -316,11 +345,11 @@ function ExplorerPage() {
   return (
     <main className="min-h-screen bg-sand-50">
       <PageHero
-        backgroundAlt="Costa de Murcia"
+        backgroundAlt={explorer.heroAlt}
         backgroundImage={pictureUrl('hero-explorar.png')}
         breadcrumb={[
-          { label: 'Inicio', href: '/' },
-          { label: 'Todas las playas' },
+          { label: explorer.home, href: '/' },
+          { label: common.allBeaches },
         ]}
         optimizedName="hero-explorar"
         size="compact"
@@ -330,10 +359,10 @@ function ExplorerPage() {
           Costa Cálida
         </p>
         <h1 className="mb-4 text-4xl font-normal tracking-tight text-white max-sm:mb-5 sm:text-5xl">
-          Todas las playas
+          {common.allBeaches}
         </h1>
         <p className="mb-8 hidden max-w-xl text-lg text-ocean-100 sm:block">
-          Filtra entre {beaches.length} playas y calas del litoral murciano
+          {explorer.intro(beaches.length)}
         </p>
         <div className="max-w-2xl">
           <SearchBar
@@ -388,12 +417,12 @@ function ExplorerPage() {
                 aria-hidden="true"
                 className="min-w-0 flex-1 basis-0 truncate text-center text-sm text-gray-600 tabular-nums"
               >
-                {beachCountLabel(allFiltered.length)}
+                {beachCountLabel(allFiltered.length, locale)}
               </p>
               <ViewToggle value={view} onChange={handleViewChange} />
             </div>
 
-            <h2 className="sr-only">Resultados</h2>
+            <h2 className="sr-only">{explorer.results}</h2>
             {/* scroll-mt clears the phone filter bar, which html's scroll-padding does not count */}
             <div
               className="mb-6 flex scroll-mt-16 flex-wrap items-center justify-between gap-x-3 gap-y-2 outline-none lg:scroll-mt-0"
@@ -405,10 +434,7 @@ function ExplorerPage() {
                 <ResultsSummary
                   live
                   currentPage={safePage}
-                  itemLabel={{
-                    singular: 'playa encontrada',
-                    plural: 'playas encontradas',
-                  }}
+                  itemLabel={explorer.found}
                   totalItems={allFiltered.length}
                   totalPages={view === 'map' ? 1 : totalPages}
                 />

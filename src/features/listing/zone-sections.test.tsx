@@ -1,6 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { ZoneSections } from './zone-sections'
 
 const beaches = [
@@ -80,5 +82,44 @@ describe('ZoneSections', () => {
 
     expect(section.querySelector('details')).toBeNull()
     expect(section.querySelectorAll('li')).toHaveLength(5)
+  })
+})
+
+describe('ZoneSections in English', () => {
+  it('keeps zone names and translates the count, the fold and the fallback heading', () => {
+    render(
+      <LocaleProvider locale="en">
+        <ZoneSections
+          beaches={[
+            ...Array.from({ length: 7 }, (_, index) => ({
+              code: `c${index}`,
+              name: `Beach ${index}`,
+              zone: 'isla-plana',
+            })),
+            { code: 'x', name: 'Playa de Los Alemanes' },
+          ]}
+          renderBeach={(beach) => <span>{beach.name}</span>}
+        />
+      </LocaleProvider>,
+    )
+
+    expect(
+      screen
+        .getAllByRole('heading', { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual(['Isla Plana', 'Other beaches'])
+    const section = screen.getByRole('region', { name: 'Isla Plana' })
+    expect(within(section).getByText('7 beaches')).toBeTruthy()
+    expect(
+      within(section).getByText('Show 4 more beaches in Isla Plana'),
+    ).toBeTruthy()
+    expect(
+      within(section).getByText('Show fewer beaches in Isla Plana'),
+    ).toBeTruthy()
+    expect(
+      within(screen.getByRole('region', { name: 'Other beaches' })).getByText(
+        '1 beach',
+      ),
+    ).toBeTruthy()
   })
 })

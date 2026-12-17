@@ -53,3 +53,25 @@ describe('listActiveFilters', () => {
     expect(listActiveFilters({ municipality: [9] }, lookups)).toEqual([])
   })
 })
+
+describe('listActiveFilters in English', () => {
+  it('labels the flags and levels in English and keeps catalog names as given', () => {
+    const filters: BeachSearchParams = {
+      municipality: [0],
+      nudist: true,
+      blueFlag: true,
+      accessDifficulty: ['easy'],
+      occupancy: ['low'],
+    }
+
+    expect(
+      listActiveFilters(filters, lookups, 'en').map((f) => f.label),
+    ).toEqual([
+      'Blue Flag',
+      'Cartagena',
+      'Nudist',
+      'Easy access',
+      'Quiet in summer',
+    ])
+  })
+})

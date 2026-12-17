@@ -1,8 +1,14 @@
 import { createServerFn } from '@tanstack/react-start'
 
+import type { Locale } from '@/i18n/locale'
+
 import type { BeachCatalog } from './resolve-search'
 
-import { parseSearchInput, parseSlugInput } from './tool-input'
+import {
+  parseLocaleInput,
+  parseSearchInput,
+  parseSlugInput,
+} from './tool-input'
 
 async function loadCatalog(): Promise<BeachCatalog> {
   const {
@@ -22,8 +28,27 @@ async function loadCatalog(): Promise<BeachCatalog> {
   return { municipalities, seas, services, activities, tags }
 }
 
+/** The catalog an agent reads names from; resolving input keeps the Spanish one */
+async function localizeCatalog(
+  catalog: BeachCatalog,
+  locale: Locale,
+): Promise<BeachCatalog> {
+  const { localizeActivities, localizeSeas, localizeServices, localizeTags } =
+    await import('@/lib/db-data/localize')
+  return {
+    municipalities: catalog.municipalities,
+    seas: localizeSeas(catalog.seas, locale),
+    services: localizeServices(catalog.services, locale),
+    activities: localizeActivities(catalog.activities, locale),
+    tags: localizeTags(catalog.tags, locale),
+  }
+}
+
 export const searchBeachesFn = createServerFn({ method: 'GET' })
-  .validator(parseSearchInput)
+  .validator((data: unknown) => ({
+    ...parseSearchInput(data),
+    locale: parseLocaleInput(data),
+  }))
   .handler(async ({ data }) => {
     const [{ getAllBeaches }, { applyFiltersAndSort }, resolve, catalog] =
       await Promise.all([
@@ -38,40 +63,55 @@ export const searchBeachesFn = createServerFn({ method: 'GET' })
       params,
       undefined,
       (id) => catalog.municipalities[id]?.name ?? '',
+      undefined,
+      data.locale,
     )
+    const shownCatalog = await localizeCatalog(catalog, data.locale)
 
     return {
       total: beaches.length,
       results: beaches
         .slice(0, data.limit)
-        .map((beach) => resolve.summarizeBeach(beach, catalog)),
+        .map((beach) =>
+          resolve.summarizeBeach(beach, shownCatalog, data.locale),
+        ),
       filters: params,
       unresolved,
     }
   })
 
 export const getBeachFn = createServerFn({ method: 'GET' })
-  .validator(parseSlugInput)
+  .validator((data: unknown) => ({
+    ...parseSlugInput(data),
+    locale: parseLocaleInput(data),
+  }))
   .handler(async ({ data }) => {
     const [
       { getBeachBySlug, getNearbyBeaches },
       { summarizeBeach },
       { stripDescriptionMarkdown },
       { beachToSlug },
+      { localizeBeach },
       catalog,
     ] = await Promise.all([
       import('@/lib/db-data/beach-queries'),
       import('./resolve-search'),
       import('@/lib/description-markdown'),
       import('@/lib/slugs'),
+      import('@/lib/db-data/localize'),
       loadCatalog(),
     ])
-    const beach = await getBeachBySlug(data.slug)
-    if (!beach) return null
+    const stored = await getBeachBySlug(data.slug)
+    if (!stored) return null
 
-    const nearby = await getNearbyBeaches(beach.nearby)
+    // Description, access and soil type come out in the page language
+    const beach = localizeBeach(stored, data.locale)
+    const [nearby, shownCatalog] = await Promise.all([
+      getNearbyBeaches(beach.nearby),
+      localizeCatalog(catalog, data.locale),
+    ])
     return {
-      ...summarizeBeach(beach, catalog),
+      ...summarizeBeach(beach, shownCatalog, data.locale),
       description: stripDescriptionMarkdown(beach.description),
       access: beach.access,
       soilType: beach.soilType,

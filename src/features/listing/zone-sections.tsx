@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react'
 
 import { ChevronDownIcon } from '@/components/ui/icons'
-import { UNZONED_HEADING, zoneAnchorId } from '@/lib/zone-today'
+import { useMessages } from '@/i18n/locale-context'
+import { commonMessages } from '@/i18n/messages/common'
+import { listingMessages } from '@/i18n/messages/listing'
+import { zoneAnchorId } from '@/lib/zone-today'
 import { groupBeachesByZone } from '@/lib/zones'
 
 type ZoneSectionsProps<T extends { code: string; zone?: string }> = {
@@ -14,9 +17,6 @@ type ZoneSectionsProps<T extends { code: string; zone?: string }> = {
 export const ZONE_PREVIEW_COUNT = 3
 /** Folding fewer cards than this saves less than the control costs */
 const MIN_FOLDED_COUNT = 3
-
-const countLabel = (count: number) =>
-  count === 1 ? '1 playa' : `${count} playas`
 
 const gridClass =
   'grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6'
@@ -44,11 +44,14 @@ export function ZoneSections<T extends { code: string; zone?: string }>({
   beaches,
   renderBeach,
 }: ZoneSectionsProps<T>) {
+  const { beachCount } = useMessages(commonMessages)
+  const { zones } = useMessages(listingMessages)
+
   return (
     <div className="space-y-12">
       {groupBeachesByZone(beaches).map(({ zone, beaches: zoneBeaches }) => {
         const headingId = zoneAnchorId(zone?.id)
-        const zoneName = zone?.name ?? UNZONED_HEADING
+        const zoneName = zone?.name ?? zones.otherBeaches
         const isFolded =
           zoneBeaches.length >= ZONE_PREVIEW_COUNT + MIN_FOLDED_COUNT
         const previewBeaches = isFolded
@@ -68,7 +71,7 @@ export function ZoneSections<T extends { code: string; zone?: string }>({
                 {zoneName}
               </h2>
               <span className="text-sm text-gray-600">
-                {countLabel(zoneBeaches.length)}
+                {beachCount(zoneBeaches.length)}
               </span>
             </div>
             <BeachGrid beaches={previewBeaches} renderBeach={renderBeach} />
@@ -78,10 +81,10 @@ export function ZoneSections<T extends { code: string; zone?: string }>({
               <details className="group/zone mt-5 xl:mt-6">
                 <summary className="inline-flex min-h-11 list-none items-center gap-1.5 rounded-full border border-ocean-200 px-5 text-sm font-medium text-ocean-600 transition-colors hover:cursor-pointer hover:bg-ocean-50 hover:text-ocean-700 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:ring-offset-sand-50 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
                   <span className="group-open/zone:hidden">
-                    Ver {foldedBeaches.length} playas más de {zoneName}
+                    {zones.showMore(foldedBeaches.length, zoneName)}
                   </span>
                   <span className="hidden group-open/zone:inline">
-                    Ver menos playas de {zoneName}
+                    {zones.showFewer(zoneName)}
                   </span>
                   <ChevronDownIcon className="h-4 w-4 shrink-0 group-open/zone:rotate-180 motion-safe:transition-transform" />
                 </summary>

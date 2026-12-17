@@ -1,5 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react'
 
+import { useMessages } from '@/i18n/locale-context'
+import { listingMessages } from '@/i18n/messages/listing'
 import { cn } from '@/lib/cn'
 
 const SIBLING_COUNT = 1
@@ -104,16 +106,18 @@ export function Pagination({
   /** Pages with their own URL render as links */
   getPageHref?: (page: number) => string
 }) {
+  const { pagination } = useMessages(listingMessages)
+
   if (totalPages <= 1) return null
 
   const pages = getPageNumbers(currentPage, totalPages)
 
   return (
-    <nav aria-label="Paginación" className="mt-10 flex justify-center">
+    <nav aria-label={pagination.label} className="mt-10 flex justify-center">
       <ul className="flex flex-wrap items-center justify-center gap-0.5 sm:gap-1">
         <li>
           <PageControl
-            aria-label="Página anterior"
+            aria-label={pagination.previousPage}
             className={StepClass}
             disabled={currentPage === 1}
             href={getPageHref?.(currentPage - 1)}
@@ -135,7 +139,9 @@ export function Pagination({
                 strokeWidth={2}
               />
             </svg>
-            <span className="sr-only sm:not-sr-only">Anterior</span>
+            <span className="sr-only sm:not-sr-only">
+              {pagination.previous}
+            </span>
           </PageControl>
         </li>
 
@@ -153,7 +159,7 @@ export function Pagination({
             <li key={page}>
               <PageControl
                 aria-current={page === currentPage ? 'page' : undefined}
-                aria-label={`Página ${page}`}
+                aria-label={pagination.page(page)}
                 className={cn(
                   'flex h-10 w-9 items-center justify-center rounded-lg text-sm font-medium transition-colors sm:w-10 pointer-coarse:h-11',
                   FocusRing,
@@ -174,7 +180,7 @@ export function Pagination({
 
         <li>
           <PageControl
-            aria-label="Página siguiente"
+            aria-label={pagination.nextPage}
             className={StepClass}
             disabled={currentPage === totalPages}
             href={getPageHref?.(currentPage + 1)}
@@ -182,7 +188,7 @@ export function Pagination({
               onPageChange(currentPage + 1)
             }}
           >
-            <span className="sr-only sm:not-sr-only">Siguiente</span>
+            <span className="sr-only sm:not-sr-only">{pagination.next}</span>
             <svg
               aria-hidden="true"
               className="h-4 w-4 sm:ml-1"

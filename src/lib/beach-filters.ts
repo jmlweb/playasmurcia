@@ -1,7 +1,8 @@
-import type { Messages } from '@/i18n/locale'
 import type { LatLng } from '@/lib/geo'
 import type { Beach } from '@/types/beach'
 
+import { DEFAULT_LOCALE, Locale, type Messages } from '@/i18n/locale'
+import { commonMessages } from '@/i18n/messages/common'
 import { haversineKm } from '@/lib/geo'
 
 export const NeedFilterKeys = [
@@ -143,8 +144,11 @@ export type FilterContext = {
   greenFlagCodes?: ReadonlySet<string>
 }
 
-export function beachCountLabel(count: number): string {
-  return `${count} ${count === 1 ? 'playa' : 'playas'}`
+export function beachCountLabel(
+  count: number,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
+  return commonMessages[locale].beachCount(count)
 }
 
 /** Results if `patch` were applied on top of the current filters. */
@@ -153,8 +157,40 @@ export function countResultsWith(
   filters: BeachSearchParams,
   patch: Partial<BeachSearchParams>,
   context?: FilterContext,
+  locale: Locale = DEFAULT_LOCALE,
 ): number {
-  return filterBeaches(beaches, { ...filters, ...patch }, context).length
+  return filterBeaches(beaches, { ...filters, ...patch }, context, locale)
+    .length
+}
+
+// Beach names are Spanish in every language, so an English visitor who types
+// "Cortina cove" or "Bolnuevo beach" would match nothing by substring alone
+const ENGLISH_NAME_WORDS: Readonly<Record<string, string>> = {
+  beach: 'playa',
+  beaches: 'playa',
+  cove: 'cala',
+  coves: 'cala',
+}
+
+/**
+ * Whether the text search matches a beach name. Both arguments are already
+ * normalized. A name contains the query in every language. In English the
+ * query also matches word by word, in any order, with "beach" and "cove" read
+ * as "playa" and "cala". Descriptions and catalog names are never searched:
+ * the filters cover those.
+ */
+function matchesName(name: string, query: string, locale: Locale): boolean {
+  if (name.includes(query)) return true
+  if (locale !== Locale.EN) return false
+  return query
+    .split(' ')
+    .every((word) =>
+      name.includes(
+        Object.hasOwn(ENGLISH_NAME_WORDS, word)
+          ? ENGLISH_NAME_WORDS[word]
+          : word,
+      ),
+    )
 }
 
 type FilterCatalog = {
@@ -192,12 +228,15 @@ export function filterBeaches(
   beaches: Beach[],
   params: BeachSearchParams,
   context?: FilterContext,
+  locale: Locale = DEFAULT_LOCALE,
 ): Beach[] {
   let result = beaches
 
   if (params.q?.trim()) {
     const query = normalizeText(params.q.trim()).replace(/\s+/g, ' ')
-    result = result.filter((beach) => normalizeText(beach.name).includes(query))
+    result = result.filter((beach) =>
+      matchesName(normalizeText(beach.name), query, locale),
+    )
   }
 
   if (params.municipality && params.municipality.length > 0) {
@@ -339,9 +378,10 @@ export function applyFiltersAndSort(
   origin?: LatLng,
   municipalityName?: MunicipalityName,
   context?: FilterContext,
+  locale: Locale = DEFAULT_LOCALE,
 ): Beach[] {
   return sortBeaches(
-    filterBeaches(beaches, params, context),
+    filterBeaches(beaches, params, context, locale),
     params.sort,
     origin,
     municipalityName,

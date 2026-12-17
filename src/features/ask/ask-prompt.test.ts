@@ -40,3 +40,30 @@ describe('buildAskSystemPrompt', () => {
     expect(prompt).toContain('Calas, Familiar, Puesta de sol')
   })
 })
+
+describe('buildAskSystemPrompt for English wishes', () => {
+  it('tells the model the wish may be in English and maps English names', () => {
+    const prompt = buildAskSystemPrompt(testCatalog)
+    expect(prompt).toContain('The wish is in Spanish or English')
+    expect(prompt).toContain('Showers = Duchas')
+    expect(prompt).toContain('Beach bar = Chiringuito')
+    expect(prompt).toContain('Coves = Calas')
+    expect(prompt).toContain('Mediterranean Sea = Mar Mediterráneo')
+  })
+
+  it('leaves out names that are the same and activities every beach has', () => {
+    const prompt = buildAskSystemPrompt(testCatalog)
+    expect(prompt).not.toContain('Mar Menor = Mar Menor')
+    expect(prompt).not.toContain('Swimming = Natación')
+  })
+
+  it('keeps the schema values Spanish', () => {
+    const { properties } = buildAskSchema(testCatalog)
+    expect(properties.tags.items.enum).toEqual([
+      'Calas',
+      'Familiar',
+      'Puesta de sol',
+    ])
+    expect(properties.sea.enum).toEqual(['Mar Mediterráneo', 'Mar Menor'])
+  })
+})

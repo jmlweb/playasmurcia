@@ -2,6 +2,8 @@ import { useMemo } from 'react'
 
 import type { BeachSearchParams } from '@/lib/beach-filters'
 
+import { useLocale } from '@/i18n/locale-context'
+import { listingMessages } from '@/i18n/messages/listing'
 import { type FilterLookups, listActiveFilters } from '@/lib/active-filters'
 
 type ActiveFilterChipsProps = FilterLookups & {
@@ -23,16 +25,22 @@ export function ActiveFilterChips({
   onUpdateFilters,
   onClearAll,
 }: ActiveFilterChipsProps) {
+  const locale = useLocale()
+  const { activeFilters } = listingMessages[locale]
   const chips = useMemo(
     () =>
-      listActiveFilters(filters, {
-        municipalities,
-        seas,
-        services,
-        activities,
-        tags,
-      }),
-    [filters, municipalities, seas, services, activities, tags],
+      listActiveFilters(
+        filters,
+        {
+          municipalities,
+          seas,
+          services,
+          activities,
+          tags,
+        },
+        locale,
+      ),
+    [filters, municipalities, seas, services, activities, tags, locale],
   )
 
   if (chips.length === 0) return null
@@ -42,7 +50,7 @@ export function ActiveFilterChips({
       {chips.map((chip) => (
         <button
           key={chip.key}
-          aria-label={`Quitar ${chip.label}`}
+          aria-label={activeFilters.remove(chip.label)}
           className="inline-flex items-center gap-1.5 rounded-full bg-ocean-50 px-3 py-1 text-sm text-ocean-700 transition-colors hover:bg-ocean-100 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-1 focus-visible:outline-none pointer-coarse:min-h-11 pointer-coarse:px-4"
           type="button"
           onClick={() => {
@@ -72,7 +80,7 @@ export function ActiveFilterChips({
           type="button"
           onClick={onClearAll}
         >
-          Limpiar todo
+          {activeFilters.clearAll}
         </button>
       )}
     </div>

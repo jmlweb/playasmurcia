@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { ResultsSummary } from './results-summary'
 
 describe('ResultsSummary', () => {
@@ -35,5 +37,29 @@ describe('ResultsSummary', () => {
     )
 
     expect(screen.getByText(/encontrada/).textContent).toBe(expected)
+  })
+})
+
+describe('ResultsSummary in English', () => {
+  it('words the count and the page indicator in English', () => {
+    render(
+      <LocaleProvider locale="en">
+        <ResultsSummary currentPage={2} totalItems={35} totalPages={3} />
+      </LocaleProvider>,
+    )
+
+    expect(screen.getByText(/beaches/).textContent).toBe(
+      '35 beaches · page 2 of 3',
+    )
+  })
+
+  it('agrees the default label with one beach', () => {
+    render(
+      <LocaleProvider locale="en">
+        <ResultsSummary currentPage={1} totalItems={1} totalPages={1} />
+      </LocaleProvider>,
+    )
+
+    expect(screen.getByText(/beach/).textContent).toBe('1 beach')
   })
 })

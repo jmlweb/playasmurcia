@@ -4,48 +4,150 @@ import type {
   SearchToolInput,
 } from '@/features/webmcp/tool-input'
 
+import {
+  ACTIVITY_NAMES_EN,
+  SERVICE_NAMES_EN,
+  TAG_NAMES_EN,
+} from '@/i18n/messages/catalog'
 import { isListedActivity } from '@/lib/activities'
 import { normalizeText } from '@/lib/beach-filters'
 
 /** A search request before the result limit is set */
 export type AskInterpretation = Omit<SearchToolInput, 'limit'>
 
+// Every table below lists the Spanish stems first and the English ones after
+// them. The question may be in either language whatever the page language, so
+// both sets always apply. An English stem must not be the start of a common
+// Spanish word ("pet" would match "petanca", "dive" would match "divertida").
+
 /** Word starts that mean a need, written without accents */
 const FlagStems: Record<SearchFlagKey, readonly string[]> = {
-  dogFriendly: ['perr', 'mascota', 'canina'],
-  lifeguard: ['socorris', 'vigilad', 'vigilancia'],
-  childSafe: ['nino', 'nina', 'peque', 'bebe', 'hijo', 'hija'],
-  naturalShade: ['sombra'],
+  dogFriendly: [
+    'perr',
+    'mascota',
+    'canina',
+    'dog',
+    'pets',
+    'pet friendly',
+    'pet-friendly',
+  ],
+  lifeguard: ['socorris', 'vigilad', 'vigilancia', 'lifeguard', 'life guard'],
+  childSafe: [
+    'nino',
+    'nina',
+    'peque',
+    'bebe',
+    'hijo',
+    'hija',
+    'child',
+    'kid',
+    'toddler',
+    'baby',
+    'babies',
+  ],
+  naturalShade: ['sombra', 'shade', 'shady'],
+  // "nudist" and "naturist" start like the Spanish words
   nudist: ['nudis', 'naturis'],
 }
 
-/** Extra word starts per tag id, for words the tag name itself does not cover */
+/** Words that turn the need after them into its opposite: "sin perros", "no dogs" */
+const NegationWords = ['sin', 'without', 'no']
+
+/**
+ * Extra word starts per tag id, for words the tag name itself does not cover.
+ * The English catalog name is matched too, so only other wordings go here.
+ */
 const TagStems: Record<string, readonly string[]> = {
-  calas: ['cala'],
-  familiar: ['familia'],
-  salvaje: ['virgen', 'virgenes'],
-  aislada: ['apartada', 'escondida', 'solitaria'],
-  'puesta-sol': ['atardecer', 'ocaso'],
-  fotogenica: ['foto'],
-  accesible: ['silla de ruedas', 'movilidad reducida'],
-  rocosa: ['roca'],
+  calas: ['cala', 'cove'],
+  familiar: ['familia', 'family', 'families'],
+  'aguas-tranquilas': ['calm sea', 'no waves', 'without waves'],
+  salvaje: [
+    'virgen',
+    'virgenes',
+    'unspoilt',
+    'unspoiled',
+    'untouched',
+    'undeveloped',
+  ],
+  aislada: [
+    'apartada',
+    'escondida',
+    'solitaria',
+    'secluded',
+    'hidden',
+    'isolated',
+  ],
+  'puesta-sol': ['atardecer', 'ocaso', 'dusk'],
+  fotogenica: ['foto', 'photo'],
+  accesible: [
+    'silla de ruedas',
+    'movilidad reducida',
+    'wheelchair',
+    'reduced mobility',
+  ],
+  rocosa: ['roca', 'rock'],
+  acantilados: ['cliff'],
+  urbana: ['town beach', 'city beach'],
+  'paseo-maritimo': ['seafront', 'boardwalk'],
+  'arena-fina': ['sandy', 'soft sand'],
+  nudista: ['naturist'],
+}
+
+const ServiceStems: Record<string, readonly string[]> = {
+  parking: ['car park'],
+  showers: ['shower'],
+  toilets: ['toilet', 'restroom'],
+  umbrellas: ['parasol', 'umbrella', 'sunshade'],
+  sunbeds: ['sunbed', 'sun lounger', 'lounger'],
+  'wheelchair-ramp': ['ramp'],
 }
 
 const ActivityStems: Record<string, readonly string[]> = {
-  diving: ['bucear', 'submarinis'],
+  diving: ['bucear', 'submarinis', 'diving', 'scuba'],
   paddleboard: ['paddle'],
-  sailing: ['navegar', 'velero'],
-  volleyball: ['voley', 'voleibol'],
+  sailing: ['navegar', 'velero', 'sail'],
+  volleyball: ['voley', 'voleibol', 'volleyball'],
+  kitesurf: ['kite'],
 }
 
 const SeaStems: readonly (readonly [string, readonly string[]])[] = [
-  ['Mar Menor', ['mar menor']],
-  ['Mar Mediterráneo', ['mediterraneo', 'mar mayor']],
+  ['Mar Menor', ['mar menor', 'lagoon']],
+  [
+    'Mar Mediterráneo',
+    ['mediterraneo', 'mar mayor', 'mediterranean', 'open sea'],
+  ],
 ]
 
-const QuietStems = ['tranquil', 'poca gente', 'sin gente', 'sin aglomeracion']
-const BusyStems = ['animada', 'con ambiente', 'concurrida']
-const EasyAccessStems = ['facil acceso', 'acceso facil', 'facil de llegar']
+const QuietStems = [
+  'tranquil',
+  'poca gente',
+  'sin gente',
+  'sin aglomeracion',
+  'quiet',
+  'peaceful',
+  'few people',
+  'uncrowded',
+  'not crowded',
+  'not busy',
+  'no crowds',
+  'without crowds',
+]
+const BusyStems = [
+  'animada',
+  'con ambiente',
+  'concurrida',
+  'lively',
+  'busy',
+  'crowded',
+]
+const EasyAccessStems = [
+  'facil acceso',
+  'acceso facil',
+  'facil de llegar',
+  'easy access',
+  'easy to reach',
+  'easy to get to',
+]
 
 const MAX_NAME_WORDS = 3
 
@@ -60,16 +162,32 @@ function hasStem(text: string, stem: string): boolean {
 const hasAnyStem = (text: string, stems: readonly string[]) =>
   stems.some((stem) => hasStem(text, stem))
 
+// Own-property lookup: ids come from data, and a plain index would resolve
+// names such as `constructor` to Object.prototype members
+const pick = <TValue>(
+  map: Readonly<Record<string, TValue>>,
+  key: string,
+): TValue | undefined => (Object.hasOwn(map, key) ? map[key] : undefined)
+
+/** Returns the Spanish catalog names: they are the keys the filters resolve */
 function matchNamed(
   text: string,
   items: readonly { id?: string; name: string }[],
   extraStems: Record<string, readonly string[]>,
+  englishNames: Readonly<Record<string, string>>,
 ): string[] | undefined {
+  const stemsOf = (id: string) => {
+    const english = pick(englishNames, id)
+    return [
+      ...(english ? [normalizeText(english)] : []),
+      ...(pick(extraStems, id) ?? []),
+    ]
+  }
   const names = items
     .filter((item) =>
       hasAnyStem(text, [
         normalizeText(item.name),
-        ...(item.id ? (extraStems[item.id] ?? []) : []),
+        ...(item.id ? stemsOf(item.id) : []),
       ]),
     )
     .map((item) => item.name)
@@ -98,7 +216,9 @@ export function interpretLocally(
       // "sin perros" asks for the opposite, which no filter can express
       .filter(([, stems]) =>
         stems.some(
-          (stem) => hasStem(text, stem) && !hasStem(text, `sin ${stem}`),
+          (stem) =>
+            hasStem(text, stem) &&
+            !NegationWords.some((word) => hasStem(text, `${word} ${stem}`)),
         ),
       )
       .map(([key]) => [key, true as const]),
@@ -107,13 +227,19 @@ export function interpretLocally(
   const interpretation: AskInterpretation = {
     municipality,
     sea,
-    services: matchNamed(text, catalog.services, {}),
+    services: matchNamed(
+      text,
+      catalog.services,
+      ServiceStems,
+      SERVICE_NAMES_EN,
+    ),
     activities: matchNamed(
       text,
       catalog.activities.filter(isListedActivity),
       ActivityStems,
+      ACTIVITY_NAMES_EN,
     ),
-    tags: matchNamed(text, catalog.tags, TagStems),
+    tags: matchNamed(text, catalog.tags, TagStems, TAG_NAMES_EN),
     occupancy: hasAnyStem(text, QuietStems)
       ? 'low'
       : hasAnyStem(text, BusyStems)

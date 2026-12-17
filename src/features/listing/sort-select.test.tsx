@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { SortSelect } from './sort-select'
 
 describe('SortSelect', () => {
@@ -34,5 +36,28 @@ describe('SortSelect', () => {
     fireEvent.keyDown(list, { key: 'Enter' })
 
     expect(onChange).toHaveBeenCalledWith('occupancy')
+  })
+})
+
+describe('SortSelect in English', () => {
+  it('names the control and its options in English', () => {
+    render(
+      <LocaleProvider locale="en">
+        <SortSelect includeNearby value="recomendados" onChange={vi.fn()} />
+      </LocaleProvider>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sort by Recommended' }))
+
+    expect(
+      screen.getAllByRole('option').map((option) => option.textContent),
+    ).toEqual([
+      'Recommended',
+      'Name A-Z',
+      'Municipality',
+      'Length',
+      'Occupancy',
+      'Near me',
+    ])
   })
 })

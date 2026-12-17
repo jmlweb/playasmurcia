@@ -115,7 +115,103 @@ describe('buildSearchParams', () => {
   })
 })
 
+describe('buildSearchParams with English names', () => {
+  // Ids as in data/*.json: the English names are keyed by them
+  const realCatalog: BeachCatalog = {
+    ...catalog,
+    services: [
+      { id: 'showers', name: 'Duchas', icon: '' },
+      { id: 'footwash', name: 'Lavapiés', icon: '' },
+      { id: 'chiringuito', name: 'Chiringuito', icon: '' },
+    ],
+    activities: [{ id: 'diving', name: 'Buceo', icon: '' }],
+    tags: [
+      { id: 'calas', name: 'Calas' },
+      { id: 'salvaje', name: 'Salvaje' },
+    ],
+  }
+
+  it('resolves English catalog names to the same indexes as Spanish ones', () => {
+    const english = buildSearchParams(
+      parseSearchInput({
+        sea: 'Mediterranean Sea',
+        services: ['Showers', 'beach bar'],
+        activities: ['Diving'],
+        tags: ['Coves', 'wild'],
+      }),
+      realCatalog,
+    )
+    const spanish = buildSearchParams(
+      parseSearchInput({
+        sea: 'Mar Mediterráneo',
+        services: ['Duchas', 'Chiringuito'],
+        activities: ['Buceo'],
+        tags: ['Calas', 'Salvaje'],
+      }),
+      realCatalog,
+    )
+
+    expect(english.params).toEqual({
+      sea: [0],
+      services: [0, 2],
+      activities: [0],
+      tags: [0, 1],
+    })
+    expect(english.unresolved).toEqual([])
+    expect(spanish.params).toEqual(english.params)
+  })
+
+  it('prefers an exact English name over a partial one', () => {
+    // "Showers" is also part of "Foot showers"
+    expect(
+      buildSearchParams(
+        parseSearchInput({ services: ['foot showers'] }),
+        realCatalog,
+      ).params.services,
+    ).toEqual([1])
+    expect(
+      buildSearchParams(
+        parseSearchInput({ services: ['showers'] }),
+        realCatalog,
+      ).params.services,
+    ).toEqual([0])
+  })
+
+  it('matches part of an English name', () => {
+    expect(
+      buildSearchParams(parseSearchInput({ sea: 'Mediterranean' }), realCatalog)
+        .params.sea,
+    ).toEqual([0])
+  })
+
+  it('still reports names in neither language', () => {
+    expect(
+      buildSearchParams(parseSearchInput({ tags: ['volcanic'] }), realCatalog)
+        .unresolved,
+    ).toEqual(['volcanic'])
+  })
+})
+
 describe('summarizeBeach', () => {
+  it('words the levels in English and links the English page', () => {
+    const summary = summarizeBeach(
+      beach,
+      {
+        ...catalog,
+        seas: [{ name: 'Mediterranean Sea', jellyfishRisk: 'low' }],
+      },
+      'en',
+    )
+    expect(summary).toMatchObject({
+      name: 'Cala Cortina',
+      url: 'https://www.playasmurcia.com/en/beaches/cala-cortina',
+      municipality: 'Cartagena',
+      sea: 'Mediterranean Sea',
+      occupancy: 'Very busy in summer',
+      accessDifficulty: 'Easy access',
+    })
+  })
+
   it('resolves ids to names and builds the canonical URL', () => {
     const summary = summarizeBeach(beach, catalog)
     expect(summary).toMatchObject({
