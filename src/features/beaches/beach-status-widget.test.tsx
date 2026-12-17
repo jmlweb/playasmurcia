@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { BeachFlag, BeachStatus112 } from '@/lib/beach-status-112'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { BeachStatusWidget } from './beach-status-widget'
 import { useBeachStatus } from './use-beach-status'
 
@@ -107,5 +109,42 @@ describe('BeachStatusWidget', () => {
         await screen.findByText('El 112 no publica bandera para esta playa.'),
       ).toBeTruthy()
     })
+  })
+})
+
+describe('BeachStatusWidget in English', () => {
+  const renderEnglish = () =>
+    render(
+      <LocaleProvider locale="en">
+        <Widget />
+      </LocaleProvider>,
+    )
+
+  it('translates the flag, the sea state and the source', async () => {
+    fetchBeachStatus.mockResolvedValueOnce(statusWithFlag('AMARILLA'))
+    renderEnglish()
+
+    expect(await screen.findByText('Yellow flag')).toBeTruthy()
+    expect(screen.getByRole('img').getAttribute('aria-label')).toBe(
+      'Yellow flag',
+    )
+    expect(screen.getByRole('heading', { name: 'Beach status' })).toBeTruthy()
+    expect(screen.getByText('Calm sea')).toBeTruthy()
+    expect(screen.getByText('Updated: 15/08/2026 at 10:00')).toBeTruthy()
+    expect(screen.getByText('Source: 112 Región de Murcia')).toBeTruthy()
+  })
+
+  it('explains in English that flags are seasonal', async () => {
+    fetchBeachStatus.mockResolvedValueOnce({
+      ...statusWithFlag('VERDE'),
+      isOffSeason: true,
+    })
+    renderEnglish()
+
+    expect(
+      await screen.findByText(
+        'Flag from 112: published from June to September.',
+      ),
+    ).toBeTruthy()
   })
 })

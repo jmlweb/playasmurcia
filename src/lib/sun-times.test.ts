@@ -72,3 +72,10 @@ describe('facesSummerSunset', () => {
     expect(facesSummerSunset(10)).toBe(false)
   })
 })
+
+describe('formatMadridTime in English', () => {
+  it('keeps the 24-hour Madrid local time', () => {
+    expect(formatMadridTime(Date.UTC(2026, 6, 1, 19, 5), 'en')).toBe('21:05')
+    expect(formatMadridTime(Date.UTC(2026, 6, 1, 4, 45), 'en')).toBe('06:45')
+  })
+})

@@ -5,7 +5,10 @@ import type { BeachFlag } from '@/lib/beach-status-112'
 import type { CardWeather } from '@/lib/open-meteo'
 
 import { WeatherIcon } from '@/components/ui/icons'
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { weatherMessages } from '@/i18n/messages/weather'
 import { formatCompassDirection } from '@/lib/beach-facts'
+import { FlagMessages } from '@/lib/beach-status-labels'
 import { formatWaveHeight } from '@/lib/wave-level'
 
 import { FlagBadges, validWeatherIcons } from './card-pills'
@@ -23,11 +26,14 @@ export function BeachConditions({
   beachCode,
   hasOpenSeaWaves,
 }: BeachConditionsProps) {
+  const locale = useLocale()
+  const messages = useMessages(weatherMessages).now
   const beaches = useMemo(() => [{ code: beachCode }], [beachCode])
   const weather: CardWeather | undefined = useCardWeather(beaches)[beachCode]
   const flag: BeachFlag | undefined = useCardFlags(beaches)[beachCode]
   const waveHeight = useBeachWaveHeight(beachCode, hasOpenSeaWaves)
 
+  // Closed and flagged beaches only: FlagBadges has no entry for "no flag"
   const flagBadge = flag ? FlagBadges[flag] : undefined
   const hasData =
     weather !== undefined || waveHeight !== undefined || flagBadge !== undefined
@@ -37,7 +43,7 @@ export function BeachConditions({
     <div className="mt-3 min-h-13 sm:min-h-6">
       {hasData && (
         <ul
-          aria-label="Condiciones ahora"
+          aria-label={messages.label}
           className="flex min-h-6 flex-wrap items-center gap-x-4 gap-y-1 text-sm font-medium text-white tabular-nums"
         >
           {weather && (
@@ -55,12 +61,14 @@ export function BeachConditions({
           )}
           {weather?.windSpeed !== undefined && weather.windDirection && (
             <li>
-              Viento {weather.windSpeed} km/h{' '}
-              {formatCompassDirection(weather.windDirection)}
+              {messages.wind(
+                weather.windSpeed,
+                formatCompassDirection(weather.windDirection, locale),
+              )}
             </li>
           )}
           {waveHeight !== undefined && (
-            <li>Oleaje hoy {formatWaveHeight(waveHeight)} m</li>
+            <li>{messages.wavesToday(formatWaveHeight(waveHeight, locale))}</li>
           )}
           {flagBadge && (
             <li className="flex items-center gap-1.5">
@@ -68,7 +76,7 @@ export function BeachConditions({
                 aria-hidden="true"
                 className={`h-2.5 w-2.5 rounded-full ring-1 ring-white/60 ${flagBadge.dot}`}
               />
-              {flagBadge.label}
+              {FlagMessages[locale][flag]}
             </li>
           )}
         </ul>

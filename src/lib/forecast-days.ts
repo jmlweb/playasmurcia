@@ -1,3 +1,4 @@
+import type { Messages } from '@/i18n/locale'
 import type { WaveExposure } from '@/lib/wave-exposure'
 
 export const ForecastSourceLabel = {
@@ -7,6 +8,17 @@ export const ForecastSourceLabel = {
 } as const
 
 export type ForecastSource = keyof typeof ForecastSourceLabel
+
+/** The labels above per locale; new code reads these. */
+export const ForecastSourceMessages: Messages<Record<ForecastSource, string>> =
+  {
+    es: ForecastSourceLabel,
+    en: {
+      aemet: 'AEMET',
+      'open-meteo': 'Open-Meteo',
+      'aemet+open-meteo': 'AEMET and Open-Meteo',
+    },
+  }
 
 export type ForecastDay = {
   fecha: number

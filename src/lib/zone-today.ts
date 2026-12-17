@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, type Locale, type Messages } from '@/i18n/locale'
+
 import type { BeachFlag } from './beach-status-112'
 import type { FlagCounts, SeaWeather } from './coast-today'
 import type { CardWeather } from './open-meteo'
@@ -29,21 +31,30 @@ export type ZoneToday = {
 
 export const UNZONED_HEADING = 'Otras playas'
 
+/** The heading above per locale; new code reads this. */
+export const UnzonedHeadingMessages: Messages<string> = {
+  es: UNZONED_HEADING,
+  en: 'Other beaches',
+}
+
 export const zoneAnchorId = (zoneId: string | undefined): string =>
   `zona-${zoneId ?? 'otras'}`
 
-export function buildZoneToday<T extends { code: string }>({
-  groups,
-  weather,
-  flags,
-  shownCodes,
-}: {
-  groups: readonly ZoneGroup<T>[]
-  /** Codes left by the filters; every beach counts as shown when absent */
-  shownCodes?: ReadonlySet<string>
-  weather: Readonly<Record<string, CardWeather>>
-  flags: Readonly<Record<string, BeachFlag>>
-}): ZoneToday {
+export function buildZoneToday<T extends { code: string }>(
+  {
+    groups,
+    weather,
+    flags,
+    shownCodes,
+  }: {
+    groups: readonly ZoneGroup<T>[]
+    /** Codes left by the filters; every beach counts as shown when absent */
+    shownCodes?: ReadonlySet<string>
+    weather: Readonly<Record<string, CardWeather>>
+    flags: Readonly<Record<string, BeachFlag>>
+  },
+  locale: Locale = DEFAULT_LOCALE,
+): ZoneToday {
   const pick = <V>(source: Readonly<Record<string, V>>, beaches: T[]): V[] =>
     beaches.flatMap(({ code }) => (code in source ? [source[code]] : []))
 
@@ -52,7 +63,7 @@ export function buildZoneToday<T extends { code: string }>({
     const counts = countFlags(pick(flags, beaches))
     return {
       anchorId: zoneAnchorId(zone?.id),
-      name: zone?.name ?? UNZONED_HEADING,
+      name: zone?.name ?? UnzonedHeadingMessages[locale],
       beachCount: beaches.length,
       shownCount:
         shownCodes === undefined

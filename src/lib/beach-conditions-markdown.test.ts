@@ -127,3 +127,78 @@ describe('withBeachConditions', () => {
     expect(await result.text()).toContain('# Playa')
   })
 })
+
+describe('formatBeachConditions in English', () => {
+  it('writes the whole block in English', () => {
+    const markdown = formatBeachConditions(
+      {
+        checkedAt,
+        forecast: {
+          ...forecast,
+          waves: { height: 0.34, direction: 'NO', exposure: 'expuesta' },
+          days: [{ ...forecast.days[0], wavesDescription: 'Débil' }],
+        },
+        status: inSeason,
+      },
+      'en',
+    )
+
+    expect(markdown).toContain('## Recent conditions')
+    expect(markdown).toContain(
+      'Checked on 2026-11-07 at 10:30 UTC. Data from 10:15, Madrid time.',
+    )
+    expect(markdown).toContain('- **Sky**: Overcast')
+    expect(markdown).toContain('- **Temperature**: 17 °C, feels like 19 °C')
+    expect(markdown).toContain('- **Wind**: 4 km/h from the northwest')
+    expect(markdown).toContain('- **UV index**: 2')
+    expect(markdown).toContain('- **Water**: 22 °C')
+    expect(markdown).toContain(
+      '- **Waves**: 0.3 m (low) from the northwest, coming straight onto the beach',
+    )
+    expect(markdown).toContain(
+      '- **Flag**: Yellow flag, moderate sea (07/07/2026 10:00, 112 Región de Murcia)',
+    )
+    expect(markdown).toContain('### Forecast (AEMET and Open-Meteo)')
+    expect(markdown).toContain(
+      '- **2026-11-08**: Clear, high 21 °C, low 14 °C, rain 5%, slight waves',
+    )
+  })
+
+  it('explains the missing flag and the missing data in English', () => {
+    expect(
+      formatBeachConditions(
+        { checkedAt, status: { ...inSeason, isOffSeason: true } },
+        'en',
+      ),
+    ).toContain('published from June to September')
+    expect(formatBeachConditions({ checkedAt }, 'en')).toBe(
+      '## Recent conditions\n\nNot available right now.',
+    )
+  })
+})
+
+describe('withBeachConditions on English URLs', () => {
+  it('leaves other English pages alone', async () => {
+    const response = new Response('# Home', {
+      headers: { 'Content-Type': 'text/markdown' },
+    })
+    const result = await withBeachConditions(
+      response,
+      'https://www.playasmurcia.com/en/explore',
+    )
+    expect(result).toBe(response)
+  })
+
+  it('recognises an English beach URL', async () => {
+    // A slug that cannot be decoded stops before any lookup, so the page comes
+    // back untouched without the database or the network
+    const response = new Response('# Beach', {
+      headers: { 'Content-Type': 'text/markdown' },
+    })
+    const result = await withBeachConditions(
+      response,
+      'https://www.playasmurcia.com/en/beaches/%E0%A4%A',
+    )
+    expect(await result.text()).toContain('# Beach')
+  })
+})
