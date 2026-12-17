@@ -20,7 +20,7 @@
 | **Open-Meteo API**            | Coordinate-based weather (cards and detail when AEMET is unavailable)                                                                        |
 | **AEMET Open Data**           | Official beach forecasts where `aemetId` is set                                                                                              |
 | **112 COPLA (112rmurcia.es)** | Live beach flag color and sea state                                                                                                          |
-| **Cloudflare Workers AI**     | Reads a free-text question as explorer filters (`AI` binding, `@cf/meta/llama-3.3-70b-instruct-fp8-fast`); see _Free-text search_ |
+| **Cloudflare Workers AI**     | Reads a free-text question as explorer filters (`AI` binding, `@cf/meta/llama-3.3-70b-instruct-fp8-fast`); see _Free-text search_            |
 | **Cloudflare Web Analytics**  | Cookieless page views and Core Web Vitals (beacon script in the root route); see _Analytics_ in `docs/development.md`                        |
 | **Leaflet + react-leaflet**   | Interactive maps on beach detail and the explorer (lazy-loaded, client-only); `leaflet.markercluster` groups explorer markers                |
 
@@ -65,6 +65,7 @@ playasmurcia/
 │   │   ├── gr92/           # GR-92 page: stage strip drawn to scale, per-stage entries and stage beach rows
 │   │   ├── planning/       # Guide pages as slide bands: band, disclosure, figure row, year chart, month table, season summary, need filter, stay-base band
 │   │   └── webmcp/         # WebMCP tools for in-browser agents (server fns + hook)
+│   ├── i18n/               # Locales, URL translation, locale context and message modules (see Internationalization)
 │   ├── lib/
 │   │   ├── activities.ts   # Which activities beach pages and filters list (TSK-193)
 │   │   ├── db-data.ts      # Async loaders (primary)
@@ -132,19 +133,19 @@ playasmurcia/
 
 TanStack Router — files under `src/routes/`:
 
-| Route                | File                    | Description                                     |
-| -------------------- | ----------------------- | ----------------------------------------------- |
-| `/`                  | `index.tsx`             | Home: featured beaches, hero, entry to explorer |
-| `/explorar`          | `explorar/index.tsx`    | Full list with search and filters               |
-| `/playas/:slug`      | `playas/$slug.tsx`      | Beach detail                                    |
-| `/municipios`        | `municipios/index.tsx`  | Municipality index                              |
-| `/municipios/:slug`  | `municipios/$slug.tsx`  | Beaches in one municipality                     |
-| `/colecciones`       | `colecciones/index.tsx` | Thematic collections index                      |
-| `/colecciones/:slug` | `colecciones/$slug.tsx` | One collection                                  |
-| `/gr-92`             | `gr-92.tsx`             | GR-92 coastal trail: length, stages and sources |
-| `/cuando-ir`         | `cuando-ir.tsx`         | When to come: climate, sea and lifeguards by month |
+| Route                | File                    | Description                                            |
+| -------------------- | ----------------------- | ------------------------------------------------------ |
+| `/`                  | `index.tsx`             | Home: featured beaches, hero, entry to explorer        |
+| `/explorar`          | `explorar/index.tsx`    | Full list with search and filters                      |
+| `/playas/:slug`      | `playas/$slug.tsx`      | Beach detail                                           |
+| `/municipios`        | `municipios/index.tsx`  | Municipality index                                     |
+| `/municipios/:slug`  | `municipios/$slug.tsx`  | Beaches in one municipality                            |
+| `/colecciones`       | `colecciones/index.tsx` | Thematic collections index                             |
+| `/colecciones/:slug` | `colecciones/$slug.tsx` | One collection                                         |
+| `/gr-92`             | `gr-92.tsx`             | GR-92 coastal trail: length, stages and sources        |
+| `/cuando-ir`         | `cuando-ir.tsx`         | When to come: climate, sea and lifeguards by month     |
 | `/donde-alojarse`    | `donde-alojarse.tsx`    | Where to stay: coastal bases compared by their beaches |
-| any unmatched URL    | `$.tsx`                 | 404 with its own title                          |
+| any unmatched URL    | `$.tsx`                 | 404 with its own title                                 |
 
 Root layout in `__root.tsx` provides document shell, meta, and global styles.
 
@@ -158,14 +159,14 @@ The site is served in Spanish (default, unprefixed URLs) and English (under `/en
 
 **Locale.** The first URL a router reads fixes its locale for the router's life (one router per SSR request, one per page load). The language switch (`src/components/layout/language-switch.tsx`) is a plain link, so changing language is a full page load. There is no `Accept-Language` redirect: each language has its own URL, linked by `hreflang`.
 
-| Where                           | How to read the locale                                                  |
-| ------------------------------- | ----------------------------------------------------------------------- |
-| Component                       | `useLocale()` or `useMessages(messages)` from `@/i18n/locale-context`   |
-| Route `loader` / `beforeLoad`   | `context.i18n.locale`                                                   |
-| Route `head`                    | `match.context.i18n.locale`                                             |
-| Server function                 | An explicit `locale` field in its input, coerced with `toLocale`        |
-| Pure function in `src/lib/`     | A trailing `locale: Locale = DEFAULT_LOCALE` parameter                  |
-| Root error component            | `useRouter().options.context.i18n.locale` (it renders above the provider) |
+| Where                         | How to read the locale                                                    |
+| ----------------------------- | ------------------------------------------------------------------------- |
+| Component                     | `useLocale()` or `useMessages(messages)` from `@/i18n/locale-context`     |
+| Route `loader` / `beforeLoad` | `context.i18n.locale`                                                     |
+| Route `head`                  | `match.context.i18n.locale`                                               |
+| Server function               | An explicit `locale` field in its input, coerced with `toLocale`          |
+| Pure function in `src/lib/`   | A trailing `locale: Locale = DEFAULT_LOCALE` parameter                    |
+| Root error component          | `useRouter().options.context.i18n.locale` (it renders above the provider) |
 
 Server functions are called at `/_serverFn/…`, so they cannot see the page URL: the loader or component passes the locale in.
 
@@ -174,7 +175,9 @@ Server functions are called at `/_serverFn/…`, so they cannot see the page URL
 **Data.** The database and `data/*.json` hold Spanish text only. English copy lives in `data/translations/en/` (see [data-schema.md](./data-schema.md)):
 
 - Beach `description` and `access`, catalog names (tags, services, activities, seas) and `soilType` are overlaid by `src/lib/db-data/localize.ts`, called inside server-function handlers so the 100 KB of beach text stays out of the browser bundle.
-- Bundled data files with prose have a sibling overlay merged by their accessor in `src/lib/` when the locale is English.
+- Bundled data files with prose have a sibling overlay merged by their accessor in `src/lib/` when the locale is English (`getGr92(locale)`, `getStayBases(locale)`, `getFactSources(locale)`, …).
+- Text with a closed vocabulary is translated by rule in code, not per record: lifeguard period dates (`formatLifeguardDates`), accessibility seasons (`formatAccessibilitySeason`), protection figures (`src/lib/protected-areas.ts`). Tests run every value in the data and fail on one without an English form.
+- Weather text is fetched and cached in Spanish, so both languages share the cache; `src/lib/weather-text.ts` translates sky and wave descriptions and compass abbreviations at display time. AEMET free text outside its table stays in Spanish.
 
 `pnpm test` fails when an English entry is missing or its Spanish source has changed (`src/lib/translations.test.ts`, `scripts/translation-sources.ts`).
 
@@ -183,7 +186,6 @@ Server functions are called at `/_serverFn/…`, so they cannot see the page URL
 ### SEO
 
 Every page emits a self-referencing canonical, `hreflang` links for `es`, `en` and `x-default` (Spanish), and `og:locale` (`pageLinks` and `pageUrlMeta` in `src/lib/canonical.ts`). The sitemap lists both language URLs of each page with `xhtml:link` alternates.
-
 
 Beach pages inject JSON-LD from `src/lib/schema.ts`. `scripts/generate-sitemap.ts` writes `public/sitemap.xml` from the database (home, section indexes, municipalities, collections, beach URLs). `robots.txt` references the sitemap.
 
@@ -281,6 +283,9 @@ human-readable names are mapped to the explorer's numeric filters in
 `webmcp-server.ts` that reuse `beach-queries`, `beach-filters` and
 `open-meteo`. `search_beaches` and `get_beach` also navigate the page to
 `/explorar` or `/playas/$slug` so the user sees what the agent found.
+Tool names and schemas are the same in both languages. Input names resolve
+against the Spanish catalog plus the English names; on English pages the output
+uses English catalog names, English beach copy and `/en/…` URLs.
 
 #### Free-text search
 
@@ -301,6 +306,13 @@ question so `AskNote` can show how it was read; any filter change drops it.
    list of word stems. It answers when the `AI` binding is missing (tests,
    a deploy without it), the call fails or times out (8 s), the visitor is over
    the rate limit, or the model's filters match no beach. Asking never fails.
+
+Questions may be in Spanish or English on either site. The prompt carries an
+"English = Spanish" glossary of the catalog while the schema values stay
+Spanish, and the keyword rules hold English stems next to the Spanish ones.
+On English pages the explorer's name search (`q`) also reads "beach" and
+"cove" as "playa" and "cala". The cache namespace is `ask-v2`
+(`ASK_CACHE_NAMESPACE`); bump it when the prompt changes.
 
 Cost is bounded three ways: the question is cut to 200 characters, model
 answers are cached for a day in the Cache API under the normalized question,

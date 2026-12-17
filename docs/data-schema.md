@@ -6,33 +6,33 @@ This document describes the data structure for beaches in the Region of Murcia, 
 
 ## Data Files
 
-| File | Description | Count |
-|------|-------------|-------|
-| `beaches.json` | Main dataset with all beach information | 193 beaches |
-| `municipalities.json` | Coastal municipalities with INE codes | 8 municipalities |
-| `seas.json` | Sea names (indexed array) | 2 seas |
-| `activities.json` | Beach activities (indexed array) | 10 activities |
-| `services.json` | Beach services (indexed array); `assisted-bathing` (index 9) is set from `accessibility.json`. `umbrellas` (index 4) and `sunbeds` (index 5) are **not verified** against any official source: an LLM guessed them from descriptions, so they are kept only where the beach `description` or `access` mentions sombrillas or hamacas (checked by `src/lib/rental-services-data.test.ts`) | 10 services |
-| `tags.json` | Beach tags for categorization (indexed array) | 17 tags |
-| `certification-seasons.json` | Season year of each certification list, keyed by certification (`{ "blue-flag": 2026, "q-quality": 2024 }`). Written by `scripts/add-certifications.js`; not migrated to the DB — the site bundles it at build time | 2 entries |
-| `picture-credits.json` | Author, licence and source page of pictures sourced from Wikimedia Commons, keyed by the picture filename used in `pictures` (`{ "wm-geo-567.jpg": { author, license, source, title, descriptionUrl } }`). Written by `scripts/source-wikimedia-pictures.ts` when a candidate is approved; not migrated to the DB. Only CC BY, CC BY-SA, CC0 and public domain are accepted. Pictures from earlier sourcing runs have no entry yet | 2 entries |
-| `zones.json` | Hand-curated beach zones (see [Zones](#zones)): the zone list, the mapping of every ITREM locality label, manual assignments with a reason, and `unresolved` beaches with a reason. Bundled by `src/lib/zones.ts` for names and order | 30 zones |
-| `smoke-free-beaches.json` | The 16 spaces of the regional Red de Playas sin Humo keyed by beach code, with the covered stretch when the list names only part of a beach, the source URL and the confirmation note (the list is undated; the 30 May 2025 press release confirms 16). Bundled by `src/lib/beach-notices.ts`; not migrated | 16 codes |
-| `access-restrictions.json` | Published summer vehicle limits and shuttles keyed by beach code (`{ year, recurring, summary, shuttle?, sourceLabel, sourceUrl, shuttleSourceLabel?, shuttleSourceUrl? }`): Calblanque (BORM order each year), Puntas de Calnegre (access-ordering service, no ban) and Cuatro Calas (2026 regional barriers, dates not published). The year is shown on the page so stale data is visible. Bundled by `src/lib/beach-notices.ts`; not migrated | 23 codes |
-| `accessibility.json` | FAMDIF accessibility sheet per beach as published on the ITREM beach pages, keyed by beach code (`{ year, category, assistedBathing?: 'staff' \| 'loan' \| 'none', amphibiousChairs?, amphibiousCrutches?, walkway?, adaptedToilets?, adaptedChangingRooms?, adaptedShade?, adaptedBathingZone?, season?, hours?, bookingNote?, sourceUrl, imagesUrl? }`). Written by `scripts/fetch-beach-accessibility.ts`; bundled by `src/lib/accessibility.ts`; not migrated. `assistedBathing: 'staff'` is mirrored as the `assisted-bathing` service in `beaches.json` | 67 codes |
-| `lifeguard-seasons.json` | Lifeguard periods and daily hours per beach from Anexo I of the yearly Plan COPLA operativo, keyed by beach code (`{ periods: [{ dates, hours? }] }`; `dates` is Spanish display text, `hours` is `HH:MM–HH:MM` and is absent when the annex gives none). Top level: `source`, `sourceLabel`, `sourceUrl`, `year`, `approvedOn`, `verifiedOn`. Hand-transcribed from the annex PDF; bundled by `src/lib/lifeguard-season.ts`; not migrated | 79 codes |
-| `marinas.json` | The 19 leisure ports from the ITREM `puerto_deportivo` pages with coordinates, site and phone, plus the 3 excluded entries and why. Bundled by `src/lib/marinas.ts` (nearest marina per beach at render time); not migrated | 19 marinas |
-| `marine-reserves.json` | Marine reserves shown at zone level (`zones` lists the zone ids): area, creation year, summary, integral zone and the diving authorisation rule, with sources. Bundled by `src/lib/marine-reserves.ts`; not migrated | 1 reserve |
-| `protected-areas.json` | Natura 2000 sites (EEA, end-2024 release) and regional Espacios Naturales Protegidos (CARM WFS) within 200 m of each beach, keyed by beach code (`{ natura2000: [{ code, name, type }], regional: [{ code, name, figure, norm }] }`). Written by `scripts/fetch-protected-areas.ts`; bundled by `src/lib/protected-areas.ts`, which also marks the marine-only sites; not migrated | 158 codes |
-| `beach-dimensions.json` | Official length and average width per beach from the ITREM sheet ("Características"), keyed by beach code (`{ officialLength?, officialWidth?, officialWidthRange?: [min, max], sourceUrl }`). Written by `scripts/fetch-itrem-dimensions.ts`; bundled by `src/lib/beach-dimensions.ts`; not migrated. `length` in `beaches.json` stays the OSM value | 154 codes |
-| `municipality-facts.json` | Official facts per municipality, keyed by INE code (see [Municipality facts](#municipality-facts)). Bundled by `src/lib/municipality-facts.ts` at build time; not migrated to the DB | 7 blocks |
-| `mar-menor-report.json` | The latest IEO-CSIC (BELICH) report on the Mar Menor: date, period, one-sentence conclusion and links (see [Mar Menor report](#mar-menor-report)). Bundled by `src/lib/mar-menor-report.ts` at build time; not migrated to the DB | 1 object |
-| `sea-temperature-normals.json` | Monthly mean sea surface temperature (°C, January first) of the Mediterranean coastal waters of Murcia for 1991–2020, from the Copernicus Marine reprocessed SST analysis (see [Sea temperature normals](#sea-temperature-normals)). Written by `scripts/sea-temperature-normals.py`; bundled by `src/lib/sea-temperature-normals.ts`; not migrated | 12 months |
-| `climate-normals.json` | AEMET monthly air climate normals (mean daily maximum and minimum, rain days, sun hours) for the coastal stations that have them (see [Climate normals](#climate-normals)). Written by `scripts/fetch-climate-normals.ts`; bundled by `src/lib/climate-normals.ts`; not migrated | 2 stations |
-| `stay-bases.json` | Hand-edited places to base a stay, each a group of zone ids with a summary and the needs it serves (see [Stay bases](#stay-bases)). Bundled by `src/lib/stay-bases.ts`; not migrated | 10 bases |
-| `gr92.json` | GR-92 coastal trail: length, the nine stages and the beaches at stage points, from the ITREM guide (see [GR-92 trail](#gr-92-trail)). Bundled by `src/lib/gr92.ts` at build time; not migrated to the DB | 9 stages, 6 beaches |
-| `train-access.json` | Renfe Cercanías Cartagena line 1: stations, journey time, trains per day and the beaches near its Mar Menor stations (see [Train access](#train-access)). Bundled by `src/lib/train-access.ts` at build time; not migrated to the DB | 2 beaches |
-| `source/itrem-localities.json` | Raw ITREM locality labels per beach code, fetched on 2026-11-06 by `scripts/assign-zones.ts --fetch`. Evidence for `zone`; not migrated, not bundled | 193 codes |
+| File                           | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Count               |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `beaches.json`                 | Main dataset with all beach information                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 193 beaches         |
+| `municipalities.json`          | Coastal municipalities with INE codes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 8 municipalities    |
+| `seas.json`                    | Sea names (indexed array)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 2 seas              |
+| `activities.json`              | Beach activities (indexed array)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10 activities       |
+| `services.json`                | Beach services (indexed array); `assisted-bathing` (index 9) is set from `accessibility.json`. `umbrellas` (index 4) and `sunbeds` (index 5) are **not verified** against any official source: an LLM guessed them from descriptions, so they are kept only where the beach `description` or `access` mentions sombrillas or hamacas (checked by `src/lib/rental-services-data.test.ts`)                                                                                                                                                                      | 10 services         |
+| `tags.json`                    | Beach tags for categorization (indexed array)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 17 tags             |
+| `certification-seasons.json`   | Season year of each certification list, keyed by certification (`{ "blue-flag": 2026, "q-quality": 2024 }`). Written by `scripts/add-certifications.js`; not migrated to the DB — the site bundles it at build time                                                                                                                                                                                                                                                                                                                                           | 2 entries           |
+| `picture-credits.json`         | Author, licence and source page of pictures sourced from Wikimedia Commons, keyed by the picture filename used in `pictures` (`{ "wm-geo-567.jpg": { author, license, source, title, descriptionUrl } }`). Written by `scripts/source-wikimedia-pictures.ts` when a candidate is approved; not migrated to the DB. Only CC BY, CC BY-SA, CC0 and public domain are accepted. Pictures from earlier sourcing runs have no entry yet                                                                                                                            | 2 entries           |
+| `zones.json`                   | Hand-curated beach zones (see [Zones](#zones)): the zone list, the mapping of every ITREM locality label, manual assignments with a reason, and `unresolved` beaches with a reason. Bundled by `src/lib/zones.ts` for names and order                                                                                                                                                                                                                                                                                                                         | 30 zones            |
+| `smoke-free-beaches.json`      | The 16 spaces of the regional Red de Playas sin Humo keyed by beach code, with the covered stretch when the list names only part of a beach, the source URL and the confirmation note (the list is undated; the 30 May 2025 press release confirms 16). Bundled by `src/lib/beach-notices.ts`; not migrated                                                                                                                                                                                                                                                   | 16 codes            |
+| `access-restrictions.json`     | Published summer vehicle limits and shuttles keyed by beach code (`{ year, recurring, summary, shuttle?, sourceLabel, sourceUrl, shuttleSourceLabel?, shuttleSourceUrl? }`): Calblanque (BORM order each year), Puntas de Calnegre (access-ordering service, no ban) and Cuatro Calas (2026 regional barriers, dates not published). The year is shown on the page so stale data is visible. Bundled by `src/lib/beach-notices.ts`; not migrated                                                                                                              | 23 codes            |
+| `accessibility.json`           | FAMDIF accessibility sheet per beach as published on the ITREM beach pages, keyed by beach code (`{ year, category, assistedBathing?: 'staff' \| 'loan' \| 'none', amphibiousChairs?, amphibiousCrutches?, walkway?, adaptedToilets?, adaptedChangingRooms?, adaptedShade?, adaptedBathingZone?, season?, hours?, bookingNote?, sourceUrl, imagesUrl? }`). Written by `scripts/fetch-beach-accessibility.ts`; bundled by `src/lib/accessibility.ts`; not migrated. `assistedBathing: 'staff'` is mirrored as the `assisted-bathing` service in `beaches.json` | 67 codes            |
+| `lifeguard-seasons.json`       | Lifeguard periods and daily hours per beach from Anexo I of the yearly Plan COPLA operativo, keyed by beach code (`{ periods: [{ dates, hours? }] }`; `dates` is Spanish display text, `hours` is `HH:MM–HH:MM` and is absent when the annex gives none). Top level: `source`, `sourceLabel`, `sourceUrl`, `year`, `approvedOn`, `verifiedOn`. Hand-transcribed from the annex PDF; bundled by `src/lib/lifeguard-season.ts`; not migrated                                                                                                                    | 79 codes            |
+| `marinas.json`                 | The 19 leisure ports from the ITREM `puerto_deportivo` pages with coordinates, site and phone, plus the 3 excluded entries and why. Bundled by `src/lib/marinas.ts` (nearest marina per beach at render time); not migrated                                                                                                                                                                                                                                                                                                                                   | 19 marinas          |
+| `marine-reserves.json`         | Marine reserves shown at zone level (`zones` lists the zone ids): area, creation year, summary, integral zone and the diving authorisation rule, with sources. Bundled by `src/lib/marine-reserves.ts`; not migrated                                                                                                                                                                                                                                                                                                                                          | 1 reserve           |
+| `protected-areas.json`         | Natura 2000 sites (EEA, end-2024 release) and regional Espacios Naturales Protegidos (CARM WFS) within 200 m of each beach, keyed by beach code (`{ natura2000: [{ code, name, type }], regional: [{ code, name, figure, norm }] }`). Written by `scripts/fetch-protected-areas.ts`; bundled by `src/lib/protected-areas.ts`, which also marks the marine-only sites; not migrated                                                                                                                                                                            | 158 codes           |
+| `beach-dimensions.json`        | Official length and average width per beach from the ITREM sheet ("Características"), keyed by beach code (`{ officialLength?, officialWidth?, officialWidthRange?: [min, max], sourceUrl }`). Written by `scripts/fetch-itrem-dimensions.ts`; bundled by `src/lib/beach-dimensions.ts`; not migrated. `length` in `beaches.json` stays the OSM value                                                                                                                                                                                                         | 154 codes           |
+| `municipality-facts.json`      | Official facts per municipality, keyed by INE code (see [Municipality facts](#municipality-facts)). Bundled by `src/lib/municipality-facts.ts` at build time; not migrated to the DB                                                                                                                                                                                                                                                                                                                                                                          | 7 blocks            |
+| `mar-menor-report.json`        | The latest IEO-CSIC (BELICH) report on the Mar Menor: date, period, one-sentence conclusion and links (see [Mar Menor report](#mar-menor-report)). Bundled by `src/lib/mar-menor-report.ts` at build time; not migrated to the DB                                                                                                                                                                                                                                                                                                                             | 1 object            |
+| `sea-temperature-normals.json` | Monthly mean sea surface temperature (°C, January first) of the Mediterranean coastal waters of Murcia for 1991–2020, from the Copernicus Marine reprocessed SST analysis (see [Sea temperature normals](#sea-temperature-normals)). Written by `scripts/sea-temperature-normals.py`; bundled by `src/lib/sea-temperature-normals.ts`; not migrated                                                                                                                                                                                                           | 12 months           |
+| `climate-normals.json`         | AEMET monthly air climate normals (mean daily maximum and minimum, rain days, sun hours) for the coastal stations that have them (see [Climate normals](#climate-normals)). Written by `scripts/fetch-climate-normals.ts`; bundled by `src/lib/climate-normals.ts`; not migrated                                                                                                                                                                                                                                                                              | 2 stations          |
+| `stay-bases.json`              | Hand-edited places to base a stay, each a group of zone ids with a summary and the needs it serves (see [Stay bases](#stay-bases)). Bundled by `src/lib/stay-bases.ts`; not migrated                                                                                                                                                                                                                                                                                                                                                                          | 10 bases            |
+| `gr92.json`                    | GR-92 coastal trail: length, the nine stages and the beaches at stage points, from the ITREM guide (see [GR-92 trail](#gr-92-trail)). Bundled by `src/lib/gr92.ts` at build time; not migrated to the DB                                                                                                                                                                                                                                                                                                                                                      | 9 stages, 6 beaches |
+| `train-access.json`            | Renfe Cercanías Cartagena line 1: stations, journey time, trains per day and the beaches near its Mar Menor stations (see [Train access](#train-access)). Bundled by `src/lib/train-access.ts` at build time; not migrated to the DB                                                                                                                                                                                                                                                                                                                          | 2 beaches           |
+| `source/itrem-localities.json` | Raw ITREM locality labels per beach code, fetched on 2026-11-06 by `scripts/assign-zones.ts --fetch`. Evidence for `zone`; not migrated, not bundled                                                                                                                                                                                                                                                                                                                                                                                                          | 193 codes           |
 
 ## Data Sources
 
@@ -167,15 +167,15 @@ interface Sea {
 
 `data/sea-temperature-normals.json` holds one object written by `scripts/sea-temperature-normals.py`.
 
-| Field | Meaning |
-| ----- | ------- |
-| `source` | Attribution text the Copernicus Marine licence asks for, shown as the link text |
-| `product`, `productTitle`, `doi` | Copernicus Marine product `SST_MED_SST_L4_REP_OBSERVATIONS_010_021` (daily, 0.05°, satellite foundation SST) |
-| `sourceUrl` | DOI link shown on the page |
-| `period` | `{ from, to }`, the reference years, both included (WMO standard 1991–2020) |
-| `area` | Box (`west`, `east`, `south`, `north`), `coastCells` (how many 0.05° cells from land a sea cell may be, about 5 km each) and `cellCount` (sea cells averaged) |
-| `computedOn` | ISO date of the run |
-| `months` | 12 means in °C with one decimal, January first: the mean over the years of each year's monthly mean of the daily coastal average |
+| Field                            | Meaning                                                                                                                                                       |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source`                         | Attribution text the Copernicus Marine licence asks for, shown as the link text                                                                               |
+| `product`, `productTitle`, `doi` | Copernicus Marine product `SST_MED_SST_L4_REP_OBSERVATIONS_010_021` (daily, 0.05°, satellite foundation SST)                                                  |
+| `sourceUrl`                      | DOI link shown on the page                                                                                                                                    |
+| `period`                         | `{ from, to }`, the reference years, both included (WMO standard 1991–2020)                                                                                   |
+| `area`                           | Box (`west`, `east`, `south`, `north`), `coastCells` (how many 0.05° cells from land a sea cell may be, about 5 km each) and `cellCount` (sea cells averaged) |
+| `computedOn`                     | ISO date of the run                                                                                                                                           |
+| `months`                         | 12 means in °C with one decimal, January first: the mean over the years of each year's monthly mean of the daily coastal average                              |
 
 The product masks the Mar Menor as land, so the lagoon has no normals and the Mar Menor collection shows none.
 
@@ -183,16 +183,16 @@ The product masks the Mar Menor as land, so the lagoon has no normals and the Ma
 
 `data/climate-normals.json` holds one object written by `scripts/fetch-climate-normals.ts` from the AEMET OpenData endpoint `valores/climatologicos/normales/estacion/{id}`.
 
-| Field | Meaning |
-| ----- | ------- |
-| `source`, `sourceUrl` | Link text and AEMET page shown under the table |
-| `attribution` | `© AEMET`, the credit AEMET asks for when its data is reproduced |
-| `period` | `{ from, to }`, read from the dataset's own metadata (1991–2020) |
-| `fetchedOn` | ISO date of the run |
-| `stations[]` | `id` (AEMET indicativo), `name`, `area` (stretch of coast it speaks for) and four arrays of 12 values, January first |
-| `stations[].maxTemperature`, `minTemperature` | Mean of the daily maximum and minimum in °C (`tm_max_md`, `tm_min_md`) |
-| `stations[].rainDays` | Mean days with 1 mm of precipitation or more (`np_010_md`) |
-| `stations[].sunHours` | Mean daily hours of sunshine (`inso_md`), or `null` when the station does not record it |
+| Field                                         | Meaning                                                                                                              |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `source`, `sourceUrl`                         | Link text and AEMET page shown under the table                                                                       |
+| `attribution`                                 | `© AEMET`, the credit AEMET asks for when its data is reproduced                                                     |
+| `period`                                      | `{ from, to }`, read from the dataset's own metadata (1991–2020)                                                     |
+| `fetchedOn`                                   | ISO date of the run                                                                                                  |
+| `stations[]`                                  | `id` (AEMET indicativo), `name`, `area` (stretch of coast it speaks for) and four arrays of 12 values, January first |
+| `stations[].maxTemperature`, `minTemperature` | Mean of the daily maximum and minimum in °C (`tm_max_md`, `tm_min_md`)                                               |
+| `stations[].rainDays`                         | Mean days with 1 mm of precipitation or more (`np_010_md`)                                                           |
+| `stations[].sunHours`                         | Mean daily hours of sunshine (`inso_md`), or `null` when the station does not record it                              |
 
 Only San Javier Aeropuerto (`7031`) and Cartagena (`7012C`) have normals on this coast. Águilas (`7002Y`) has too few years on record and returns empty values, so the south coast has no station of its own. Cartagena has no sunshine normals.
 
@@ -200,13 +200,13 @@ Only San Javier Aeropuerto (`7031`) and Cartagena (`7012C`) have normals on this
 
 `data/stay-bases.json` is hand-edited: `verifiedOn` and `bases[]`, in coast order from north to south.
 
-| Field | Meaning |
-| ----- | ------- |
-| `id` | Stable id, also the anchor on `/donde-alojarse` |
-| `name` | Display name |
-| `zones` | Zone ids from `data/zones.json`. Every zone belongs to exactly one base (checked by `src/lib/stay-bases.test.ts`) |
-| `summary` | One to three sentences of own copy: geography and what the counted figures show, no accommodation advice |
-| `goodFor` | One or more of `ninos`, `calas`, `sin-coche`, `tranquilidad`, `ambiente`; an unknown value throws at load |
+| Field            | Meaning                                                                                                                                                     |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | Stable id, also the anchor on `/donde-alojarse`                                                                                                             |
+| `name`           | Display name                                                                                                                                                |
+| `zones`          | Zone ids from `data/zones.json`. Every zone belongs to exactly one base (checked by `src/lib/stay-bases.test.ts`)                                           |
+| `summary`        | One to three sentences of own copy: geography and what the counted figures show, no accommodation advice                                                    |
+| `goodFor`        | One or more of `ninos`, `calas`, `sin-coche`, `tranquilidad`, `ambiente`; an unknown value throws at load                                                   |
 | `coverBeachCode` | Optional. Code of the beach whose first picture covers the card, for bases where the automatic pick breaks the photo rule (see Covers in business-rules.md) |
 
 The figures on each card are not stored: `buildBaseProfile` counts them from the beach catalogue.
@@ -215,16 +215,16 @@ The figures on each card are not stored: `buildBaseProfile` counts them from the
 
 `data/mar-menor-report.json` holds one object, the newest report listed at <https://belich.ieo.csic.es/publicaciones/> by the period it covers (the page is not in date order: older reports are uploaded late).
 
-| Field | Meaning |
-| ----- | ------- |
-| `title` | Report title as printed on its cover |
-| `publisher` | Shown in the card ("IEO-CSIC, proyecto BELICH2") |
-| `publishedOn` | ISO date of the report PDF |
-| `period` | Period the report covers, as Spanish prose |
-| `conclusion` | One Spanish sentence paraphrasing the report's own conclusion; never a judgement of ours |
-| `url` | `https` link to the PDF |
-| `indexUrl` | The publications page |
-| `checkedOn` | ISO date the publications page was last checked for a newer report |
+| Field         | Meaning                                                                                  |
+| ------------- | ---------------------------------------------------------------------------------------- |
+| `title`       | Report title as printed on its cover                                                     |
+| `publisher`   | Shown in the card ("IEO-CSIC, proyecto BELICH2")                                         |
+| `publishedOn` | ISO date of the report PDF                                                               |
+| `period`      | Period the report covers, as Spanish prose                                               |
+| `conclusion`  | One Spanish sentence paraphrasing the report's own conclusion; never a judgement of ours |
+| `url`         | `https` link to the PDF                                                                  |
+| `indexUrl`    | The publications page                                                                    |
+| `checkedOn`   | ISO date the publications page was last checked for a newer report                       |
 
 No public real-time feed exists (RPT-079), so the card always names the report date and the check date.
 
@@ -232,14 +232,14 @@ No public real-time feed exists (RPT-079), so the card always names the report d
 
 `data/gr92.json` holds the trail copy for `/gr-92` and the notices on beach pages.
 
-| Field | Meaning |
-| ----- | ------- |
+| Field                               | Meaning                                                                                                              |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `source`, `sourceUrl`, `sourceYear` | The ITREM brochure "Aventuras al aire libre" (`PTMDOC_1_1432016.pdf`, 2016), section "El sendero de la Costa Cálida" |
-| `stagesBy` | Who proposed the stage split (Natursport, as the guide says) |
-| `lengthText` | The guide's wording, "casi 180 km". The stages add up to 179.55 km. Never use the unsourced 163 km figure |
-| `start`, `end` | Trail ends in the region, as Spanish prose |
-| `stages` | `{ number, route, km, difficulty, duration }[]`, copied from the guide's table |
-| `beaches` | Beach code → one Spanish sentence on what the guide says of the trail there |
+| `stagesBy`                          | Who proposed the stage split (Natursport, as the guide says)                                                         |
+| `lengthText`                        | The guide's wording, "casi 180 km". The stages add up to 179.55 km. Never use the unsourced 163 km figure            |
+| `start`, `end`                      | Trail ends in the region, as Spanish prose                                                                           |
+| `stages`                            | `{ number, route, km, difficulty, duration }[]`, copied from the guide's table                                       |
+| `beaches`                           | Beach code → one Spanish sentence on what the guide says of the trail there                                          |
 
 Only beaches or localities the guide names as stage points get a notice: El Mojón (666), Estrella de Mar (570), Portmán (560), La Azohía (582), La Calera (524) and Cabezo de la Pelea (639). The guide's "Playa de la Hita" and "Playa El Arenal (Los Urrutias)" are not in `beaches.json` under those names; our "Playa El Arenal" (561) is in La Manga and our "Cala Cerrada" (658) is in Cabo Tiñoso, so neither is linked. Keep the code order of `gr92BeachCodes` in `src/lib/gr92.ts` in step with this map.
 
@@ -247,16 +247,16 @@ Only beaches or localities the guide names as stage points get a notice: El Moj�
 
 `data/train-access.json` describes Renfe Cercanías Cartagena line 1 (Cartagena–Los Nietos) for the beach pages near its Mar Menor stations.
 
-| Field | Meaning |
-| ----- | ------- |
-| `line`, `operator` | Line name as shown, and Renfe |
-| `stationCount` | 15, on the Renfe map of September 2025 and in the GTFS |
-| `journeyMinutes` | End-to-end time in the GTFS |
-| `trainsPerDirection` | Trains each way on a working day, a Saturday and a Sunday, counted in the GTFS |
-| `weekdayFirstFromCartagena`, `weekdayLastFromLosNietos` | First and last working-day departures in the GTFS |
-| `timetableFrom`, `timetableUntil` | ISO dates the GTFS feed covers; shown on the page so the frequency reads as dated |
-| `mapLabel`, `mapUrl`, `timetableLabel`, `timetableUrl` | The two Renfe sources cited |
-| `beaches` | Beach code → `{ station, distanceMeters }`: nearest Mar Menor station and the straight-line distance from the beach coordinates |
+| Field                                                   | Meaning                                                                                                                         |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `line`, `operator`                                      | Line name as shown, and Renfe                                                                                                   |
+| `stationCount`                                          | 15, on the Renfe map of September 2025 and in the GTFS                                                                          |
+| `journeyMinutes`                                        | End-to-end time in the GTFS                                                                                                     |
+| `trainsPerDirection`                                    | Trains each way on a working day, a Saturday and a Sunday, counted in the GTFS                                                  |
+| `weekdayFirstFromCartagena`, `weekdayLastFromLosNietos` | First and last working-day departures in the GTFS                                                                               |
+| `timetableFrom`, `timetableUntil`                       | ISO dates the GTFS feed covers; shown on the page so the frequency reads as dated                                               |
+| `mapLabel`, `mapUrl`, `timetableLabel`, `timetableUrl`  | The two Renfe sources cited                                                                                                     |
+| `beaches`                                               | Beach code → `{ station, distanceMeters }`: nearest Mar Menor station and the straight-line distance from the beach coordinates |
 
 Every figure comes from `scripts/cercanias-cartagena-timetable.ts`, never from memory or third-party sites. Only Playa Los Nietos (684, about 300 m) and Playa de Islas Menores (530, about 1.6 km) are within 2.5 km of a station. The `access` copy in `beaches.json` is unchanged, so no DB migration is needed.
 
@@ -385,6 +385,22 @@ type BeachTranslations = Record<
 
 Other files follow the same shape, `{ [id]: { sourceHash, ...translated fields } }`, with only the fields that hold prose. `scripts/translation-sources.ts` lists every translation file and which Spanish fields each entry is translated from.
 
+| File                       | Entry ids                                 | Translated fields                                                                      |
+| -------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------- |
+| `beaches.json`             | beach `code`                              | `description`, `access`                                                                |
+| `access-restrictions.json` | beach `code`                              | `summary`, `shuttle`, `sourceLabel`, `shuttleSourceLabel`                              |
+| `accessibility.json`       | beach `code`                              | `category`, `hours` (stored display-ready)                                             |
+| `lifeguard-seasons.json`   | `_meta`                                   | `sourceLabel`; period dates are translated by rule                                     |
+| `marine-reserves.json`     | reserve id                                | `summary`, `integralZone`, `diving`, `note`, `sourceLabels`; the name stays in Spanish |
+| `smoke-free-beaches.json`  | beach `code`                              | `stretch`                                                                              |
+| `train-access.json`        | `_meta`                                   | `line`, `mapLabel`, `timetableLabel`                                                   |
+| `stay-bases.json`          | base `id`                                 | `name`, `summary`                                                                      |
+| `gr92.json`                | `_meta`, `stage-<number>`, `beach-<code>` | `source`, `lengthText`, `start`, `end`; stage `route`; beach `note`                    |
+| `municipality-facts.json`  | `_meta`, `summerHealth/<ineCode>/<name>`  | source lines and notes; health point `name`, `detail`                                  |
+| `mar-menor-report.json`    | `_meta`                                   | `publisher`, `period`, `conclusion` (not the title)                                    |
+
+An entry with the id `_meta` holds file-level texts (source labels, notes) that belong to no single record. `protected-areas.json` and `marinas.json` have no overlay: their names are proper names and the protection figures are translated in code.
+
 Rules:
 
 - `sourceHash` is written by `pnpm check:translations --write-hashes`, never by hand. It is the first 12 hex characters of the SHA-256 of the entry's Spanish source texts.
@@ -500,12 +516,12 @@ beaches ──< beach_tags >── tags
 
 ### Text Fields
 
-| Field         | Language | Constraints                                                                                                                                                                                                                                                           |
-| ------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`        | Spanish  | May include "Cala", "Playa" prefix                                                                                                                                                                                                                                    |
+| Field         | Language | Constraints                                                                                                                                                                                                                                                                                 |
+| ------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`        | Spanish  | May include "Cala", "Playa" prefix                                                                                                                                                                                                                                                          |
 | `description` | Spanish  | 2-3 sentences plus optional tip. Markdown subset: paragraphs separated by a blank line, `**bold**`, and a final `**Consejo:**` paragraph rendered as a callout. Every `**` must be paired, and a stated length must match the page's display length (both checked by `validate-beaches.js`) |
-| `access`      | Spanish  | Directions only (see `docs/business-rules.md`). Same markdown subset as `description`, plus `- ` bullet lists and `[text](https://…)` links. Links must use https, and `* ` bullets or `#` headings are rejected (both checked by `validate-beaches.js`)              |
-| `soilType`    | Spanish  | Descriptive, one of 25 canonical values. Sand follows `Arena <grain>[ y <colour or mix>]` with the grain first (`Arena fina y blanca`, never `Arena blanca y fina`); other materials are `Bolos`, `Grava`, `Roca`, `Piedras y roca`, their mixes, or `Sin determinar` |
+| `access`      | Spanish  | Directions only (see `docs/business-rules.md`). Same markdown subset as `description`, plus `- ` bullet lists and `[text](https://…)` links. Links must use https, and `* ` bullets or `#` headings are rejected (both checked by `validate-beaches.js`)                                    |
+| `soilType`    | Spanish  | Descriptive, one of 25 canonical values. Sand follows `Arena <grain>[ y <colour or mix>]` with the grain first (`Arena fina y blanca`, never `Arena blanca y fina`); other materials are `Bolos`, `Grava`, `Roca`, `Piedras y roca`, their mixes, or `Sin determinar`                       |
 
 ### References
 
@@ -517,6 +533,7 @@ beaches ──< beach_tags >── tags
 - `nearby`: Array of valid beach `code` values
 
 `validate-beaches.js` enforces the `activities`, `services` and `tags` rules: each must be an array (empty is allowed), and every entry must be an integer index within the length of its JSON file. `migrate-to-database.ts` would otherwise drop an unknown index silently and crash on a missing array after clearing every table. It also rejects a `municipality` or `sea` that is not an integer index within `municipalities.json` or `seas.json` (a string such as `"0"` or a fraction such as `0.5`), which would make `migrate-to-database.ts` throw after clearing every table.
+
 - `zone`: A zone id from `zones.json` whose `municipalities` include the beach's municipality. Required unless the code is in `zones.json` `unresolved`, which forbids it
 
 ## Editing Guidelines
