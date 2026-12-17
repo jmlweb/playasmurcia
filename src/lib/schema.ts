@@ -1,11 +1,13 @@
-import type { Beach, Certification, Municipality, Service } from '@/types/beach'
+import type { Beach, Municipality, Service } from '@/types/beach'
+
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/locale'
+import { beachMessages } from '@/i18n/messages/beach'
 
 import { getBeachSummary } from './beach-summary'
+import { canonicalUrl } from './canonical'
 import { getCertificationSeasonYear } from './certification-seasons'
 import { parseImageFilename, pictureUrl } from './images'
-import { WaterQualityStyles } from './status-styles'
-
-const SITE_URL = process.env.SITE_URL ?? 'https://www.playasmurcia.com'
+import { WaterQualityStyleMessages } from './status-styles'
 
 export type MunicipalitySchema = {
   '@context': 'https://schema.org'
@@ -14,6 +16,7 @@ export type MunicipalitySchema = {
   description: string
   address: PostalAddress
   url: string
+  inLanguage: Locale
 }
 
 type GeoCoordinates = {
@@ -43,6 +46,7 @@ export type BeachSchema = {
   name: string
   description: string
   url: string
+  inLanguage: Locale
   geo: GeoCoordinates
   address: PostalAddress
   amenityFeature: LocationFeatureSpecification[]
@@ -91,19 +95,17 @@ function mapSafetyFacts(beach: Beach): LocationFeatureSpecification[] {
   }))
 }
 
-const CertificationNames: Record<Certification, string> = {
-  'blue-flag': 'Bandera Azul',
-  'q-quality': 'Q de Calidad',
-  ecoplayas: 'Ecoplayas',
-}
-
-function mapOfficialFacts(beach: Beach): LocationFeatureSpecification[] {
+function mapOfficialFacts(
+  beach: Beach,
+  locale: Locale,
+): LocationFeatureSpecification[] {
+  const messages = beachMessages[locale]
   const certifications = (beach.certifications ?? []).map((certification) => {
     const year = getCertificationSeasonYear(certification)
     return {
       '@type': 'LocationFeatureSpecification' as const,
-      name: CertificationNames[certification],
-      value: year === undefined ? true : `Temporada ${String(year)}`,
+      name: messages.certifications.names[certification],
+      value: year === undefined ? true : messages.certifications.season(year),
     }
   })
   return beach.waterQuality
@@ -111,8 +113,8 @@ function mapOfficialFacts(beach: Beach): LocationFeatureSpecification[] {
         ...certifications,
         {
           '@type': 'LocationFeatureSpecification' as const,
-          name: 'Calidad del agua',
-          value: WaterQualityStyles[beach.waterQuality].label,
+          name: messages.schema.waterQuality,
+          value: WaterQualityStyleMessages[locale][beach.waterQuality].label,
         },
       ]
     : certifications
@@ -122,19 +124,24 @@ export function generateMunicipalitySchema(
   municipality: Municipality,
   beachCount: number,
   slug: string,
+  locale: Locale = DEFAULT_LOCALE,
 ): MunicipalitySchema {
   return {
     '@context': 'https://schema.org',
     '@type': 'Place',
     name: municipality.name,
-    description: `Descubre ${beachCount === 1 ? 'la playa' : `las ${beachCount} playas`} de ${municipality.name} en la Región de Murcia.`,
+    description: beachMessages[locale].schema.municipalityDescription(
+      municipality.name,
+      beachCount,
+    ),
     address: {
       '@type': 'PostalAddress',
       addressLocality: municipality.name,
       addressRegion: 'Murcia',
       addressCountry: 'ES',
     },
-    url: `${SITE_URL}/municipios/${slug}`,
+    url: canonicalUrl(`/municipios/${slug}`, locale),
+    inLanguage: locale,
   }
 }
 
@@ -143,6 +150,7 @@ export function generateBeachSchema(
   municipality: Municipality,
   services: Service[],
   slug: string,
+  locale: Locale = DEFAULT_LOCALE,
 ): BeachSchema {
   const pictures = beach.pictures ?? []
   const cover = pictures.at(0)
@@ -157,7 +165,8 @@ export function generateBeachSchema(
     '@type': 'Beach',
     name: beach.name,
     description: getBeachSummary(beach.name, beach.description),
-    url: `${SITE_URL}/playas/${slug}`,
+    url: canonicalUrl(`/playas/${slug}`, locale),
+    inLanguage: locale,
     geo: {
       '@type': 'GeoCoordinates',
       latitude: beach.coordinates[0],
@@ -174,7 +183,7 @@ export function generateBeachSchema(
     amenityFeature: [
       ...mapServicesToAmenities(beach.services, services),
       ...mapSafetyFacts(beach),
-      ...mapOfficialFacts(beach),
+      ...mapOfficialFacts(beach, locale),
     ],
     isAccessibleForFree: true,
     ...(firstImage && { image: firstImage }),

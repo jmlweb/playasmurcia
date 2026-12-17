@@ -1,7 +1,8 @@
 import { stripDescriptionMarkdown } from './description-markdown'
 
 const MAX_SUMMARY_LENGTH = 160
-const TIP_BLOCK = /^\s*\*\*Consejo:\*\*/
+// Spanish descriptions mark the tip with "Consejo", their English copy with "Tip"
+const TIP_BLOCK = /^\s*\*\*(?:Consejo|Tip):\*\*/
 const NAME_PREFIX = /^(playa|cala)( de| del)?( la| las| el| los)? /
 
 const normalize = (text: string): string =>

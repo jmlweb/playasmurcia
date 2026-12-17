@@ -1,9 +1,11 @@
 import type { TrainAccess } from '@/lib/train-access'
 
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { beachMessages } from '@/i18n/messages/beach'
 import {
   formatTimetableDate,
   formatWalkDistance,
-  trainLine,
+  getTrainLine,
 } from '@/lib/train-access'
 
 type TrainAccessNoticeProps = {
@@ -15,30 +17,41 @@ const linkClass =
 
 /** Train option for the beaches near the Los Nietos stations, with the timetable dates. */
 export function TrainAccessNotice({ trainAccess }: TrainAccessNoticeProps) {
+  const locale = useLocale()
+  const { train: messages, sources } = useMessages(beachMessages)
+  const trainLine = getTrainLine(locale)
   const { weekday, saturday, sunday } = trainLine.trainsPerDirection
   return (
     <div
       className="rounded-xl bg-ocean-50 px-4 py-3 text-sm text-gray-900"
       role="note"
     >
-      <p className="font-semibold">En tren</p>
+      <p className="font-semibold">{messages.title}</p>
       <p className="mt-1">
-        La estación {trainAccess.station}, de {trainLine.name}, está a{' '}
-        {formatWalkDistance(trainAccess.distanceMeters)} en línea recta. La
-        línea tiene {trainLine.stationCount} estaciones y el trayecto completo
-        dura {trainLine.journeyMinutes} minutos.
+        {messages.station(
+          trainAccess.station,
+          trainLine.name,
+          formatWalkDistance(trainAccess.distanceMeters, locale),
+          trainLine.stationCount,
+          trainLine.journeyMinutes,
+        )}
       </p>
       <p className="mt-1">
-        Circulan {weekday} trenes por sentido los días laborables, {saturday}{' '}
-        los sábados y {sunday} los domingos; en laborables, el primero sale de
-        Cartagena a las {trainLine.weekdayFirstFromCartagena} y el último de Los
-        Nietos a las {trainLine.weekdayLastFromLosNietos}.
+        {messages.frequency(
+          weekday,
+          saturday,
+          sunday,
+          trainLine.weekdayFirstFromCartagena,
+          trainLine.weekdayLastFromLosNietos,
+        )}
       </p>
       <p className="mt-2 text-xs text-gray-600">
-        Horario publicado por {trainLine.operator} para el periodo del{' '}
-        {formatTimetableDate(trainLine.timetableFrom)} al{' '}
-        {formatTimetableDate(trainLine.timetableUntil)}; puede cambiar, sobre
-        todo en verano y festivos. Fuentes:{' '}
+        {messages.timetable(
+          trainLine.operator,
+          formatTimetableDate(trainLine.timetableFrom, locale),
+          formatTimetableDate(trainLine.timetableUntil, locale),
+        )}{' '}
+        {sources}{' '}
         <a
           className={linkClass}
           href={trainLine.map.url}

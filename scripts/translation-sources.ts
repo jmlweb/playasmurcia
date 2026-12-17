@@ -39,6 +39,43 @@ export const hashSource = (texts: readonly string[]): string =>
 
 type BeachSource = { code: string; description: string; access: string }
 
+/** Data files that keep their records under `values`, keyed by id */
+type Values<T> = { values: Record<string, T> }
+
+type AccessRestrictionSource = {
+  summary: string
+  shuttle?: string
+  sourceLabel: string
+  shuttleSourceLabel?: string
+}
+
+type AccessibilitySource = { category: string; hours?: string }
+
+type MarineReserveSource = {
+  summary: string
+  integralZone: string
+  diving: string
+  sources: { label: string }[]
+  note?: string
+}
+
+type TrainAccessSource = {
+  line: string
+  mapLabel: string
+  timetableLabel: string
+}
+
+// Entry id for the top-level fields of a file, which belong to no record
+const META_ID = '_meta'
+
+const mapValues = <T>(
+  values: Record<string, T>,
+  toTexts: (value: T) => readonly string[],
+): SourceTexts =>
+  Object.fromEntries(
+    Object.entries(values).map(([id, value]) => [id, toTexts(value)]),
+  )
+
 export const TRANSLATION_FILES: readonly TranslationFile[] = [
   {
     name: 'beaches.json',
@@ -49,6 +86,77 @@ export const TRANSLATION_FILES: readonly TranslationFile[] = [
           [beach.description, beach.access],
         ]),
       ),
+  },
+  {
+    name: 'access-restrictions.json',
+    sources: () =>
+      mapValues(
+        readJson<Values<AccessRestrictionSource>>(
+          'data/access-restrictions.json',
+        ).values,
+        (rule) => [
+          rule.summary,
+          rule.shuttle ?? '',
+          rule.sourceLabel,
+          rule.shuttleSourceLabel ?? '',
+        ],
+      ),
+  },
+  {
+    name: 'accessibility.json',
+    sources: () =>
+      mapValues(
+        readJson<Values<AccessibilitySource>>('data/accessibility.json').values,
+        (sheet) => [sheet.category, sheet.hours ?? ''],
+      ),
+  },
+  {
+    // Only the top-level label: the period dates follow a few patterns and
+    // are translated by rule (`formatLifeguardDates`)
+    name: 'lifeguard-seasons.json',
+    sources: () => ({
+      [META_ID]: [
+        readJson<{ sourceLabel: string }>('data/lifeguard-seasons.json')
+          .sourceLabel,
+      ],
+    }),
+  },
+  {
+    name: 'marine-reserves.json',
+    sources: () =>
+      mapValues(
+        readJson<Values<MarineReserveSource>>('data/marine-reserves.json')
+          .values,
+        (reserve) => [
+          reserve.summary,
+          reserve.integralZone,
+          reserve.diving,
+          ...reserve.sources.map((source) => source.label),
+          reserve.note ?? '',
+        ],
+      ),
+  },
+  {
+    // Only the beaches whose entry names a stretch have prose to translate
+    name: 'smoke-free-beaches.json',
+    sources: () =>
+      Object.fromEntries(
+        Object.entries(
+          readJson<Values<{ stretch?: string }>>('data/smoke-free-beaches.json')
+            .values,
+        ).flatMap(([code, entry]) =>
+          entry.stretch === undefined ? [] : [[code, [entry.stretch]]],
+        ),
+      ),
+  },
+  {
+    name: 'train-access.json',
+    sources: () => {
+      const train = readJson<TrainAccessSource>('data/train-access.json')
+      return {
+        [META_ID]: [train.line, train.mapLabel, train.timetableLabel],
+      }
+    },
   },
 ]
 

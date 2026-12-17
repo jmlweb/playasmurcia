@@ -1,0 +1,14 @@
+{
+  "cabo-de-palos-islas-hormigas": {
+    "sourceHash": "9a651b2aa80a",
+    "summary": "Marine reserve of fishing interest covering 1,931 hectares, created in 1995, with internal waters managed by the regional government and external waters by the Ministry. Recreational fishing from boats and spearfishing are prohibited; from the shore, only rod fishing in internal waters. Anchoring only at the mooring buoys.",
+    "integralZone": "Integral reserve: a circle of half a nautical mile around the Isla Hormiga lighthouse (Hormiga, the El Mosquito shoal, El Hormigón and La Losa). Diving and fishing are not authorised there.",
+    "diving": "Diving needs authorisation: in internal waters it is granted by the regional government (procedure 1153, with daily quotas per dive site: Bajo de la Testa, Piles 1 and 2, Bajo de Dentro, Las Palomas and Bajo de la Morra); in external waters (Bajo de Fuera) by the General Secretariat for Fisheries, with 30 dives a day in high season. Daytime only, with no anchoring and no fishing.",
+    "sourceLabels": [
+      "MAPA, characteristics of the reserve",
+      "Order APM/660/2017 (BOE 12-07-2017), external waters",
+      "CARM online office, procedure 1153 (dives in internal waters)"
+    ],
+    "note": "In May 2026 the regional Governing Council announced a 168 ha extension of internal waters; the decree has not been found in the BORM, so it is not reflected here."
+  }
+}

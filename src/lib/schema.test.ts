@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Beach, Municipality, Service } from '@/types/beach'
 
-import { generateBeachSchema } from './schema'
+import { generateBeachSchema, generateMunicipalitySchema } from './schema'
 
 const SAFETY_FACTS = [
   {
@@ -315,5 +315,85 @@ describe('generateBeachSchema', () => {
       generateBeachSchema(mockBeach, mockMunicipality, mockServices, 'x')
         .address,
     ).not.toHaveProperty('streetAddress')
+  })
+})
+
+describe('structured data per language', () => {
+  const municipality: Municipality = { name: 'Cartagena', id: '30016' }
+  const beach: Beach = {
+    code: '575',
+    name: 'Cala Abierta',
+    municipality: 0,
+    sea: 0,
+    coordinates: [37.543778, -1.147912],
+    soilType: 'Medium grey sand',
+    nudist: false,
+    promenade: false,
+    anchorageZone: false,
+    dogFriendly: false,
+    lifeguard: false,
+    services: [],
+    activities: [],
+    description: 'Cala Abierta is a cove with grey sand.',
+    access: 'Access along a path.',
+    nearby: [],
+    orientation: 'southeast',
+    instagramHashtag: '#CalaAbierta',
+    recommendationScore: 0,
+    certifications: ['blue-flag'],
+    waterQuality: 'excellent',
+  }
+
+  it('declares Spanish and the unprefixed URL by default', () => {
+    const schema = generateBeachSchema(beach, municipality, [], 'cala-abierta')
+    expect(schema.inLanguage).toBe('es')
+    expect(schema.url).toBe('https://www.playasmurcia.com/playas/cala-abierta')
+    expect(schema.amenityFeature.map((feature) => feature.name)).toEqual(
+      expect.arrayContaining(['Bandera Azul', 'Calidad del agua']),
+    )
+    expect(schema.amenityFeature.at(-1)?.value).toBe('Excelente')
+  })
+
+  it('declares English, the /en URL and English fact names', () => {
+    const schema = generateBeachSchema(
+      beach,
+      municipality,
+      [],
+      'cala-abierta',
+      'en',
+    )
+    expect(schema.inLanguage).toBe('en')
+    expect(schema.url).toBe(
+      'https://www.playasmurcia.com/en/beaches/cala-abierta',
+    )
+    expect(schema.description).toBe('Cala Abierta is a cove with grey sand.')
+    expect(schema.amenityFeature.map((feature) => feature.name)).toEqual(
+      expect.arrayContaining(['Blue Flag', 'Water quality']),
+    )
+    expect(schema.amenityFeature.at(-1)?.value).toBe('Excellent')
+    expect(
+      schema.amenityFeature.find((feature) => feature.name === 'Blue Flag')
+        ?.value,
+    ).toMatch(/^\d{4} season$/)
+  })
+
+  it('describes a municipality in each language', () => {
+    expect(generateMunicipalitySchema(municipality, 12, 'cartagena')).toEqual(
+      expect.objectContaining({
+        description:
+          'Descubre las 12 playas de Cartagena en la Región de Murcia.',
+        url: 'https://www.playasmurcia.com/municipios/cartagena',
+        inLanguage: 'es',
+      }),
+    )
+    expect(
+      generateMunicipalitySchema(municipality, 1, 'cartagena', 'en'),
+    ).toEqual(
+      expect.objectContaining({
+        description: 'Discover the beach of Cartagena in the Region of Murcia.',
+        url: 'https://www.playasmurcia.com/en/municipalities/cartagena',
+        inLanguage: 'en',
+      }),
+    )
   })
 })

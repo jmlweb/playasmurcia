@@ -1,5 +1,8 @@
 import type { AccessRestriction } from '@/lib/beach-notices'
 
+import { useMessages } from '@/i18n/locale-context'
+import { beachMessages } from '@/i18n/messages/beach'
+
 type AccessRestrictionNoticeProps = {
   restriction: AccessRestriction
 }
@@ -12,24 +15,25 @@ export function AccessRestrictionNotice({
   restriction,
 }: AccessRestrictionNoticeProps) {
   const { year, recurring, summary, shuttle } = restriction
+  const messages = useMessages(beachMessages)
   return (
     <div
       className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
       role="note"
     >
       <p className="font-semibold">
-        Acceso en verano ({String(year)})
+        {messages.accessRestriction.title(year)}
         {recurring && (
           <span className="font-normal">
             {' '}
-            · cada año se publica una orden nueva
+            {messages.accessRestriction.recurring}
           </span>
         )}
       </p>
       <p className="mt-1">{summary}</p>
       {shuttle && <p className="mt-1">{shuttle}</p>}
       <p className="mt-1 text-xs">
-        Fuente:{' '}
+        {messages.source}{' '}
         <a
           className={linkClass}
           href={restriction.sourceUrl}

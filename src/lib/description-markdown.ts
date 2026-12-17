@@ -1,7 +1,7 @@
 // Beach descriptions and access texts use a deliberately tiny markdown subset:
 // paragraphs separated by blank lines, "- " bullet lists, **bold**,
-// [links](https://…) and an optional "**Consejo:**" tip paragraph. A full
-// markdown library would be overkill for that.
+// [links](https://…) and an optional "**Consejo:**" tip paragraph ("**Tip:**"
+// in the English copy). A full markdown library would be overkill for that.
 
 export type InlineSegment = { text: string; bold: boolean; href?: string }
 
@@ -9,7 +9,7 @@ export type DescriptionBlock =
   | { type: 'paragraph' | 'tip'; inline: InlineSegment[] }
   | { type: 'list'; items: InlineSegment[][] }
 
-const TIP_PREFIX = /^\*\*Consejo:\*\*\s*/
+const TIP_PREFIX = /^\*\*(Consejo|Tip):\*\*\s*/
 const BOLD = /\*\*(.+?)\*\*/g
 const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g
 const INLINE = /\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g
@@ -66,6 +66,17 @@ export function parseDescription(text: string): DescriptionBlock[] {
       ? { type: 'tip', inline: parseInline(paragraph.replace(TIP_PREFIX, '')) }
       : { type: 'paragraph', inline: parseInline(paragraph) }
   })
+}
+
+/**
+ * The heading of the tip paragraph as the text itself writes it ("Consejo" or
+ * "Tip"), so the label always matches the language of the text under it.
+ * Undefined when the text has no tip.
+ */
+export function getTipLabel(text: string): string | undefined {
+  return splitBlocks(text)
+    .map((lines) => TIP_PREFIX.exec(lines.join(' '))?.[1])
+    .find((label) => label !== undefined)
 }
 
 export function stripDescriptionMarkdown(text: string): string {

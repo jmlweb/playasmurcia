@@ -11,9 +11,11 @@ import {
   mapPinDataUrl,
 } from '@/features/beaches/map-pin'
 import { MAPBOX_STYLE } from '@/features/beaches/map-style'
-import { formatDistance } from '@/lib/geo'
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { beachMessages } from '@/i18n/messages/beach'
 
 import { AccessRestrictionNotice } from './access-restriction-notice'
+import { formatLocalizedDistance } from './localized-distance'
 import { TrainAccessNotice } from './train-access-notice'
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN
@@ -60,6 +62,7 @@ function StaticMapPlaceholder({
   beachName: string
   onActivate: () => void
 }) {
+  const { map: messages } = useMessages(beachMessages)
   return (
     <button
       className="group relative w-full cursor-pointer overflow-hidden"
@@ -68,7 +71,7 @@ function StaticMapPlaceholder({
       onClick={onActivate}
     >
       <img
-        alt={`Mapa de ${beachName}`}
+        alt={messages.label(beachName)}
         className="h-full w-full object-cover"
         loading="lazy"
         src={staticMapUrl(lat, lng)}
@@ -83,7 +86,7 @@ function StaticMapPlaceholder({
       />
       <div className="absolute inset-0 flex items-end justify-center bg-black/0 pb-4 transition-colors group-hover:bg-black/10">
         <span className="rounded-full bg-white/90 px-4 py-2 text-sm font-medium text-gray-700 shadow-md">
-          Abrir mapa
+          {messages.open}
         </span>
       </div>
     </button>
@@ -141,6 +144,8 @@ export function LocationMap({
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
   const sectionRef = useRef<HTMLElement>(null)
   const [shouldLoad, activate] = useLoadTrigger(sectionRef)
+  const locale = useLocale()
+  const { location: messages } = useMessages(beachMessages)
 
   return (
     <section ref={sectionRef} aria-labelledby="como-llegar-heading">
@@ -148,7 +153,7 @@ export function LocationMap({
         className="mb-4 text-3xl font-normal tracking-tight text-gray-900"
         id="como-llegar-heading"
       >
-        Cómo llegar
+        {messages.heading}
       </h2>
       {access && (
         <div className="mb-6">
@@ -167,8 +172,10 @@ export function LocationMap({
       )}
       {(address !== undefined || postalCode !== undefined) && (
         <p className="mb-6 text-sm text-gray-700">
-          <span className="font-semibold text-gray-900">Dirección:</span>{' '}
-          {[address, postalCode && `CP ${postalCode}`]
+          <span className="font-semibold text-gray-900">
+            {messages.address}
+          </span>{' '}
+          {[address, postalCode && messages.postalCode(postalCode)]
             .filter(Boolean)
             .join(' · ')}
         </p>
@@ -176,7 +183,7 @@ export function LocationMap({
       {nearestMarina && (
         <p className="mb-6 text-sm text-gray-700">
           <span className="font-semibold text-gray-900">
-            Puerto deportivo más cercano:
+            {messages.nearestMarina}
           </span>{' '}
           {nearestMarina.url ? (
             <a
@@ -190,7 +197,9 @@ export function LocationMap({
           ) : (
             nearestMarina.name
           )}
-          , a {formatDistance(nearestMarina.distanceKm)} en línea recta
+          {messages.marinaDistance(
+            formatLocalizedDistance(nearestMarina.distanceKm, locale),
+          )}
         </p>
       )}
       <div className="overflow-hidden rounded-2xl border border-gray-200/60 shadow-sm">
@@ -220,13 +229,13 @@ export function LocationMap({
             {lat.toFixed(5)}, {lng.toFixed(5)}
           </p>
           <a
-            aria-label={`Cómo llegar a ${beachName} (se abre en Google Maps en una pestaña nueva)`}
+            aria-label={messages.directionsLabel(beachName)}
             className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-ocean-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-ocean-700 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:outline-none"
             href={directionsUrl}
             rel="noopener noreferrer"
             target="_blank"
           >
-            Cómo llegar
+            {messages.directions}
             <span aria-hidden="true">→</span>
           </a>
         </div>

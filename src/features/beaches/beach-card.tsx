@@ -5,12 +5,14 @@ import type { CardWeather } from '@/lib/open-meteo'
 import type { Beach, Municipality, Tag } from '@/types/beach'
 
 import { ResponsiveImage } from '@/components/ui/responsive-image'
-import { formatDistance } from '@/lib/geo'
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { beachMessages } from '@/i18n/messages/beach'
 import { parseImageFilename } from '@/lib/images'
 import { seasonalOccupancy } from '@/lib/occupancy'
-import { OccupancyStyles } from '@/lib/status-styles'
+import { OccupancyStyleMessages, OccupancyStyles } from '@/lib/status-styles'
 
 import { beachFactLine, FlagPill, WeatherPill } from './card-pills'
+import { formatLocalizedDistance } from './localized-distance'
 
 type BeachCardProps = {
   beach: Beach
@@ -44,6 +46,8 @@ export function BeachCard({
   const facts = beachFactLine(beach)
   const occupancy =
     beach.occupancyLevel && seasonalOccupancy(beach.occupancyLevel)
+  const locale = useLocale()
+  const { card: messages } = useMessages(beachMessages)
 
   return (
     <Link
@@ -98,7 +102,7 @@ export function BeachCard({
           <span
             className={`absolute top-3 right-3 rounded-full px-2.5 py-1 text-xs font-medium ${OccupancyStyles[occupancy].solid}`}
           >
-            {OccupancyStyles[occupancy].label}
+            {OccupancyStyleMessages[locale][occupancy].label}
           </span>
         )}
         {flag && <FlagPill className="absolute bottom-3 left-3" flag={flag} />}
@@ -121,7 +125,10 @@ export function BeachCard({
         </h3>
         <p className="text-sm text-gray-600">
           {municipality.name}
-          {distanceKm !== undefined && ` · a ${formatDistance(distanceKm)}`}
+          {distanceKm !== undefined &&
+            messages.distanceSuffix(
+              formatLocalizedDistance(distanceKm, locale),
+            )}
         </p>
         {facts && (
           <p className="mt-1 truncate text-[13px] text-gray-600">{facts}</p>

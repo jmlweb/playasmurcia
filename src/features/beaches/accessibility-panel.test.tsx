@@ -1,6 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+import { getAccessibilitySheet } from '@/lib/accessibility'
+
 import { AccessibilityPanel } from './accessibility-panel'
 
 const sheet = {
@@ -73,5 +76,42 @@ describe('AccessibilityPanel', () => {
     )
     expect(screen.getByText(/hace falta ir con acompañante/)).toBeTruthy()
     expect(screen.getByText(/1 silla anfibia,/)).toBeTruthy()
+  })
+})
+
+describe('AccessibilityPanel in English', () => {
+  it('renders the English sheet with English labels and dates', () => {
+    const english = getAccessibilitySheet('612', 'en')
+    if (!english) throw new Error('No sheet for beach 612')
+    render(
+      <LocaleProvider locale="en">
+        <AccessibilityPanel sheet={english} />
+      </LocaleProvider>,
+    )
+    expect(screen.getByRole('heading', { name: 'Accessibility' })).toBeTruthy()
+    expect(screen.getByText('FAMDIF rating (2026)')).toBeTruthy()
+    expect(
+      screen.getByText('Practicable, equipped, with assisted bathing'),
+    ).toBeTruthy()
+    expect(
+      screen.getByText(/^It can be used in a wheelchair without help or with/),
+    ).toBeTruthy()
+    expect(
+      screen.getByText(/^Season: 1 July to \d+ [A-Z][a-z]+ 2026$/),
+    ).toBeTruthy()
+    expect(
+      screen.getByText(
+        'Hours: Weekends in June and 1 July to 15 September: 11:30–19:30',
+      ),
+    ).toBeTruthy()
+    expect(screen.getByText(/2 amphibious chairs/)).toBeTruthy()
+    expect(
+      screen.getByText(/consulted on \d{1,2} [A-Z][a-z]+ \d{4}\)\./),
+    ).toBeTruthy()
+    expect(
+      screen
+        .getByRole('link', { name: 'ITREM accessibility sheet' })
+        .getAttribute('href'),
+    ).toBe(english.sourceUrl)
   })
 })

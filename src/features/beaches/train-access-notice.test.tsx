@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { TrainAccessNotice } from './train-access-notice'
 
 describe('TrainAccessNotice', () => {
@@ -39,5 +41,34 @@ describe('TrainAccessNotice', () => {
         .getByRole('link', { name: /datos abiertos \(GTFS\)/ })
         .getAttribute('href'),
     ).toBe('https://data.renfe.com/dataset/horarios-cercanias')
+  })
+})
+
+describe('TrainAccessNotice in English', () => {
+  it('writes the station, the frequency and the dates in English', () => {
+    render(
+      <LocaleProvider locale="en">
+        <TrainAccessNotice
+          trainAccess={{
+            station: 'Los Nietos Pescadería',
+            distanceMeters: 1586,
+          }}
+        />
+      </LocaleProvider>,
+    )
+    const text = screen.getByRole('note').textContent
+
+    expect(text).toContain('By train')
+    expect(text).toContain(
+      'Los Nietos Pescadería station, on Cercanías Cartagena, line 1 (Cartagena–Los Nietos), is about 1.6 km away in a straight line.',
+    )
+    expect(text).toContain('The line has 15 stations')
+    expect(text).toContain(
+      'There are 22 trains each way on weekdays, 14 on Saturdays and 13 on Sundays',
+    )
+    expect(text).toContain('from 8 December 2026 to 6 January 2027')
+    expect(
+      screen.getByRole('link', { name: /open data \(GTFS\)/ }),
+    ).toBeTruthy()
   })
 })
