@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { Navbar } from './navbar'
@@ -145,6 +151,42 @@ describe('Navbar', () => {
         name: joinedName('Nudista', '1', 'playa'),
       }),
     ).toBeTruthy()
+  })
+
+  it('closes the collections popover when one of its links is clicked', async () => {
+    renderNavbar()
+    fireEvent.click(screen.getByRole('button', { name: 'Colecciones' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Colecciones' })
+    const link = within(dialog).getByRole('link', { name: /^Mar Menor/ })
+    link.addEventListener('click', (event) => {
+      event.preventDefault()
+    })
+    fireEvent.click(link)
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Colecciones' })).toBeNull()
+    })
+  })
+
+  it('closes the guides popover when the path changes', async () => {
+    const { rerender } = renderNavbar('/')
+    fireEvent.click(screen.getByRole('button', { name: 'Guías' }))
+    await screen.findByRole('dialog', { name: 'Guías' })
+    useRouterState.mockImplementation(
+      ({
+        select,
+      }: {
+        select: (state: { location: { pathname: string } }) => unknown
+      }) => select({ location: { pathname: '/gr-92' } }),
+    )
+    rerender(
+      <>
+        <Navbar navData={navData} />
+        <div id="main-content" />
+      </>,
+    )
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Guías' })).toBeNull()
+    })
   })
 
   it('does not treat a shared prefix as the same section', () => {

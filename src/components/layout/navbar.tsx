@@ -78,6 +78,15 @@ function NavDropdown({
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const inSection = isInSection(pathname, section)
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+
+  // The popup lives in a portal and outlives the page change; closes during
+  // render (not in an effect) for back/forward navigation too
+  const [prevPathname, setPrevPathname] = useState(pathname)
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname)
+    setOpen(false)
+  }
 
   // Hangs the popup from the bar's bottom edge instead of the trigger text,
   // which sits inside the bar; a fixed offset would depend on the bar padding
@@ -96,7 +105,12 @@ function NavDropdown({
   }
 
   return (
-    <Popover.Root>
+    <Popover.Root
+      open={open}
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen)
+      }}
+    >
       <Popover.Trigger
         ref={triggerRef}
         openOnHover
@@ -125,6 +139,11 @@ function NavDropdown({
           <Popover.Popup
             aria-label={label}
             className="max-h-[var(--available-height)] w-72 overflow-y-auto overscroll-contain rounded-xl border border-white/10 bg-ocean-800 p-3 shadow-2xl"
+            onClick={(event) => {
+              // The current page's link changes no path, so close on the click
+              if (!isPlainClick(event)) return
+              if ((event.target as Element).closest('a')) setOpen(false)
+            }}
           >
             {children}
           </Popover.Popup>
