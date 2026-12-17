@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { BeachForecast } from '@/lib/forecast-days'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import {
   WeatherWidget,
   formatDayLabel,
@@ -141,5 +143,72 @@ describe('WeatherWidget', () => {
       expect(screen.getByRole('heading', { name: 'Previsión' })).toBeTruthy()
       expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull()
     })
+  })
+})
+
+describe('WeatherWidget in English', () => {
+  beforeEach(() => {
+    serverFn.mockReset()
+  })
+
+  it('names the weekdays in English, still from the Madrid day', () => {
+    expect(formatDayLabel(TUESDAY, 'en')).toBe('Tue')
+    expect(formatDayLabel(SUNDAY, 'en')).toBe('Sun')
+    expect(formatFullDayName(SATURDAY, 'en')).toBe('Saturday')
+  })
+
+  it('translates the copy, the sky and the waves', async () => {
+    serverFn.mockResolvedValue(forecast)
+    render(
+      <LocaleProvider locale="en">
+        <WeatherWidget beachCode="1" />
+      </LocaleProvider>,
+    )
+
+    expect(await screen.findByText('Today, Saturday')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Forecast' })).toBeTruthy()
+    expect(screen.getByText('Overcast')).toBeTruthy()
+    expect(
+      screen.getByText('Wind up to 12 km/h from the northwest'),
+    ).toBeTruthy()
+    expect(screen.getByText('Water 22°')).toBeTruthy()
+    expect(
+      screen.getByText(/Waves today: low, 0\.3 m from the northwest/),
+    ).toBeTruthy()
+    expect(screen.getByText('Comes straight onto the beach')).toBeTruthy()
+    expect(screen.getByText('Sun')).toBeTruthy()
+    expect(screen.getByText('Rain')).toBeTruthy()
+    expect(
+      screen.getByText('Source: AEMET and Open-Meteo · Data from 01:45'),
+    ).toBeTruthy()
+  })
+
+  it('translates the AEMET wave text', async () => {
+    serverFn.mockResolvedValue({
+      ...forecast,
+      waves: undefined,
+      days: [{ ...forecast.days[0], wavesDescription: 'Débil' }],
+    })
+    render(
+      <LocaleProvider locale="en">
+        <WeatherWidget beachCode="1" />
+      </LocaleProvider>,
+    )
+
+    expect(await screen.findByText('Waves today: slight')).toBeTruthy()
+  })
+
+  it('offers a retry in English', async () => {
+    serverFn.mockResolvedValueOnce(null)
+    render(
+      <LocaleProvider locale="en">
+        <WeatherWidget beachCode="1" />
+      </LocaleProvider>,
+    )
+
+    expect(
+      await screen.findByRole('button', { name: 'Try again' }),
+    ).toBeTruthy()
+    expect(screen.getByText('We could not load the forecast.')).toBeTruthy()
   })
 })

@@ -3,6 +3,13 @@ import type { BeachFlag } from '@/lib/beach-status-112'
 import type { CardWeather } from '@/lib/open-meteo'
 
 import { WeatherGlyph } from '@/components/ui/icons'
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { weatherMessages } from '@/i18n/messages/weather'
+import { formatCompassDirection } from '@/lib/beach-facts'
+import { FlagMessages } from '@/lib/beach-status-labels'
+import { formatCompassAbbreviation } from '@/lib/weather-text'
+
+// `label` is the Spanish copy only; components read FlagMessages for the text
 
 export const FlagBadges: Partial<
   Record<BeachFlag, { label: string; dot: string }>
@@ -32,6 +39,9 @@ export function WeatherPill({
   showWindGlyph?: boolean
   className?: string
 }) {
+  const locale = useLocale()
+  const messages = useMessages(weatherMessages).pill
+
   return (
     <span
       className={`flex items-center gap-2 rounded-full bg-white/95 px-2.5 py-0.5 text-sm font-semibold whitespace-nowrap text-gray-900 tabular-nums shadow-sm ${className}`}
@@ -49,7 +59,11 @@ export function WeatherPill({
       </span>
       {weather.windSpeed !== undefined && weather.windDirection && (
         <span
-          aria-label={`Viento ${String(weather.windSpeed)} kilómetros por hora, dirección ${weather.windDirection}`}
+          aria-label={messages.windLabel(
+            weather.windSpeed,
+            formatCompassAbbreviation(weather.windDirection, locale),
+            formatCompassDirection(weather.windDirection, locale).toLowerCase(),
+          )}
           className="flex items-center gap-1 text-xs font-medium text-gray-700"
         >
           {showWindGlyph && (
@@ -58,7 +72,8 @@ export function WeatherPill({
               type="wind"
             />
           )}
-          {weather.windSpeed} km/h {weather.windDirection}
+          {weather.windSpeed} km/h{' '}
+          {formatCompassAbbreviation(weather.windDirection, locale)}
         </span>
       )}
     </span>
@@ -72,6 +87,7 @@ export function FlagPill({
   flag: BeachFlag
   className?: string
 }) {
+  const flagLabels = useMessages(FlagMessages)
   const badge = FlagBadges[flag]
   if (!badge) return null
 
@@ -83,7 +99,7 @@ export function FlagPill({
         aria-hidden="true"
         className={`h-2.5 w-2.5 rounded-full ${badge.dot}`}
       />
-      {badge.label}
+      {flagLabels[flag]}
     </span>
   )
 }

@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 
 import type { ZoneToday } from '@/lib/zone-today'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { ZoneJumpBar, ZoneTodayStrip } from './zone-today-strip'
 
 const today: ZoneToday = {
@@ -80,5 +82,50 @@ describe('ZoneJumpBar', () => {
     const nav = screen.getByRole('navigation', { name: 'Zonas' })
     expect(nav.textContent).toContain('Calabardina2')
     expect(screen.getAllByRole('link')).toHaveLength(2)
+  })
+})
+
+describe('ZoneTodayStrip in English', () => {
+  it('translates the heading, the counts and the source line', () => {
+    render(
+      <LocaleProvider locale="en">
+        <ZoneTodayStrip expectsFlags municipalityName="Águilas" today={today} />
+      </LocaleProvider>,
+    )
+
+    expect(
+      screen.getByRole('heading', { name: 'Today in Águilas' }),
+    ).toBeTruthy()
+    expect(screen.getByText('2 beaches')).toBeTruthy()
+    expect(screen.getByText('0 of 1')).toBeTruthy()
+    expect(screen.getByRole('status').textContent).toBe(
+      'Open-Meteo · 12:15 · 112 · 2 beaches with a flag today',
+    )
+  })
+
+  it('explains the missing flags out of season', () => {
+    render(
+      <LocaleProvider locale="en">
+        <ZoneTodayStrip
+          expectsFlags={false}
+          municipalityName="Águilas"
+          today={today}
+        />
+      </LocaleProvider>,
+    )
+
+    expect(screen.getByRole('status').textContent).toContain(
+      'Flag from 112: published from June to September.',
+    )
+  })
+
+  it('labels the jump bar', () => {
+    render(
+      <LocaleProvider locale="en">
+        <ZoneJumpBar rows={today.rows} />
+      </LocaleProvider>,
+    )
+
+    expect(screen.getByRole('navigation', { name: 'Zones' })).toBeTruthy()
   })
 })

@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, INTL_LOCALE, type Locale } from '@/i18n/locale'
+
 /**
  * Sunrise and sunset from coordinates, after the NOAA solar calculator.
  * Accurate to about a minute, which is all a beach page needs.
@@ -88,8 +90,11 @@ export function getMadridDayUtcMidnight(now: number = Date.now()): number {
   return Date.UTC(year, month - 1, date)
 }
 
-export function formatMadridTime(timestamp: number): string {
-  return new Intl.DateTimeFormat('es-ES', {
+export function formatMadridTime(
+  timestamp: number,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     timeZone: 'Europe/Madrid',
     hour: '2-digit',
     minute: '2-digit',

@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { CoastToday } from '@/lib/coast-today'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { CoastTodayStrip } from './coast-today-strip'
 
 vi.mock('@tanstack/react-router', () => ({
@@ -125,5 +127,47 @@ describe('CoastTodayStrip', () => {
 
     renderStrip(offSeason)
     expect(screen.getByRole('status').textContent).toBe('Open-Meteo · 11:15')
+  })
+})
+
+describe('CoastTodayStrip in English', () => {
+  const renderEnglish = (today: CoastToday | undefined) =>
+    render(
+      <LocaleProvider locale="en">
+        <CoastTodayStrip
+          expectsFlags
+          beachCounts={beachCounts}
+          isLoading={false}
+          today={today}
+        />
+      </LocaleProvider>,
+    )
+
+  it('translates the heading, the sea name and the counts', () => {
+    renderEnglish(inSeason)
+
+    expect(
+      screen.getByRole('heading', { name: 'Today on the coast' }),
+    ).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Mediterranean/ })).toBeTruthy()
+    expect(screen.getByText('43 beaches')).toBeTruthy()
+    expect(screen.getByText('38 green')).toBeTruthy()
+    expect(screen.getByText('2 closed')).toBeTruthy()
+    expect(
+      screen.getByText(
+        'Temperature between 19 and 20 degrees, wind between 8 and 11 kilometres per hour',
+      ),
+    ).toBeTruthy()
+    expect(screen.getByRole('status').textContent).toBe(
+      'Open-Meteo · 11:15 · 112 · 11:40 · 85 beaches with data today',
+    )
+  })
+
+  it('says in English when no source answered', () => {
+    renderEnglish(undefined)
+
+    expect(screen.getByRole('status').textContent).toContain(
+      'No data for today',
+    )
   })
 })

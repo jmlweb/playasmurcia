@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { BeachFlag } from '@/lib/beach-status-112'
 import type { CardWeather } from '@/lib/open-meteo'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { BeachConditions } from './beach-conditions'
 import { useBeachWaveHeight } from './use-beach-waves'
 import { useCardFlags } from './use-card-flags'
@@ -77,5 +79,36 @@ describe('BeachConditions', () => {
     renderConditions(false)
 
     expect(useBeachWaveHeight).toHaveBeenCalledWith(code, false)
+  })
+})
+
+describe('BeachConditions in English', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('translates the wind, the waves and the flag', () => {
+    mockConditions({
+      weather: {
+        [code]: {
+          temp: 19,
+          icon: 'sunny',
+          windSpeed: 12,
+          windDirection: 'SO',
+        },
+      },
+      flags: { [code]: 'VERDE' },
+      waveHeight: 0.42,
+    })
+    render(
+      <LocaleProvider locale="en">
+        <BeachConditions hasOpenSeaWaves beachCode={code} />
+      </LocaleProvider>,
+    )
+
+    expect(screen.getByRole('list', { name: 'Conditions now' })).toBeTruthy()
+    expect(screen.getByText('Wind 12 km/h Southwest')).toBeTruthy()
+    expect(screen.getByText('Waves today 0.4 m')).toBeTruthy()
+    expect(screen.getByText('Green flag')).toBeTruthy()
   })
 })

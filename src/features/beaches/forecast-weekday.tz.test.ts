@@ -32,3 +32,13 @@ describe.runIf(isPinnedWestOfUtc)(
     })
   },
 )
+
+describe.runIf(isPinnedWestOfUtc)(
+  'forecast weekday helpers west of UTC, in English',
+  () => {
+    it('labels the Madrid calendar day, not the local one', () => {
+      expect(formatDayLabel(tuesday, 'en')).toBe('Tue')
+      expect(formatFullDayName(tuesday, 'en')).toBe('Tuesday')
+    })
+  },
+)

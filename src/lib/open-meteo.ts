@@ -8,7 +8,12 @@ const CACHE_NS = 'open-meteo'
 // WMO Weather Code mapping
 // ---------------------------------------------------------------------------
 
-const WmoDescriptions: Record<number, { description: string; icon: string }> = {
+// Spanish is the canonical form stored in the edge cache; weather-text.ts
+// translates these at display time
+export const WmoDescriptions: Record<
+  number,
+  { description: string; icon: string }
+> = {
   0: { description: 'Despejado', icon: 'sunny' },
   1: { description: 'Poco nuboso', icon: 'partly-cloudy' },
   2: { description: 'Intervalos nubosos', icon: 'partly-cloudy' },
@@ -32,8 +37,10 @@ const WmoDescriptions: Record<number, { description: string; icon: string }> = {
   99: { description: 'Tormenta fuerte con granizo', icon: 'storm' },
 }
 
+export const UNKNOWN_SKY_DESCRIPTION = 'Desconocido'
+
 function wmoToDescription(code: number): string {
-  return WmoDescriptions[code]?.description ?? 'Desconocido'
+  return WmoDescriptions[code]?.description ?? UNKNOWN_SKY_DESCRIPTION
 }
 
 function wmoToIcon(code: number): string {

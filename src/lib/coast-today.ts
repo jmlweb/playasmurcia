@@ -1,3 +1,5 @@
+import type { Messages } from '@/i18n/locale'
+
 import type { BeachFlag } from './beach-status-112'
 import type { CardWeather } from './open-meteo'
 
@@ -34,6 +36,12 @@ export const CoastSeas = [
 ] as const
 
 export type CoastSeaSlug = (typeof CoastSeas)[number]['slug']
+
+/** The `name` fields above per locale; new code reads these. */
+export const CoastSeaNameMessages: Messages<Record<CoastSeaSlug, string>> = {
+  es: { 'mar-menor': 'Mar Menor', 'mar-mediterraneo': 'Mediterráneo' },
+  en: { 'mar-menor': 'Mar Menor', 'mar-mediterraneo': 'Mediterranean' },
+}
 
 export type CoastToday = {
   seas: Partial<Record<CoastSeaSlug, SeaToday>>

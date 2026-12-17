@@ -7,12 +7,24 @@ import type {
   ForecastDay,
   ForecastWaves,
 } from '@/lib/forecast-days'
-import type { WaveExposure } from '@/lib/wave-exposure'
 
 import { WeatherIcon } from '@/components/ui/icons'
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/locale'
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { commonMessages } from '@/i18n/messages/common'
+import { weatherMessages } from '@/i18n/messages/weather'
 import { formatCompassDirection } from '@/lib/beach-facts'
-import { ForecastSourceLabel } from '@/lib/forecast-days'
-import { formatWaveHeight, getWaveLevel } from '@/lib/wave-level'
+import { ForecastSourceMessages } from '@/lib/forecast-days'
+import { WaveExposureMessages } from '@/lib/wave-exposure'
+import {
+  formatWaveHeight,
+  getWaveLevel,
+  WaveLevelMessages,
+} from '@/lib/wave-level'
+import {
+  translateSkyDescription,
+  translateWavesDescription,
+} from '@/lib/weather-text'
 
 import { parseBeachCodeInput } from './beach-code-input'
 
@@ -32,6 +44,7 @@ const fetchBeachForecastFn = createServerFn({ method: 'GET' })
 // Sky condition helpers
 // ---------------------------------------------------------------------------
 
+// Keys are Spanish: the icon is always read from the untranslated description
 const SkyIconMap: Record<string, string> = {
   // Precipitation first: AEMET sends "muy nuboso con lluvia", and the first
   // matching key wins.
@@ -63,17 +76,6 @@ function getSkyIconType(descripcion: string): WeatherIconType {
 // Day helpers
 // ---------------------------------------------------------------------------
 
-const DayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'] as const
-const FullDayNames = [
-  'domingo',
-  'lunes',
-  'martes',
-  'miércoles',
-  'jueves',
-  'viernes',
-  'sábado',
-] as const
-
 // `fecha` is UTC midnight of the Madrid calendar day (see open-meteo.ts and
 // aemet.ts). The widget renders in the visitor's browser, so the local getters
 // would shift the weekday back one day west of UTC.
@@ -81,12 +83,22 @@ export function getForecastWeekday(timestamp: number): number {
   return new Date(timestamp).getUTCDay()
 }
 
-export function formatDayLabel(timestamp: number): string {
-  return DayNames[getForecastWeekday(timestamp)]
+export function formatDayLabel(
+  timestamp: number,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
+  return weatherMessages[locale].forecast.dayNames[
+    getForecastWeekday(timestamp)
+  ]
 }
 
-export function formatFullDayName(timestamp: number): string {
-  return FullDayNames[getForecastWeekday(timestamp)]
+export function formatFullDayName(
+  timestamp: number,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
+  return weatherMessages[locale].forecast.fullDayNames[
+    getForecastWeekday(timestamp)
+  ]
 }
 
 export function isWeekend(timestamp: number): boolean {
@@ -97,11 +109,6 @@ export function isWeekend(timestamp: number): boolean {
 // Sub-components
 // ---------------------------------------------------------------------------
 
-const WaveExposureLabels: Record<WaveExposure, string> = {
-  expuesta: 'Llega de frente a la playa',
-  resguardada: 'No llega de frente a la playa',
-}
-
 function WavesLine({
   day,
   waves,
@@ -109,21 +116,32 @@ function WavesLine({
   day: ForecastDay
   waves?: ForecastWaves
 }) {
+  const locale = useLocale()
+  const messages = useMessages(weatherMessages).forecast
   const height = waves?.height
   const level =
-    day.wavesDescription?.toLowerCase() ??
-    (height != null ? getWaveLevel(height) : undefined)
+    (day.wavesDescription === undefined
+      ? undefined
+      : translateWavesDescription(
+          day.wavesDescription,
+          locale,
+        ).toLowerCase()) ??
+    (height != null
+      ? WaveLevelMessages[locale][getWaveLevel(height)]
+      : undefined)
   if (level == null) return null
 
   return (
     <p className="col-span-2 text-sm text-gray-700">
-      Oleaje hoy: {level}
-      {height != null && `, ${formatWaveHeight(height)} m`}
+      {messages.wavesToday(level)}
+      {height != null && `, ${formatWaveHeight(height, locale)} m`}
       {waves?.direction &&
-        ` del ${formatCompassDirection(waves.direction).toLowerCase()}`}
+        messages.fromDirection(
+          formatCompassDirection(waves.direction, locale).toLowerCase(),
+        )}
       {waves?.exposure && (
         <span className="block text-gray-600">
-          {WaveExposureLabels[waves.exposure]}
+          {WaveExposureMessages[locale][waves.exposure]}
         </span>
       )}
     </p>
@@ -137,6 +155,8 @@ type TodayCardProps = {
 
 // The hero already says what it is like now, so this block adds the day ahead
 function TodayCard({ day, forecast }: TodayCardProps) {
+  const locale = useLocale()
+  const messages = useMessages(weatherMessages).forecast
   const { current, waterTemp, waves } = forecast
   const iconType = day.skyIcon
     ? (day.skyIcon as WeatherIconType)
@@ -147,7 +167,7 @@ function TodayCard({ day, forecast }: TodayCardProps) {
   return (
     <div>
       <p className="text-sm font-semibold text-ocean-700">
-        Hoy, {formatFullDayName(day.fecha)}
+        {messages.today(formatFullDayName(day.fecha, locale))}
       </p>
       <div className="mt-1 flex items-center gap-4">
         <WeatherIcon className="h-12 w-12 flex-shrink-0" type={iconType} />
@@ -165,23 +185,25 @@ function TodayCard({ day, forecast }: TodayCardProps) {
           )}
           {day.skyDescription && (
             <p className="text-sm text-gray-600 first-letter:uppercase">
-              {day.skyDescription}
+              {translateSkyDescription(day.skyDescription, locale)}
             </p>
           )}
         </div>
       </div>
 
       <div className="mt-3 grid grid-cols-2 items-center gap-x-4 gap-y-1.5 border-t border-ocean-200/60 pt-3 text-sm text-gray-700 tabular-nums">
-        {current && <span>Sensación {current.apparentTemp}°</span>}
+        {current && <span>{messages.feelsLike(current.apparentTemp)}</span>}
         {windSpeed > 0 && (
           <span>
-            Viento hasta {windSpeed} km/h
+            {messages.windUpTo(windSpeed)}
             {day.windDirection &&
-              ` del ${formatCompassDirection(day.windDirection).toLowerCase()}`}
+              messages.fromDirection(
+                formatCompassDirection(day.windDirection, locale).toLowerCase(),
+              )}
           </span>
         )}
-        {waterTemp != null && <span>Agua {waterTemp}°</span>}
-        {uvIndex > 0 && <span>UV {uvIndex}</span>}
+        {waterTemp != null && <span>{messages.water(waterTemp)}</span>}
+        {uvIndex > 0 && <span>{messages.uv(uvIndex)}</span>}
         <WavesLine day={day} waves={waves} />
       </div>
     </div>
@@ -193,6 +215,8 @@ type ForecastDayCardProps = {
 }
 
 function ForecastDayCard({ day }: ForecastDayCardProps) {
+  const locale = useLocale()
+  const messages = useMessages(weatherMessages).forecast
   const iconType = day.skyIcon
     ? (day.skyIcon as WeatherIconType)
     : getSkyIconType(day.skyDescription)
@@ -204,7 +228,7 @@ function ForecastDayCard({ day }: ForecastDayCardProps) {
       <span
         className={`text-xs ${isWeekendDay ? 'font-semibold text-ocean-700' : 'font-medium text-gray-600'}`}
       >
-        {formatDayLabel(day.fecha)}
+        {formatDayLabel(day.fecha, locale)}
       </span>
       <WeatherIcon className="h-6 w-6" type={iconType} />
       {day.tMaxima !== undefined && (
@@ -225,7 +249,7 @@ function ForecastDayCard({ day }: ForecastDayCardProps) {
           >
             <path d="M12 3s7 7.6 7 12a7 7 0 0 1-14 0c0-4.4 7-12 7-12Z" />
           </svg>
-          <span className="sr-only">Lluvia </span>
+          <span className="sr-only">{messages.rain}</span>
           {rain}%
         </span>
       )}
@@ -238,10 +262,11 @@ function ForecastDayCard({ day }: ForecastDayCardProps) {
 // ---------------------------------------------------------------------------
 
 function WeatherSkeleton() {
+  const messages = useMessages(weatherMessages).forecast
   return (
     <section
       aria-busy="true"
-      aria-label="Cargando previsión meteorológica"
+      aria-label={messages.loading}
       className="rounded-2xl bg-ocean-50 p-5"
     >
       <div className="mb-4 h-5 w-36 animate-pulse rounded bg-ocean-100/60" />
@@ -272,6 +297,9 @@ type FetchState =
   | { status: 'success'; forecast: BeachForecast }
 
 export function WeatherWidget({ beachCode }: WeatherWidgetProps) {
+  const locale = useLocale()
+  const messages = useMessages(weatherMessages).forecast
+  const common = useMessages(commonMessages)
   const [state, setState] = useState<FetchState>({ status: 'idle' })
   const [attempt, setAttempt] = useState(0)
 
@@ -308,15 +336,13 @@ export function WeatherWidget({ beachCode }: WeatherWidgetProps) {
   if (state.status === 'error') {
     return (
       <section
-        aria-label="Previsión meteorológica"
+        aria-label={messages.regionLabel}
         className="rounded-2xl border border-dashed border-ocean-200 p-5"
       >
         <h2 className="mb-3 text-2xl font-normal tracking-tight text-gray-900">
-          Previsión
+          {messages.heading}
         </h2>
-        <p className="text-sm text-gray-600">
-          No hemos podido cargar la previsión.
-        </p>
+        <p className="text-sm text-gray-600">{messages.loadError}</p>
         <button
           className="mt-3 inline-flex min-h-11 items-center rounded-full border border-ocean-200 px-5 text-sm font-semibold text-ocean-600 transition-colors hover:bg-ocean-50 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:outline-none"
           type="button"
@@ -325,7 +351,7 @@ export function WeatherWidget({ beachCode }: WeatherWidgetProps) {
             setAttempt((current) => current + 1)
           }}
         >
-          Reintentar
+          {common.retry}
         </button>
       </section>
     )
@@ -339,11 +365,11 @@ export function WeatherWidget({ beachCode }: WeatherWidgetProps) {
 
   return (
     <section
-      aria-label="Previsión meteorológica"
+      aria-label={messages.regionLabel}
       className="rounded-2xl bg-ocean-50 p-5"
     >
       <h2 className="mb-4 text-2xl font-normal tracking-tight text-gray-900">
-        Previsión
+        {messages.heading}
       </h2>
 
       <TodayCard day={today} forecast={forecast} />
@@ -358,9 +384,9 @@ export function WeatherWidget({ beachCode }: WeatherWidgetProps) {
 
       <footer className="mt-3">
         <p className="text-[13px] text-gray-600">
-          Fuente: {ForecastSourceLabel[forecast.source]}
+          {messages.source(ForecastSourceMessages[locale][forecast.source])}
           {forecast.observedAt &&
-            ` · Datos de las ${forecast.observedAt.slice(11, 16)}`}
+            messages.observedAt(forecast.observedAt.slice(11, 16))}
         </p>
       </footer>
     </section>

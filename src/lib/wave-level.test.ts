@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatWaveHeight, getWaveLevel } from './wave-level'
+import { formatWaveHeight, getWaveLevel, WaveLevelMessages } from './wave-level'
 
 describe('getWaveLevel', () => {
   it('returns bajo below 0.5 m', () => {
@@ -24,5 +24,19 @@ describe('formatWaveHeight', () => {
     expect(formatWaveHeight(0.42)).toBe('0,4')
     expect(formatWaveHeight(1)).toBe('1,0')
     expect(formatWaveHeight(1.25)).toBe('1,3')
+  })
+})
+
+describe('wave text in English', () => {
+  it('keeps the decimal point', () => {
+    expect(formatWaveHeight(0.42, 'en')).toBe('0.4')
+    expect(formatWaveHeight(1, 'en')).toBe('1.0')
+  })
+
+  it('has a label for every level in both languages', () => {
+    expect(WaveLevelMessages.es[getWaveLevel(0.2)]).toBe('bajo')
+    expect(WaveLevelMessages.en[getWaveLevel(0.2)]).toBe('low')
+    expect(WaveLevelMessages.en[getWaveLevel(1)]).toBe('moderate')
+    expect(WaveLevelMessages.en[getWaveLevel(2)]).toBe('high')
   })
 })

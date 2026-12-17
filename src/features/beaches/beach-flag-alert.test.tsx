@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 
 import type { BeachStatus112 } from '@/lib/beach-status-112'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { BeachFlagAlert } from './beach-flag-alert'
 
 const data: BeachStatus112 = {
@@ -57,5 +59,26 @@ describe('BeachFlagAlert', () => {
       />,
     )
     expect(container.firstChild).toBeNull()
+  })
+})
+
+describe('BeachFlagAlert in English', () => {
+  it('announces a red flag with its source and alternatives', () => {
+    render(
+      <LocaleProvider locale="en">
+        <BeachFlagAlert hasNearbyBeaches state={{ status: 'success', data }} />
+      </LocaleProvider>,
+    )
+
+    const alert = screen.getByRole('alert').textContent
+    expect(alert).toContain('Red flag: no swimming')
+    expect(alert).toContain(
+      'Rough sea. Updated: 15/08/2026 at 10:00. Source: 112 Región de Murcia.',
+    )
+    expect(
+      screen
+        .getByRole('link', { name: 'See nearby beaches' })
+        .getAttribute('href'),
+    ).toBe('#playas-cercanas')
   })
 })

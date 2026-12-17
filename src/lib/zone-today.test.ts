@@ -96,3 +96,16 @@ describe('buildZoneToday', () => {
     expect(today.flaggedCount).toBe(0)
   })
 })
+
+describe('buildZoneToday in English', () => {
+  it('names the beaches without a zone in English', () => {
+    const today = buildZoneToday({ groups, weather: {}, flags: {} }, 'en')
+
+    expect(today.rows.map(({ name }) => name)).toEqual([
+      'Calabardina',
+      'Other beaches',
+    ])
+    // The anchor is an id shared with the section headings, not copy
+    expect(today.rows[1].anchorId).toBe('zona-otras')
+  })
+})

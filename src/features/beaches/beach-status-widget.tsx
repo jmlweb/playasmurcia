@@ -1,9 +1,11 @@
 import type { BeachFlag } from '@/lib/beach-status-112'
 
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { statusMessages } from '@/i18n/messages/status'
 import {
-  FlagLabels,
-  OFF_SEASON_FLAG_NOTE,
-  SeaStateLabels,
+  FlagMessages,
+  OffSeasonFlagNoteMessages,
+  SeaStateMessages,
   STATUS_SOURCE_URL,
 } from '@/lib/beach-status-labels'
 
@@ -14,6 +16,7 @@ type FlagCircleProps = {
 }
 
 function FlagCircle({ flag }: FlagCircleProps) {
+  const flagLabels = useMessages(FlagMessages)
   const colorMap: Record<BeachFlag, string> = {
     VERDE: 'bg-emerald-500',
     AMARILLA: 'bg-yellow-400',
@@ -23,7 +26,7 @@ function FlagCircle({ flag }: FlagCircleProps) {
   }
   return (
     <span
-      aria-label={FlagLabels[flag]}
+      aria-label={flagLabels[flag]}
       className={`inline-block h-5 w-5 flex-shrink-0 rounded-full ${colorMap[flag]}`}
       role="img"
     />
@@ -31,10 +34,11 @@ function FlagCircle({ flag }: FlagCircleProps) {
 }
 
 function BeachStatusSkeleton() {
+  const messages = useMessages(statusMessages)
   return (
     <section
       aria-busy="true"
-      aria-label="Cargando estado de la playa"
+      aria-label={messages.widget.loading}
       className="rounded-2xl bg-ocean-50 p-5"
     >
       <div className="mb-4 h-5 w-40 animate-pulse rounded bg-ocean-200/60" />
@@ -55,6 +59,9 @@ type BeachStatusWidgetProps = {
 }
 
 export function BeachStatusWidget({ state }: BeachStatusWidgetProps) {
+  const locale = useLocale()
+  const messages = useMessages(statusMessages)
+
   if (state.status === 'idle' || state.status === 'loading') {
     return <BeachStatusSkeleton />
   }
@@ -65,14 +72,16 @@ export function BeachStatusWidget({ state }: BeachStatusWidgetProps) {
   // A line, not a card: otherwise nobody learns flags are seasonal, and an empty
   // card would take room from the forecast for most of the year.
   if (isOffSeason) {
-    return <p className="text-sm text-gray-600">{OFF_SEASON_FLAG_NOTE}</p>
+    return (
+      <p className="text-sm text-gray-600">
+        {OffSeasonFlagNoteMessages[locale]}
+      </p>
+    )
   }
 
   if (state.status === 'notfound') {
     return (
-      <p className="text-sm text-gray-600">
-        El 112 no publica bandera para esta playa.
-      </p>
+      <p className="text-sm text-gray-600">{messages.widget.notPublished}</p>
     )
   }
 
@@ -80,16 +89,16 @@ export function BeachStatusWidget({ state }: BeachStatusWidgetProps) {
   if (state.status === 'error') {
     return (
       <p className="text-sm text-gray-700">
-        No hemos podido consultar la bandera. Compruébala en{' '}
+        {messages.widget.errorBeforeLink}
         <a
           className="rounded font-medium text-ocean-700 underline underline-offset-2 hover:text-ocean-800 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:outline-none"
           href={STATUS_SOURCE_URL}
           rel="noopener noreferrer"
           target="_blank"
         >
-          112 Región de Murcia
+          {messages.sourceName}
         </a>
-        .
+        {messages.widget.errorAfterLink}
       </p>
     )
   }
@@ -98,11 +107,11 @@ export function BeachStatusWidget({ state }: BeachStatusWidgetProps) {
 
   return (
     <section
-      aria-label="Estado de bandera de playa"
+      aria-label={messages.widget.regionLabel}
       className="rounded-2xl bg-ocean-50 p-5"
     >
       <h2 className="mb-4 text-2xl font-normal tracking-tight text-gray-900">
-        Estado de la playa
+        {messages.widget.heading}
       </h2>
 
       <div className="space-y-3">
@@ -110,7 +119,7 @@ export function BeachStatusWidget({ state }: BeachStatusWidgetProps) {
         <div className="flex items-center gap-2.5">
           <FlagCircle flag={data.flag} />
           <span className="text-sm font-medium text-gray-800">
-            {FlagLabels[data.flag]}
+            {FlagMessages[locale][data.flag]}
           </span>
         </div>
 
@@ -138,17 +147,17 @@ export function BeachStatusWidget({ state }: BeachStatusWidgetProps) {
             />
           </svg>
           <span className="text-sm text-gray-700">
-            {SeaStateLabels[data.seaState]}
+            {SeaStateMessages[locale][data.seaState]}
           </span>
         </div>
 
         {/* Last updated */}
         <p className="text-xs text-gray-600">
-          Actualizado: {data.date} a las {data.time}
+          {messages.updated(data.date, data.time)}
         </p>
       </div>
 
-      <p className="mt-3 text-xs text-gray-600">Fuente: 112 Región de Murcia</p>
+      <p className="mt-3 text-xs text-gray-600">{messages.source}</p>
     </section>
   )
 }

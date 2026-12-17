@@ -11,30 +11,32 @@ import type {
 
 import { WeatherGlyph } from '@/components/ui/icons'
 import { FlagBadges, validWeatherIcons } from '@/features/beaches/card-pills'
-import { CoastSeas, formatRange } from '@/lib/coast-today'
+import { useMessages } from '@/i18n/locale-context'
+import { weatherMessages } from '@/i18n/messages/weather'
+import { CoastSeaNameMessages, CoastSeas, formatRange } from '@/lib/coast-today'
 
-const FlagLabels: Record<CountedFlag, [string, string]> = {
-  VERDE: ['verde', 'verdes'],
-  AMARILLA: ['amarilla', 'amarillas'],
-  ROJA: ['roja', 'rojas'],
-  'PLAYA CERRADA': ['cerrada', 'cerradas'],
-}
+type TodayMessages = (typeof weatherMessages)['es']['today']
 
-const flagOrder = Object.keys(FlagLabels) as CountedFlag[]
-
-const rangeInWords = (min: number, max: number): string =>
-  min === max ? String(min) : `entre ${String(min)} y ${String(max)}`
+const flagOrder: readonly CountedFlag[] = [
+  'VERDE',
+  'AMARILLA',
+  'ROJA',
+  'PLAYA CERRADA',
+]
 
 export function WeatherLine({ weather }: { weather: SeaWeather }) {
+  const messages = useMessages(weatherMessages).today
   const { temp, wind, icon } = weather
+  const rangeInWords = (min: number, max: number): string =>
+    min === max ? String(min) : messages.rangeInWords(min, max)
   const windWords = wind
-    ? `, viento ${rangeInWords(wind.min, wind.max)} kilómetros por hora`
+    ? messages.windInWords(rangeInWords(wind.min, wind.max))
     : ''
 
   return (
     <span className="flex min-h-6 flex-wrap items-center gap-x-3 gap-y-0.5 text-sm font-semibold text-gray-900 tabular-nums">
       <span className="sr-only">
-        {`Temperatura ${rangeInWords(temp.min, temp.max)} grados${windWords}`}
+        {`${messages.temperatureInWords(rangeInWords(temp.min, temp.max))}${windWords}`}
       </span>
       <span
         aria-hidden="true"
@@ -65,6 +67,7 @@ export function WeatherLine({ weather }: { weather: SeaWeather }) {
 }
 
 export function FlagLine({ flags }: { flags: FlagCounts }) {
+  const flagCounts = useMessages(weatherMessages).today.flagCounts
   const shown = flagOrder.flatMap((flag) => {
     const count = flags[flag]
     return count ? [{ flag, count }] : []
@@ -78,14 +81,17 @@ export function FlagLine({ flags }: { flags: FlagCounts }) {
             aria-hidden="true"
             className={`h-2.5 w-2.5 rounded-full ${FlagBadges[flag]?.dot ?? ''}`}
           />
-          {count} {FlagLabels[flag][count === 1 ? 0 : 1]}
+          {count} {flagCounts[flag][count === 1 ? 0 : 1]}
         </span>
       ))}
     </span>
   )
 }
 
-const sourceLine = (today: CoastToday | undefined): string | undefined => {
+const sourceLine = (
+  today: CoastToday | undefined,
+  messages: TodayMessages,
+): string | undefined => {
   const seas = Object.values(today?.seas ?? {})
   const flagged = seas
     .flatMap(({ flags }) => Object.values(flags ?? {}))
@@ -98,7 +104,7 @@ const sourceLine = (today: CoastToday | undefined): string | undefined => {
       ? [
           '112',
           ...(today?.flagsTime ? [today.flagsTime] : []),
-          `${String(flagged)} playas con dato hoy`,
+          messages.beachesWithData(flagged),
         ]
       : []),
   ]
@@ -123,7 +129,9 @@ export function CoastTodayStrip({
   className,
   onActiveSeaChange,
 }: CoastTodayStripProps) {
-  const sources = sourceLine(today)
+  const messages = useMessages(weatherMessages).today
+  const seaNames = useMessages(CoastSeaNameMessages)
+  const sources = sourceLine(today, messages)
   // Neither Open-Meteo nor 112 answered: say so instead of inventing conditions
   const isUnavailable = !isLoading && sources === undefined
 
@@ -137,10 +145,10 @@ export function CoastTodayStrip({
         className="font-sans text-xs font-semibold tracking-wider text-gray-600 uppercase"
         id="coast-today-heading"
       >
-        Hoy en la costa
+        {messages.coastHeading}
       </h3>
       <ul className="mt-2 grid border-b border-gray-200 sm:grid-cols-2 sm:gap-x-8">
-        {CoastSeas.map(({ slug, name }) => {
+        {CoastSeas.map(({ slug }) => {
           const sea = today?.seas[slug]
           return (
             <li key={slug} className="border-t border-gray-200">
@@ -156,10 +164,10 @@ export function CoastTodayStrip({
                 <span className="block min-w-0">
                   <span className="flex flex-wrap items-baseline gap-x-2">
                     <span className="text-base font-semibold text-gray-900 transition-colors duration-150 group-hover:text-ocean-600">
-                      {name}
+                      {seaNames[slug]}
                     </span>
                     <span className="text-[13px] text-gray-600 tabular-nums">
-                      {beachCounts[slug]} playas
+                      {messages.beaches(beachCounts[slug])}
                     </span>
                   </span>
                   {sea?.weather && <WeatherLine weather={sea.weather} />}
@@ -194,9 +202,7 @@ export function CoastTodayStrip({
         className="mt-2 min-h-5 text-[13px] text-gray-600 tabular-nums"
         role="status"
       >
-        {isUnavailable
-          ? 'Sin datos de hoy: el tiempo y las banderas no están disponibles ahora mismo. Cada mar enlaza a sus playas.'
-          : sources}
+        {isUnavailable ? messages.unavailable : sources}
       </p>
     </section>
   )
