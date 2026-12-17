@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 
 import { PageHero } from '@/components/layout/page-hero'
+import { StageBeachRow } from '@/features/gr92/stage-beach-row'
 import { StageRoute } from '@/features/gr92/stage-route'
 import { Band } from '@/features/planning/band'
 import { Disclosure } from '@/features/planning/disclosure'
@@ -19,11 +20,13 @@ import {
 import { pictureUrl } from '@/lib/images'
 
 const fetchGr92Beaches = createServerFn({ method: 'GET' }).handler(async () => {
-  const { beachToSlug, getAllBeaches } =
+  const { beachToSlug, getAllBeaches, getMunicipalityMap } =
     await import('@/lib/db-data/beach-queries')
-  const byCode = new Map(
-    (await getAllBeaches()).map((beach) => [beach.code, beach]),
-  )
+  const [allBeaches, municipalityMap] = await Promise.all([
+    getAllBeaches(),
+    getMunicipalityMap(),
+  ])
+  const byCode = new Map(allBeaches.map((beach) => [beach.code, beach]))
   // Trail order; a beach missing from the DB drops out instead of breaking the page
   return gr92BeachCodes.flatMap((code) => {
     const beach = byCode.get(code)
@@ -34,6 +37,8 @@ const fetchGr92Beaches = createServerFn({ method: 'GET' }).handler(async () => {
             name: beach.name,
             slug: beachToSlug(beach),
             stage: gr92BeachStage[code],
+            municipality: municipalityMap.get(beach.municipality)?.name ?? '',
+            picture: beach.pictures?.[0],
           },
         ]
       : []
@@ -124,6 +129,15 @@ function Gr92Page() {
       </Band>
 
       <Band labelledBy="siguiente-gr92" title="Las playas del camino">
+        {beaches.length > 0 && (
+          <ul className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {beaches.map((beach) => (
+              <li key={beach.code}>
+                <StageBeachRow {...beach} />
+              </li>
+            ))}
+          </ul>
+        )}
         <Link className={pillLinkClass} to="/explorar">
           Ver todas las playas
         </Link>

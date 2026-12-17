@@ -61,7 +61,7 @@ playasmurcia/
 │   │   ├── explorer/       # Explorer-only UI (active filter chips, empty-results suggestions, map, geolocation)
 │   │   ├── listing/        # Shared list/explorer (pagination, filters, chip filter bar, results summary, search, zone sections)
 │   │   ├── municipalities/ # Reusable municipality card (photo, meta line, CTA)
-│   │   ├── gr92/           # GR-92 page: stage strip drawn to scale and per-stage entries
+│   │   ├── gr92/           # GR-92 page: stage strip drawn to scale, per-stage entries and stage beach rows
 │   │   ├── planning/       # Guide pages as slide bands: band, disclosure, figure row, year chart, month table, season summary, need filter, stay-base band
 │   │   └── webmcp/         # WebMCP tools for in-browser agents (server fns + hook)
 │   ├── lib/

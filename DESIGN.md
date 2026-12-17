@@ -356,7 +356,7 @@ Four small bar charts sharing one month axis: air maximum, sea temperature, rain
 
 ### Stage Route
 
-The GR-92 as a pill strip with one segment per stage, sized by its kilometres. Difficulty is teal depth, `ocean-200`, `ocean-500` and `ocean-800`, always with a text legend and never traffic-light hues. Below it, one entry per stage under a hairline: length in Title weight, duration, start, points in between and end, with the locality in Slate Ink.
+The GR-92 as a pill strip with one segment per stage, sized by its kilometres. Difficulty is teal depth, `ocean-200`, `ocean-500` and `ocean-800`, always with a text legend and never traffic-light hues. Below it, one entry per stage under a hairline: length in Title weight, duration, start, points in between and end, with the locality in Slate Ink. The page closes on the band "Las playas del camino", which lists the beaches at the stage points as compact rows (thumbnail, name, stage and town; one column on phones, two from `sm`, three from `lg`), then the link to all beaches and the "Fuente y avisos" disclosure.
 
 ### Stay Base Band
 
