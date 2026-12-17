@@ -303,6 +303,16 @@ Every municipality list (home, `/municipios`, header and footer navigation) is a
 - Markdown: bold 1-2 phrases per text, only the fact that sets the beach apart. Put a practical tip in a final `**Consejo:**` paragraph, only when the data supports one; don't invent tips to fill the slot. Meta tags and JSON-LD use the stripped plain text (`stripDescriptionMarkdown` in `src/lib/description-markdown.ts`)
 - Avoid AI clichés: "te espera", "disfruta", "ideal para", "rincón", "paraíso", "joya", "remanso", "aguas cristalinas", closing with "en la Región de Murcia", and listing what a beach lacks unless it matters to the visitor
 
+### English Copy
+
+Every Spanish text with an English version must be kept in step with it: after editing a beach `description` or `access` (or any other translated field), update its entry in `data/translations/en/`, then run `pnpm check:translations --write-hashes`. The tests fail until you do.
+
+- Translate the meaning faithfully: no added or dropped facts, every number, distance, road and time kept. Decimal commas become points (`2,9 km` → `2.9 km`) and thousands dots become commas (`1.850 metros` → `1,850 metres`)
+- British spelling, plain guidebook prose addressed to the visitor as "you". The cliché list above applies in English too ("awaits you", "paradise", "gem", "crystal-clear", "ideal for", "enjoy")
+- Keep the markdown structure: same paragraphs, list items, links and `**bold**` spans. `**Consejo:**` becomes `**Tip:**`; list labels become `**On foot:**`, `**By boat:**`, `**Parking:**`, `**Via the AP-7:**`, `**From X:**`
+- Place names stay in Spanish with their accents: beach names (`Playa de…`, `Cala…`), towns, districts, parks, roads, "Mar Menor", "Costa Cálida"
+- Fixed vocabulary: bolos → cobbles; grava → gravel; chiringuito → beach bar; socorrista → lifeguard; paseo marítimo → promenade; cala → cove; escarpines → water shoes; hamacas → sunloungers; sombrillas → parasols; lavapiés → foot shower; autopista → motorway; autovía → dual carriageway; vía rápida → expressway; urbanización → housing estate; pedanía → district
+
 ### Access vs Description Separation
 
 The `access` field ("Cómo llegar") contains only directions:

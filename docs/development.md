@@ -38,6 +38,8 @@ pnpm test          # Run tests (also runs test:tz)
 pnpm test:tz       # Forecast weekday test under TZ=America/New_York
 pnpm test:watch    # Run tests in watch mode
 pnpm test:coverage # Run tests with coverage report
+pnpm check:translations                  # List English copy that is missing or older than its Spanish source
+pnpm check:translations --write-hashes   # Mark the current English copy as up to date (after translating)
 pnpm score:picture-quality                  # Set beaches.json pictureQualityScore from public/pictures
 pnpm run score:picture-quality -- --dry-run # Preview counts without writing JSON
 pnpm run score:picture-quality -- --json-out /tmp/picture-quality-report.json
@@ -173,7 +175,8 @@ pnpm tsx scripts/script-name.ts
 | `add-certifications.js`          | Update Blue Flag, Q Quality, Ecoplayas and their season years (see below)                         | Annual (spring)                                       |
 | `add-lifeguard-info.js`          | Update COPLA lifeguard data                                                                       | Seasonal (summer)                                     |
 | `validate-beaches.js`            | Validate all beach data                                                                           | Every CI run (enforced); locally after JSON edits     |
-| `generate-sitemap.ts`            | Generate `public/sitemap.xml` from database                                                       | Every build (automatic)                               |
+| `generate-sitemap.ts`            | Generate `public/sitemap.xml` from database, with both language URLs of each page and their `hreflang` alternates | Every build (automatic)                               |
+| `check-translations.ts`          | Compare `data/translations/en/` with the Spanish sources (`translation-sources.ts` is its registry); `--write-hashes` stamps entries as current. No env vars | After every edit to Spanish copy that has an English version; `pnpm test` runs the same check |
 | `score-beach-picture-quality.ts` | Set `pictureQualityScore` in `beaches.json` from image dimensions                                 | After adding or replacing files in `public/pictures/` |
 | `prune-small-beach-pictures.ts`  | Remove `pictures` entries with missing/unreadable or short side under 600px; optional file delete | After auditing thumbnails; then re-score + migrate    |
 | `fix-orthography.js`             | Proofread Markdown with local Ollama (`/api/chat`); default scope `docs/**/*.md`                  | Ad hoc (review diffs before `--write`)                |

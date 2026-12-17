@@ -41,7 +41,7 @@ Data is aggregated from multiple official sources:
 - **Region of Murcia Open Data**: https://datosabiertos.regiondemurcia.es
 - **AEMET (Weather Agency)**: https://www.aemet.es - Beach predictions API
 - **112 Region of Murcia**: https://www.112rmurcia.es - Emergency/safety info
-- **Descriptions**: Hand-edited Spanish copy (Oct 2026 rewrite), grounded in the beach's own data fields. EN/FR/DE `translations` are older Gemma output, not shown on the site
+- **Descriptions**: Hand-edited Spanish copy (Oct 2026 rewrite), grounded in the beach's own data fields. The EN/FR/DE `translations` field inside `beaches.json` is older Gemma output, not shown on the site; the English site reads `data/translations/en/` (see [English translations](#english-translations))
 - **Access**: Hand-edited Spanish copy (Oct 2026 rewrite), rebuilt from the official texts of the first import
 - **Zones**: Locality line of the ITREM beach pages (Instituto de Turismo de la Región de Murcia), `https://itrem.carm.es/es/playa/<slug>-<code>/`, curated by hand in `zones.json`. See [Zones](#zones)
 
@@ -366,6 +366,31 @@ A zone is the place visitors use to think about the coast: a locality (Lo Pagán
 - Every beach has a zone or an entry in `unresolved`. The 60 beaches without a usable label (no page, no label, or a municipality-only label) were reviewed by hand against name, description, neighbours and coordinates.
 
 `scripts/assign-zones.ts` writes `zone` into `beaches.json` (`unresolved` first, then `manual`, then the label). It fails on an ITREM label that `itremLabels` does not list.
+
+## English translations
+
+Spanish is the source language of every data file. English copy lives in `data/translations/en/`, one file per translated source file, keyed by the id of the source record:
+
+```typescript
+// data/translations/en/beaches.json
+type BeachTranslations = Record<
+  string, // beach `code`
+  {
+    sourceHash: string // Hash of the Spanish texts this entry was translated from
+    description: string // Same markdown structure as the Spanish text; tip paragraph starts with **Tip:**
+    access: string
+  }
+>
+```
+
+Other files follow the same shape, `{ [id]: { sourceHash, ...translated fields } }`, with only the fields that hold prose. `scripts/translation-sources.ts` lists every translation file and which Spanish fields each entry is translated from.
+
+Rules:
+
+- `sourceHash` is written by `pnpm check:translations --write-hashes`, never by hand. It is the first 12 hex characters of the SHA-256 of the entry's Spanish source texts.
+- `pnpm test` fails (`src/lib/translations.test.ts`) when a source record has no English entry (`missing`), when its Spanish text changed after the translation (`outdated`), or when an English entry has no source record (`orphan`). Beach texts must also keep the same number of bold spans, paragraphs, list items and links as the Spanish.
+- Beach names, municipality and zone names, and other place names are not translated. Catalog names (tags, services, activities, seas) and the closed set of `soilType` values are translated in `src/i18n/messages/catalog.ts`, checked against the data by `src/lib/db-data/localize.test.ts`.
+- Translation files are not migrated to the database. They are bundled with the Worker, so a translation edit ships with the next deploy.
 
 ## Database Schema
 

@@ -5,7 +5,7 @@ alwaysApply: true
 
 # PlayasMurcia — agent and contributor rules
 
-This file is the single source of truth for how humans and AI coding agents should work in this repository. **Contributor-facing documentation** — everything under `docs/`, everything under `.backlog/` (tasks, learnings, reports) — is in **English**. Public URLs and much of the UI copy are **Spanish**; follow existing patterns when adding user-facing text.
+This file is the single source of truth for how humans and AI coding agents should work in this repository. **Contributor-facing documentation** — everything under `docs/`, everything under `.backlog/` (tasks, learnings, reports) — is in **English**. The site is published in **Spanish** (default, unprefixed URLs) and **English** (under `/en`); route paths are declared in Spanish. Follow existing patterns when adding user-facing text, and add it in both languages.
 
 ## Spelling and orthography (all languages)
 
@@ -155,6 +155,7 @@ Retained scripts must be documented in `docs/development.md` with purpose, when 
 ## Data editing
 
 - Do not hand-edit generated fields; use the appropriate script. `description` and `access` are hand-edited copy (guidelines in `docs/business-rules.md`).
+- **English copy**: the site is published in Spanish and English. After editing Spanish text that has an English version (`data/translations/en/`, see `docs/data-schema.md`), update the English entry and run `pnpm check:translations --write-hashes`; `pnpm test` fails otherwise. New interface text goes in `src/i18n/messages/` in both languages (see _Internationalization_ in `docs/architecture.md`).
 - Validation rules: [docs/data-schema.md](./docs/data-schema.md).
 
 ## Pre-completion checklist
@@ -170,4 +171,5 @@ Before marking any task as done, verify each applies and update accordingly:
 - [ ] New routes/pages? → update `docs/architecture.md` (routing)
 - [ ] New commands? → update `docs/development.md`
 - [ ] Report / UI review layout changed? → update this file — [Reports, UI reviews, and audits](#reports-ui-reviews-and-audits-mandatory-for-agents)
+- [ ] Spanish copy with an English version changed, or new interface text? → update `data/translations/en/` or `src/i18n/messages/` in both languages
 - [ ] User-facing copy or editorial JSON text changed? → verify diacritics and spelling per [Spelling and orthography](#spelling-and-orthography-all-languages)
