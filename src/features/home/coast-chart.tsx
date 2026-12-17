@@ -4,7 +4,10 @@ import { type CSSProperties, useMemo, useState } from 'react'
 import type { CoastChartData } from '@/lib/coast-chart'
 import type { CountedFlag } from '@/lib/coast-today'
 
-import { FlagBadges } from '@/features/beaches/card-pills'
+import { useLocale } from '@/i18n/locale-context'
+import { commonMessages } from '@/i18n/messages/common'
+import { homeMessages } from '@/i18n/messages/home'
+import { FlagMessages } from '@/lib/beach-status-labels'
 
 type CoastChartProps = {
   chart: CoastChartData
@@ -71,6 +74,8 @@ export function CoastChart({
   onActiveMunicipalityChange,
 }: CoastChartProps) {
   const navigate = useNavigate()
+  const locale = useLocale()
+  const messages = homeMessages[locale].chart
   const [hoveredBeach, setHoveredBeach] = useState<string>()
   const { width, height } = chart
   const left = (x: number) => `${(x / width) * 100}%`
@@ -102,11 +107,8 @@ export function CoastChart({
       style={{ aspectRatio: `${width} / ${height}` }}
     >
       <figcaption className="sr-only">
-        Carta de la costa de la Región de Murcia con la posición de sus{' '}
-        {chart.beaches.length} playas y los municipios a los que pertenecen.
-        {beachFlags
-          ? ' Cada playa lleva el color de su bandera de hoy; el recuento por mar está en «Hoy en la costa».'
-          : ''}
+        {messages.caption(chart.beaches.length)}
+        {beachFlags ? messages.flagsNote : ''}
       </figcaption>
       <svg
         aria-hidden="true"
@@ -264,7 +266,7 @@ export function CoastChart({
           >
             {label.name}{' '}
             <span className="text-[11px] font-normal text-gray-600 tabular-nums max-sm:hidden">
-              {label.beachCount} {label.beachCount === 1 ? 'playa' : 'playas'}
+              {commonMessages[locale].beachCount(label.beachCount)}
             </span>
           </Link>
         )
@@ -280,7 +282,7 @@ export function CoastChart({
           }}
         >
           {hovered.name}
-          {hoveredFlag ? ` · ${FlagBadges[hoveredFlag]?.label ?? ''}` : ''}
+          {hoveredFlag ? ` · ${FlagMessages[locale][hoveredFlag]}` : ''}
         </span>
       ) : null}
     </figure>

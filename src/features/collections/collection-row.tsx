@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router'
 
 import { ResponsiveImage } from '@/components/ui/responsive-image'
+import { useMessages } from '@/i18n/locale-context'
+import { commonMessages } from '@/i18n/messages/common'
 import { parseImageFilename } from '@/lib/images'
 
 type CollectionRowProps = {
@@ -21,6 +23,7 @@ export function CollectionRow({
   coverPicture,
 }: CollectionRowProps) {
   const { baseName, ext } = parseImageFilename(coverPicture ?? '')
+  const { beachCount: formatBeachCount } = useMessages(commonMessages)
 
   return (
     <Link
@@ -43,9 +46,7 @@ export function CollectionRow({
         <h3 className="font-sans text-lg leading-snug font-semibold text-gray-900 transition-colors group-hover:text-ocean-600">
           {title}
         </h3>
-        <p className="text-sm text-gray-600">
-          {beachCount} {beachCount === 1 ? 'playa' : 'playas'}
-        </p>
+        <p className="text-sm text-gray-600">{formatBeachCount(beachCount)}</p>
       </div>
       <svg
         aria-hidden="true"

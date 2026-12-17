@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from 'vitest'
 import type { BeachFlag } from '@/lib/beach-status-112'
 import type { Beach, Municipality } from '@/types/beach'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { FeaturedBeachCard } from './featured-beach-card'
 
 vi.mock('@tanstack/react-router', () => ({
@@ -92,5 +94,20 @@ describe('FeaturedBeachCard', () => {
 
     expect(container.textContent).not.toContain('undefined')
     expect(container.textContent).not.toContain(' · ')
+  })
+
+  it('labels the card in English', () => {
+    render(
+      <LocaleProvider locale="en">
+        <FeaturedBeachCard
+          beach={beach}
+          municipality={municipality}
+          slug="playa-de-el-rincon"
+        />
+      </LocaleProvider>,
+    )
+
+    expect(screen.getByText('Must-see')).toBeTruthy()
+    expect(screen.queryByText('Imprescindible')).toBeNull()
   })
 })

@@ -2,10 +2,15 @@ import { describe, expect, it } from 'vitest'
 
 import municipalities from '../../data/municipalities.json'
 import {
+  factSources,
+  fiestaLevelMessages,
   formatEurPerM2,
   formatEuros,
+  formatFactDate,
+  formatFactPeriod,
   formatPercent,
   formatPopulation,
+  getFactSources,
   getMunicipalityFacts,
   summerHealthPeriod,
 } from './municipality-facts'
@@ -115,5 +120,115 @@ describe('fiestas', () => {
 
   it('lists none for Mazarrón', () => {
     expect(getMunicipalityFacts('30026').fiestas).toEqual([])
+  })
+})
+
+describe('English formatters', () => {
+  it('groups thousands with a comma and uses a decimal point', () => {
+    expect(formatPopulation(20408, 'en')).toBe('20,408')
+    expect(formatEurPerM2(1952.8, 'en')).toBe('€1,952.8/m²')
+    expect(formatEuros(13902, 'en')).toBe('€13,902')
+    expect(formatPercent(2.27, 'en')).toBe('2.27%')
+  })
+
+  it('writes dates and periods in English', () => {
+    expect(formatFactDate('2026-10-18', 'en')).toBe('18 October 2026')
+    expect(
+      summerHealthPeriod({ from: '2026-06-26', until: '2026-10-18' }, 'en'),
+    ).toBe('From 26 June 2026 to 18 October 2026')
+    expect(summerHealthPeriod({ until: '2026-09-01' }, 'en')).toBe(
+      'Until 1 September 2026',
+    )
+    expect(summerHealthPeriod({ from: '2026-06-26' }, 'en')).toBe(
+      'From 26 June 2026',
+    )
+    expect(summerHealthPeriod({}, 'en')).toBeUndefined()
+  })
+})
+
+describe('formatFactPeriod', () => {
+  it('leaves the Spanish text untouched', () => {
+    expect(formatFactPeriod('2.º trimestre de 2026')).toBe(
+      '2.º trimestre de 2026',
+    )
+    expect(formatFactPeriod('mayo de 2026', 'es')).toBe('mayo de 2026')
+  })
+
+  it('rewrites quarters and months in English', () => {
+    expect(formatFactPeriod('2.º trimestre de 2026', 'en')).toBe('Q2 2026')
+    expect(formatFactPeriod('mayo de 2026', 'en')).toBe('May 2026')
+    expect(formatFactPeriod('septiembre de 2026', 'en')).toBe('September 2026')
+  })
+
+  it('returns text in an unknown shape unchanged', () => {
+    expect(formatFactPeriod('verano de 2026', 'en')).toBe('verano de 2026')
+  })
+})
+
+describe('English facts', () => {
+  it('keeps every figure and translates the periods', () => {
+    municipalities.forEach(({ id }) => {
+      const spanish = getMunicipalityFacts(id)
+      const english = getMunicipalityFacts(id, 'en')
+      expect(english.population).toEqual(spanish.population)
+      expect(english.income).toEqual(spanish.income)
+      expect(english.touristOffices).toEqual(spanish.touristOffices)
+      expect(english.fiestas).toEqual(spanish.fiestas)
+      expect(english.touristHousing?.period).toBe('May 2026')
+      expect(english.touristHousing?.homes).toBe(spanish.touristHousing?.homes)
+      expect(english.appraisedValue?.eurPerM2).toBe(
+        spanish.appraisedValue?.eurPerM2,
+      )
+      if (english.appraisedValue) {
+        expect(english.appraisedValue.quarter).toBe('Q2 2026')
+      }
+    })
+  })
+
+  it('translates every urgent-care point and keeps its dates', () => {
+    municipalities.forEach(({ id }) => {
+      const spanish = getMunicipalityFacts(id).summerHealth
+      const english = getMunicipalityFacts(id, 'en').summerHealth
+      expect(english).toHaveLength(spanish.length)
+      english.forEach((point, index) => {
+        expect(point.detail).not.toBe(spanish[index]?.detail)
+        expect(point.from).toBe(spanish[index]?.from)
+        expect(point.until).toBe(spanish[index]?.until)
+      })
+    })
+    expect(getMunicipalityFacts('30902', 'en').summerHealth[0]).toEqual({
+      name: 'Los Alcázares UME',
+      detail:
+        'Mobile emergency unit with a doctor, a nurse and two technicians.',
+      from: '2026-06-26',
+      until: '2026-10-18',
+    })
+  })
+
+  it('translates the source lines and keeps links and numbers', () => {
+    const english = getFactSources('en')
+    expect(getFactSources()).toEqual(factSources)
+    expect(english.fiestas.updated).toBe('September 2026')
+    expect(english.income.note).toMatch(/^Since the 2023 ADRH edition/)
+    expect(english.touristHousing.releaseFrequency).toMatch(/^Twice a year/)
+    expect(english.summerHealth.label).toContain(
+      'press release of 30 June 2026',
+    )
+    expect(english.income.url).toBe(factSources.income.url)
+    expect(english.income.nationalAverage).toBe(
+      factSources.income.nationalAverage,
+    )
+    expect(english.regionalAppraisedValue).toBe(
+      factSources.regionalAppraisedValue,
+    )
+    expect(english.summerHealth.planEndsOn).toBe(
+      factSources.summerHealth.planEndsOn,
+    )
+  })
+
+  it('labels the fiesta levels in English', () => {
+    expect(fiestaLevelMessages.en.internacional).toBe(
+      'International Tourist Interest',
+    )
   })
 })

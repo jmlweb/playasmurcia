@@ -26,6 +26,10 @@ import {
   ZoneJumpBar,
   ZoneTodayStrip,
 } from '@/features/municipalities/zone-today-strip'
+import { type Locale, toLocale } from '@/i18n/locale'
+import { useMessages } from '@/i18n/locale-context'
+import { commonMessages } from '@/i18n/messages/common'
+import { municipalityMessages } from '@/i18n/messages/municipalities'
 import { filterBeaches, photoFirst, sortBeaches } from '@/lib/beach-filters'
 import { pageLinks, pageUrlMeta } from '@/lib/canonical'
 import { isFlagSeason } from '@/lib/coast-today'
@@ -37,15 +41,17 @@ import { buildZoneToday, UNZONED_HEADING, zoneAnchorId } from '@/lib/zone-today'
 import { groupBeachesByZone, shouldGroupByZone } from '@/lib/zones'
 
 const fetchMunicipalityData = createServerFn({ method: 'GET' })
-  .validator((data: { slug: string }) => {
+  .validator((data: { slug: string; locale: Locale }) => {
     if (typeof data.slug !== 'string' || !data.slug.trim()) {
       throw new Error('Invalid slug')
     }
-    return { slug: data.slug.trim() }
+    return { slug: data.slug.trim(), locale: toLocale(data.locale) }
   })
   .handler(async ({ data }) => {
     const { getAllTags, getBeachesByMunicipality, getMunicipalityBySlug } =
       await import('@/lib/db-data/beach-queries')
+    const { localizeBeaches, localizeTags } =
+      await import('@/lib/db-data/localize')
     const result = await getMunicipalityBySlug(data.slug)
     if (!result) return null
 
@@ -76,8 +82,8 @@ const fetchMunicipalityData = createServerFn({ method: 'GET' })
 
     return {
       municipality,
-      beaches,
-      tags,
+      beaches: localizeBeaches(beaches, data.locale),
+      tags: localizeTags(tags, data.locale),
       blueFlagCount,
       slug: data.slug,
       heroImage,
@@ -107,14 +113,18 @@ export const Route = createFileRoute('/municipios/$slug')({
       })
     }
   },
-  loader: async ({ params }) => {
-    const data = await fetchMunicipalityData({ data: { slug: params.slug } })
+  loader: async ({ params, context }) => {
+    const data = await fetchMunicipalityData({
+      data: { slug: params.slug, locale: context.i18n.locale },
+    })
     if (!data) throw notFound()
     return data
   },
   head: ({ loaderData, match }) => {
+    const { locale } = match.context.i18n
+    const { detail } = municipalityMessages[locale]
     if (!loaderData) {
-      return { meta: [{ title: 'Municipio no encontrado' }] }
+      return { meta: [{ title: detail.notFoundTitle }] }
     }
 
     const { municipality, beaches, blueFlagCount, slug } = loaderData
@@ -126,14 +136,18 @@ export const Route = createFileRoute('/municipios/$slug')({
 
     return {
       meta: [
-        { title: `Playas de ${municipality.name} - Playas de Murcia` },
+        { title: detail.documentTitle(municipality.name) },
         {
           name: 'description',
-          content: `Descubre ${beaches.length === 1 ? 'la playa' : `las ${beaches.length} playas`} de ${municipality.name}${blueFlagCount > 0 ? `, con ${blueFlagCount} ${blueFlagCount === 1 ? 'bandera azul' : 'banderas azules'}` : ''}, en la Región de Murcia.`,
+          content: detail.metaDescription(
+            municipality.name,
+            beaches.length,
+            blueFlagCount,
+          ),
         },
-        ...pageUrlMeta(`/municipios/${slug}`, match.context.i18n.locale),
+        ...pageUrlMeta(`/municipios/${slug}`, locale),
       ],
-      links: pageLinks(`/municipios/${slug}`, match.context.i18n.locale),
+      links: pageLinks(`/municipios/${slug}`, locale),
       scripts: [
         {
           type: 'application/ld+json',
@@ -155,6 +169,9 @@ function MunicipalityPage() {
     slug,
     expectsFlags,
   } = Route.useLoaderData()
+  const { home, blueFlagUnit, index, detail } =
+    useMessages(municipalityMessages)
+  const { beachUnit } = useMessages(commonMessages)
   const weatherData = useCardWeather(beaches)
   const flagData = useCardFlags(beaches)
   const PAGE_SIZE = 15
@@ -241,31 +258,31 @@ function MunicipalityPage() {
     <main className="min-h-screen bg-sand-50">
       {/* Hero */}
       <PageHero
-        backgroundAlt={`Costa de ${municipality.name}`}
+        backgroundAlt={detail.heroAlt(municipality.name)}
         backgroundImage={heroImage}
         breadcrumb={[
-          { label: 'Inicio', href: '/' },
-          { label: 'Municipios', href: '/municipios' },
+          { label: home, href: '/' },
+          { label: index.breadcrumb, href: '/municipios' },
           { label: municipality.name },
         ]}
         tone={LIFTED_HERO_SLUGS.has(slug) ? 'lifted' : 'default'}
       >
         <h1 className="mb-4 text-3xl font-normal tracking-tight text-white sm:text-4xl">
-          Playas de {municipality.name}
+          {detail.title(municipality.name)}
         </h1>
         <div className="flex flex-wrap gap-4 text-sm text-ocean-100">
           <span>
             <strong className="font-semibold text-white">
               {beaches.length}
             </strong>{' '}
-            {beaches.length === 1 ? 'playa' : 'playas'}
+            {beachUnit(beaches.length)}
           </span>
           {blueFlagCount > 0 && (
             <span>
               <strong className="font-semibold text-ocean-300">
                 {blueFlagCount}
               </strong>{' '}
-              {blueFlagCount === 1 ? 'bandera azul' : 'banderas azules'}
+              {blueFlagUnit(blueFlagCount)}
             </span>
           )}
         </div>
@@ -294,8 +311,8 @@ function MunicipalityPage() {
             </div>
             {sortedBeaches.length === 0 && (
               <EmptyState
-                description="Prueba a quitar algún filtro."
-                title="Sin resultados"
+                description={detail.noResultsDescription}
+                title={detail.noResultsTitle}
               />
             )}
             {groupedByZone ? (
@@ -326,8 +343,8 @@ function MunicipalityPage() {
           </>
         ) : (
           <EmptyState
-            description="Este municipio no tiene playas catalogadas en nuestra base de datos."
-            title="No hay playas registradas"
+            description={detail.noBeachesDescription}
+            title={detail.noBeachesTitle}
           />
         )}
 
@@ -344,7 +361,7 @@ function MunicipalityPage() {
             className="inline-flex items-center gap-1.5 rounded-full border border-ocean-200 px-5 py-2.5 text-sm font-medium text-ocean-600 transition-colors hover:bg-ocean-50 hover:text-ocean-700 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:outline-none"
             to="/municipios"
           >
-            ← Volver a municipios
+            {detail.back}
           </Link>
         </div>
       </div>

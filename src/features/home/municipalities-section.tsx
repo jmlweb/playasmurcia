@@ -5,6 +5,8 @@ import type { CoastSeaSlug, CoastToday } from '@/lib/coast-today'
 import type { MunicipalityCardData } from '@/lib/home-curation'
 
 import { MunicipalityRow } from '@/features/municipalities/municipality-row'
+import { useMessages } from '@/i18n/locale-context'
+import { homeMessages } from '@/i18n/messages/home'
 
 import { CoastChart } from './coast-chart'
 import { CoastTodayStrip } from './coast-today-strip'
@@ -31,6 +33,7 @@ export function MunicipalitiesSection({
   // Shared by the chart and the rows: pointing at either one marks the other
   const [activeMunicipality, setActiveMunicipality] = useState<string>()
   const [activeSea, setActiveSea] = useState<CoastSeaSlug>()
+  const messages = useMessages(homeMessages).municipalities
 
   return (
     <section
@@ -39,10 +42,10 @@ export function MunicipalitiesSection({
     >
       <div className="mb-6">
         <p className="overline-accent mb-2 text-sm font-semibold tracking-wider text-ocean-600 uppercase">
-          Explora por zona
+          {messages.eyebrow}
         </p>
         <h2 className="text-3xl font-normal tracking-tight text-gray-900 sm:text-4xl">
-          Municipios costeros
+          {messages.title}
         </h2>
       </div>
       {/* From lg the towns sit beside the chart, so a label and its row are on screen together */}

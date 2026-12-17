@@ -1,6 +1,10 @@
 import { Link } from '@tanstack/react-router'
 
 import { ResponsiveImage } from '@/components/ui/responsive-image'
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/locale'
+import { useLocale } from '@/i18n/locale-context'
+import { commonMessages } from '@/i18n/messages/common'
+import { municipalityMessages } from '@/i18n/messages/municipalities'
 import { parseImageFilename } from '@/lib/images'
 
 type MunicipalityCardProps = {
@@ -14,10 +18,11 @@ type MunicipalityCardProps = {
 export function formatMunicipalityMeta(
   beachCount: number,
   blueFlagCount: number,
+  locale: Locale = DEFAULT_LOCALE,
 ): string {
-  const beaches = `${beachCount} ${beachCount === 1 ? 'playa' : 'playas'}`
+  const beaches = commonMessages[locale].beachCount(beachCount)
   if (blueFlagCount === 0) return beaches
-  const flags = `${blueFlagCount} ${blueFlagCount === 1 ? 'bandera azul' : 'banderas azules'}`
+  const flags = `${blueFlagCount} ${municipalityMessages[locale].blueFlagUnit(blueFlagCount)}`
   return `${beaches} · ${flags}`
 }
 
@@ -29,6 +34,8 @@ export function MunicipalityCard({
   coverPicture,
 }: MunicipalityCardProps) {
   const { baseName, ext } = parseImageFilename(coverPicture ?? '')
+  const locale = useLocale()
+  const { card } = municipalityMessages[locale]
 
   return (
     <Link
@@ -40,7 +47,7 @@ export function MunicipalityCard({
         <div className="aspect-4/3 overflow-hidden bg-linear-to-br from-ocean-700 to-ocean-900">
           {coverPicture && (
             <ResponsiveImage
-              alt={`Playas de ${name}`}
+              alt={card.imageAlt(name)}
               baseName={baseName}
               className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
               ext={ext}
@@ -58,10 +65,10 @@ export function MunicipalityCard({
       </div>
       <div className="flex flex-1 flex-col p-5">
         <p className="text-sm text-gray-600">
-          {formatMunicipalityMeta(beachCount, blueFlagCount)}
+          {formatMunicipalityMeta(beachCount, blueFlagCount, locale)}
         </p>
         <span className="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-medium text-ocean-600 transition-colors group-hover:text-ocean-700">
-          Ver playas
+          {card.seeBeaches}
           <svg
             aria-hidden="true"
             className="h-4 w-4"

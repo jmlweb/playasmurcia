@@ -90,6 +90,57 @@ export const TRANSLATION_FILES: readonly TranslationFile[] = [
       }
     },
   },
+  {
+    name: 'municipality-facts.json',
+    sources: () => {
+      const facts = readJson<{
+        population: { source: string }
+        appraisedValue: { source: string }
+        income: { source: string; note: string }
+        touristHousing: { source: string; releaseFrequency: string }
+        summerHealth: {
+          source: string
+          values: Record<string, { name: string; detail: string }[]>
+        }
+        fiestas: { source: string }
+      }>('data/municipality-facts.json')
+      return {
+        // Source lines and notes; reference periods are formatted in code
+        _meta: [
+          facts.population.source,
+          facts.appraisedValue.source,
+          facts.income.source,
+          facts.income.note,
+          facts.touristHousing.source,
+          facts.touristHousing.releaseFrequency,
+          facts.summerHealth.source,
+          facts.fiestas.source,
+        ],
+        // Same id as `summerHealthTranslationId` in src/lib/municipality-facts.ts
+        ...Object.fromEntries(
+          Object.entries(facts.summerHealth.values).flatMap(
+            ([ineCode, points]) =>
+              points.map(({ name, detail }) => [
+                `summerHealth/${ineCode}/${name}`,
+                [name, detail],
+              ]),
+          ),
+        ),
+      }
+    },
+  },
+  {
+    name: 'mar-menor-report.json',
+    sources: () => {
+      const report = readJson<{
+        publisher: string
+        period: string
+        conclusion: string
+      }>('data/mar-menor-report.json')
+      // `title` is the document's own title and stays in Spanish
+      return { _meta: [report.publisher, report.period, report.conclusion] }
+    },
+  },
 ]
 
 const translationPath = (name: string) => `data/translations/en/${name}`

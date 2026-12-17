@@ -1,5 +1,7 @@
 import type { MarMenorReport } from '@/lib/mar-menor-report'
 
+import { useLocale } from '@/i18n/locale-context'
+import { collectionMessages } from '@/i18n/messages/collections'
 import { formatReportDate } from '@/lib/mar-menor-report'
 
 const linkClass =
@@ -11,6 +13,9 @@ type MarMenorReportCardProps = {
 
 /** The latest IEO-CSIC report on the lagoon: no public live feed exists. */
 export function MarMenorReportCard({ report }: MarMenorReportCardProps) {
+  const locale = useLocale()
+  const messages = collectionMessages[locale].marMenorReport
+
   return (
     <section
       aria-labelledby="informe-mar-menor"
@@ -20,14 +25,14 @@ export function MarMenorReportCard({ report }: MarMenorReportCardProps) {
         className="mb-2 text-2xl font-normal tracking-tight text-gray-900"
         id="informe-mar-menor"
       >
-        Estado del Mar Menor
+        {messages.heading}
       </h2>
       <p className="mb-4 text-sm text-gray-600">
-        Último informe científico del {report.publisher},{' '}
+        {messages.latestReport(report.publisher)}
         <time dateTime={report.publishedOn}>
-          {formatReportDate(report.publishedOn)}
+          {formatReportDate(report.publishedOn, locale)}
         </time>
-        . Periodo analizado: {report.period}.
+        {messages.periodCovered(report.period)}
       </p>
       <p className="max-w-3xl text-base text-gray-800">{report.conclusion}</p>
       <p className="mt-4 text-sm text-gray-700">
@@ -37,23 +42,22 @@ export function MarMenorReportCard({ report }: MarMenorReportCardProps) {
           rel="noopener noreferrer"
           target="_blank"
         >
-          Leer el informe (PDF)
+          {messages.readReport}
         </a>
       </p>
       <p className="mt-2 text-xs text-gray-600">
-        Resumen propio de las conclusiones del informe; no es un dato en tiempo
-        real. Los informes salen sin fecha fija:{' '}
+        {messages.disclaimer}
         <a
           className={linkClass}
           href={report.indexUrl}
           rel="noopener noreferrer"
           target="_blank"
         >
-          todos los informes del IEO-CSIC
+          {messages.allReports}
         </a>
-        . Comprobado el{' '}
+        {messages.checkedOn}
         <time dateTime={report.checkedOn}>
-          {formatReportDate(report.checkedOn)}
+          {formatReportDate(report.checkedOn, locale)}
         </time>
         .
       </p>

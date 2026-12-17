@@ -1,5 +1,6 @@
 import type { Beach, Municipality } from '@/types/beach'
 
+import { DEFAULT_LOCALE, type Locale, type Messages } from '@/i18n/locale'
 import { CoastSeas } from '@/lib/coast-today'
 import { beachToSlug, municipalityToSlug } from '@/lib/slugs'
 
@@ -49,19 +50,35 @@ export type CoastChartData = {
 /** Open-water points for the sea names: lagoon centre and off the south coast */
 const SeaAnchors = [
   // The lagoon is narrower than its name on one line, so it takes two
-  { name: 'Mar Menor', lat: 37.735, lon: -0.785, isStacked: true },
-  { name: 'Mar Mediterráneo', lat: 37.47, lon: -1.08, isStacked: false },
+  {
+    name: { es: 'Mar Menor', en: 'Mar Menor' },
+    lat: 37.735,
+    lon: -0.785,
+    isStacked: true,
+  },
+  {
+    name: { es: 'Mar Mediterráneo', en: 'Mediterranean Sea' },
+    lat: 37.47,
+    lon: -1.08,
+    isStacked: false,
+  },
 ] as const
+
+const WEST: Messages<string> = { es: 'O', en: 'W' }
 
 const round = (value: number) => Math.round(value * 10) / 10
 
-/** `37.5` → `37° 30′ N`; `-1.25` → `1° 15′ O` (oeste) */
-export function formatDegrees(value: number, axis: 'lat' | 'lon'): string {
+/** `37.5` → `37° 30′ N`; `-1.25` → `1° 15′ O` (oeste), `1° 15′ W` in English */
+export function formatDegrees(
+  value: number,
+  axis: 'lat' | 'lon',
+  locale: Locale = DEFAULT_LOCALE,
+): string {
   const absolute = Math.abs(value)
   const degrees = Math.floor(absolute + 1e-9)
   const minutes = Math.round((absolute - degrees) * 60)
   const hemisphere =
-    axis === 'lat' ? (value >= 0 ? 'N' : 'S') : value >= 0 ? 'E' : 'O'
+    axis === 'lat' ? (value >= 0 ? 'N' : 'S') : value >= 0 ? 'E' : WEST[locale]
   return `${degrees}° ${String(minutes).padStart(2, '0')}′ ${hemisphere}`
 }
 
@@ -80,6 +97,7 @@ function stepsBetween(min: number, max: number, step: number): number[] {
 export function buildCoastChart(
   beaches: readonly Beach[],
   municipalities: readonly Municipality[],
+  locale: Locale = DEFAULT_LOCALE,
 ): CoastChartData | undefined {
   if (beaches.length === 0) return undefined
 
@@ -136,16 +154,16 @@ export function buildCoastChart(
     beaches: points,
     municipalities: labels,
     seas: SeaAnchors.map(({ name, lat, lon, isStacked }) => ({
-      name,
+      name: name[locale],
       isStacked,
       x: toX(lon),
       y: toY(lat),
     })),
     meridians: stepsBetween(lonMin, lonMax, GRATICULE_STEP_DEGREES).map(
-      (lon) => ({ at: toX(lon), label: formatDegrees(lon, 'lon') }),
+      (lon) => ({ at: toX(lon), label: formatDegrees(lon, 'lon', locale) }),
     ),
     parallels: stepsBetween(latMin, latMax, GRATICULE_STEP_DEGREES).map(
-      (lat) => ({ at: toY(lat), label: formatDegrees(lat, 'lat') }),
+      (lat) => ({ at: toY(lat), label: formatDegrees(lat, 'lat', locale) }),
     ),
     scaleBar: {
       length: round((SCALE_BAR_KM / KM_PER_DEGREE_LATITUDE) * unitsPerDegree),

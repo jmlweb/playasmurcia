@@ -42,3 +42,12 @@ describe('formatSeaTemperature', () => {
     expect(formatSeaTemperature(22)).toBe('22,0 °C')
   })
 })
+
+describe('English formatting', () => {
+  it('names months in English and uses a decimal point', () => {
+    expect(formatMonthName(0, 'en')).toBe('January')
+    expect(formatMonthName(7, 'en')).toBe('August')
+    expect(formatSeaTemperature(14.8, 'en')).toBe('14.8 °C')
+    expect(formatSeaTemperature(22, 'en')).toBe('22.0 °C')
+  })
+})

@@ -2,12 +2,18 @@ import { Link } from '@tanstack/react-router'
 
 import { PageHero } from '@/components/layout/page-hero'
 import { AskBar } from '@/features/ask/ask-bar'
+import { useMessages } from '@/i18n/locale-context'
+import { commonMessages } from '@/i18n/messages/common'
+import { homeMessages } from '@/i18n/messages/home'
 import { pictureUrl } from '@/lib/images'
 
 export function HeroSection({ totalBeaches }: { totalBeaches: number }) {
+  const { hero } = useMessages(homeMessages)
+  const { allBeaches } = useMessages(commonMessages)
+
   return (
     <PageHero
-      backgroundAlt="Vista aérea de la costa de Murcia"
+      backgroundAlt={hero.imageAlt}
       backgroundImage={pictureUrl('hero.png')}
       imageHeight={768}
       imageWidth={1408}
@@ -16,13 +22,14 @@ export function HeroSection({ totalBeaches }: { totalBeaches: number }) {
       size="home"
     >
       <p className="animate-fade-up mb-3 text-xs font-semibold tracking-widest text-white uppercase sm:text-sm">
-        Costa Cálida &middot; Región de Murcia
+        {hero.eyebrow}
       </p>
       <h1 className="animate-fade-up mb-3 text-4xl font-normal tracking-tight text-balance text-white [animation-delay:75ms] sm:text-5xl lg:text-6xl">
-        Playas de la Región de Murcia
+        {hero.title}
       </h1>
       <p className="animate-fade-up mb-5 max-w-2xl text-lg leading-relaxed text-ocean-100 [animation-delay:150ms] sm:mb-6 sm:text-xl">
-        <b>{totalBeaches}</b> playas entre el Mediterráneo y el Mar Menor.
+        <b>{totalBeaches}</b>
+        {hero.leadAfterCount}
       </p>
       <div className="animate-fade-up mb-2 [animation-delay:225ms] sm:mb-4">
         <AskBar />
@@ -33,7 +40,7 @@ export function HeroSection({ totalBeaches }: { totalBeaches: number }) {
           className="inline-flex min-h-11 items-center gap-1.5 rounded text-sm font-semibold text-white underline decoration-white/50 underline-offset-4 transition-colors hover:decoration-white focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none sm:min-h-0 sm:text-base"
           to="/explorar"
         >
-          Todas las playas
+          {allBeaches}
           <svg
             aria-hidden="true"
             className="arrow-nudge h-4 w-4"
@@ -53,7 +60,7 @@ export function HeroSection({ totalBeaches }: { totalBeaches: number }) {
           className="inline-flex min-h-11 items-center gap-1.5 rounded text-sm font-semibold text-white underline decoration-white/50 underline-offset-4 transition-colors hover:decoration-white focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none sm:min-h-0 sm:text-base"
           to="/colecciones"
         >
-          Ver colecciones
+          {hero.seeCollections}
         </Link>
       </div>
     </PageHero>

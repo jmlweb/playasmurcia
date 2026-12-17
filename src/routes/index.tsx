@@ -10,59 +10,72 @@ import { MunicipalitiesSection } from '@/features/home/municipalities-section'
 import { PlanningSection } from '@/features/home/planning-section'
 import { useCoastToday } from '@/features/home/use-coast-today'
 import { useScrollReveal } from '@/hooks/use-scroll-reveal'
+import { type Locale, toLocale } from '@/i18n/locale'
+import { homeMessages } from '@/i18n/messages/home'
 import { pageLinks, pageUrlMeta } from '@/lib/canonical'
 import { countBeachesBySea, isFlagSeason } from '@/lib/coast-today'
 import { addMunicipalityCovers } from '@/lib/home-curation'
 import { beachToSlug } from '@/lib/slugs'
 
-const fetchHomeData = createServerFn({ method: 'GET' }).handler(async () => {
-  const {
-    getFeaturedBeaches,
-    getAllBeaches,
-    getAllMunicipalities,
-    getAllTags,
-  } = await import('@/lib/db-data/beach-queries')
-  const { buildMunicipalityNavWithBlueFlag, sortMunicipalitiesAlphabetically } =
-    await import('@/lib/nav-builders')
-  const { buildCoastChart } = await import('@/lib/coast-chart')
-  const [featured, beaches, municipalities, tags] = await Promise.all([
-    getFeaturedBeaches(),
-    getAllBeaches(),
-    getAllMunicipalities(),
-    getAllTags(),
-  ])
-  // Covers match by array index, so the sort must come after them
-  const municipalityNav = sortMunicipalitiesAlphabetically(
-    addMunicipalityCovers(
-      buildMunicipalityNavWithBlueFlag(beaches, municipalities),
-      beaches,
-    ),
-  )
-  return {
-    coastChart: buildCoastChart(beaches, municipalities),
-    featured,
-    municipalities,
-    municipalityNav,
-    expectsFlags: isFlagSeason(),
-    seaBeachCounts: countBeachesBySea(beaches),
-    tags,
-    totalBeaches: beaches.length,
-  }
-})
+const fetchHomeData = createServerFn({ method: 'GET' })
+  .validator((data: { locale: Locale }) => ({ locale: toLocale(data.locale) }))
+  .handler(async ({ data: { locale } }) => {
+    const {
+      getFeaturedBeaches,
+      getAllBeaches,
+      getAllMunicipalities,
+      getAllTags,
+    } = await import('@/lib/db-data/beach-queries')
+    const { localizeBeaches, localizeTags } =
+      await import('@/lib/db-data/localize')
+    const {
+      buildMunicipalityNavWithBlueFlag,
+      sortMunicipalitiesAlphabetically,
+    } = await import('@/lib/nav-builders')
+    const { buildCoastChart } = await import('@/lib/coast-chart')
+    const [featured, beaches, municipalities, tags] = await Promise.all([
+      getFeaturedBeaches(),
+      getAllBeaches(),
+      getAllMunicipalities(),
+      getAllTags(),
+    ])
+    // Covers match by array index, so the sort must come after them
+    const municipalityNav = sortMunicipalitiesAlphabetically(
+      addMunicipalityCovers(
+        buildMunicipalityNavWithBlueFlag(beaches, municipalities),
+        beaches,
+      ),
+    )
+    return {
+      coastChart: buildCoastChart(beaches, municipalities, locale),
+      featured: localizeBeaches(featured, locale),
+      municipalities,
+      municipalityNav,
+      expectsFlags: isFlagSeason(),
+      seaBeachCounts: countBeachesBySea(beaches),
+      tags: localizeTags(tags, locale),
+      totalBeaches: beaches.length,
+    }
+  })
 
 export const Route = createFileRoute('/')({
-  loader: () => fetchHomeData(),
-  head: ({ loaderData, match }) => ({
-    meta: [
-      { title: 'Playas de Murcia - Guía de la Costa Cálida' },
-      {
-        name: 'description',
-        content: `Guía de las ${loaderData?.totalBeaches ?? 193} playas y calas de la Región de Murcia, en la Costa Cálida, entre el Mediterráneo y el Mar Menor.`,
-      },
-      ...pageUrlMeta('/', match.context.i18n.locale),
-    ],
-    links: pageLinks('/', match.context.i18n.locale),
-  }),
+  loader: ({ context }) =>
+    fetchHomeData({ data: { locale: context.i18n.locale } }),
+  head: ({ loaderData, match }) => {
+    const { locale } = match.context.i18n
+    const { head } = homeMessages[locale]
+    return {
+      meta: [
+        { title: head.title },
+        {
+          name: 'description',
+          content: head.description(loaderData?.totalBeaches ?? 193),
+        },
+        ...pageUrlMeta('/', locale),
+      ],
+      links: pageLinks('/', locale),
+    }
+  },
   component: HomePage,
 })
 
