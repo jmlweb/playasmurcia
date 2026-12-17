@@ -265,7 +265,7 @@ export const listingMessages: Messages<ListingMessages> = {
     explorer: {
       documentTitle: 'All beaches - Playas de Murcia',
       metaDescription: (beachCount) =>
-        `Explore and filter the ${beachCount} beaches of the Región de Murcia. Search by municipality, sea, services, activities and more.`,
+        `Explore and filter the ${beachCount} beaches of the Region of Murcia, Spain. Search by municipality, sea, services, activities and more.`,
       heroAlt: 'Murcia coast',
       home: 'Home',
       intro: (beachCount) =>

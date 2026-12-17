@@ -21,7 +21,7 @@ import { planningMessages } from '@/i18n/messages/planning'
 import { pageLinks, pageUrlMeta } from '@/lib/canonical'
 import { pictureUrl } from '@/lib/images'
 import { getLifeguardSeasonSource } from '@/lib/lifeguard-season'
-import { factSources, getMunicipalityFacts } from '@/lib/municipality-facts'
+import { getFactSources, getMunicipalityFacts } from '@/lib/municipality-facts'
 import {
   buildBaseProfiles,
   groupBasesByGoodFor,
@@ -113,6 +113,7 @@ function WhereToStayPage() {
   const [need, setNeed] = useState<GoodFor>()
   const locale = useLocale()
   const lifeguardSeasonSource = getLifeguardSeasonSource(locale)
+  const factSources = getFactSources(locale)
   const { nav } = useMessages(layoutMessages)
   const {
     whereToStay: text,
