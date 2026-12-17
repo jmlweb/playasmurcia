@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/locale'
+
 export type LatLng = readonly [number, number]
 
 const EARTH_RADIUS_KM = 6371
@@ -22,11 +24,15 @@ export function haversineKm(from: LatLng, to: LatLng): number {
  * Rounds before choosing the unit, so 0.95 km reads "1,0 km" rather than
  * "1000 m" and 9.96 km reads "10 km" rather than "10,0 km".
  */
-export function formatDistance(km: number): string {
+export function formatDistance(
+  km: number,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
   const tenthsOfKm = Math.round(km * 10)
   if (tenthsOfKm < 10) return `${tenthsOfKm * 100} m`
   if (tenthsOfKm < 100) {
-    return `${(tenthsOfKm / 10).toFixed(1).replace('.', ',')} km`
+    const value = (tenthsOfKm / 10).toFixed(1)
+    return `${locale === DEFAULT_LOCALE ? value.replace('.', ',') : value} km`
   }
   return `${Math.round(km)} km`
 }

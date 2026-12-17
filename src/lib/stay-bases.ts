@@ -198,19 +198,8 @@ export const groupBasesByGoodFor = (
       : []
   })
 
-const KILOMETRE_METRES = 1000
-const WALK_ROUNDING_METRES = 50
-
-/**
- * "unos 300 m" / "about 300 m" from the station to the nearest beach. The
- * Spanish wording belongs to `train-access`; only the English is built here.
- */
+/** "unos 300 m" / "about 300 m" from the station to the nearest beach. */
 export const formatStationDistance = (
   meters: number,
   locale: Locale = DEFAULT_LOCALE,
-): string => {
-  if (locale === DEFAULT_LOCALE) return formatWalkDistance(meters)
-  return meters < KILOMETRE_METRES
-    ? `about ${String(Math.round(meters / WALK_ROUNDING_METRES) * WALK_ROUNDING_METRES)} m`
-    : `about ${(meters / KILOMETRE_METRES).toFixed(1)} km`
-}
+): string => formatWalkDistance(meters, locale)

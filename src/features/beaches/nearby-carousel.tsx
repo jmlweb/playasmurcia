@@ -8,11 +8,10 @@ import { ResponsiveImage } from '@/components/ui/responsive-image'
 import { useLocale, useMessages } from '@/i18n/locale-context'
 import { beachMessages } from '@/i18n/messages/beach'
 import { localizeHref } from '@/i18n/paths'
-import { haversineKm } from '@/lib/geo'
+import { haversineKm, formatDistance } from '@/lib/geo'
 import { parseImageFilename } from '@/lib/images'
 
 import { FlagPill, WeatherPill } from './card-pills'
-import { formatLocalizedDistance } from './localized-distance'
 import { useCardFlags } from './use-card-flags'
 import { useCardWeather } from './use-card-weather'
 
@@ -49,7 +48,7 @@ function describeDistance(
   locale: Locale,
 ): string {
   const messages = beachMessages[locale].nearby
-  const distance = formatLocalizedDistance(
+  const distance = formatDistance(
     haversineKm(currentBeach.coordinates, beach.coordinates),
     locale,
   )

@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 
-import { useMessages } from '@/i18n/locale-context'
+import { useLocale, useMessages } from '@/i18n/locale-context'
 import { beachMessages } from '@/i18n/messages/beach'
 import { getGr92Note, GR92_PATH } from '@/lib/gr92'
 
@@ -11,7 +11,7 @@ type Gr92NoticeProps = {
 /** Shown only on the beaches the ITREM guide names as GR-92 stage points. */
 export function Gr92Notice({ beachCode }: Gr92NoticeProps) {
   const { gr92: messages } = useMessages(beachMessages)
-  const note = getGr92Note(beachCode)
+  const note = getGr92Note(beachCode, useLocale())
   if (!note) return null
 
   return (

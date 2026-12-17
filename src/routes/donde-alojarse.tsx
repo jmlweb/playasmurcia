@@ -20,7 +20,7 @@ import { layoutMessages } from '@/i18n/messages/layout'
 import { planningMessages } from '@/i18n/messages/planning'
 import { pageLinks, pageUrlMeta } from '@/lib/canonical'
 import { pictureUrl } from '@/lib/images'
-import { lifeguardSeasonSource } from '@/lib/lifeguard-season'
+import { getLifeguardSeasonSource } from '@/lib/lifeguard-season'
 import { factSources, getMunicipalityFacts } from '@/lib/municipality-facts'
 import {
   buildBaseProfiles,
@@ -112,6 +112,7 @@ function WhereToStayPage() {
   const bases = Route.useLoaderData()
   const [need, setNeed] = useState<GoodFor>()
   const locale = useLocale()
+  const lifeguardSeasonSource = getLifeguardSeasonSource(locale)
   const { nav } = useMessages(layoutMessages)
   const {
     whereToStay: text,

@@ -4,7 +4,7 @@ import { type MarkerCluster, MarkerClusterGroup } from 'leaflet.markercluster'
 import { useEffect, useRef } from 'react'
 
 import {
-  mapboxAttribution,
+  getMapboxAttribution,
   mapboxUrl,
   markerIcon,
   removeLeafletMap,
@@ -59,7 +59,7 @@ export function ExplorerMap({ markers }: { markers: ExplorerMapMarker[] }) {
       dragging: !window.matchMedia('(pointer: coarse)').matches,
     })
     L.tileLayer(mapboxUrl, {
-      attribution: mapboxAttribution,
+      attribution: getMapboxAttribution(locale),
       maxZoom: 19,
       detectRetina: true,
     }).addTo(map)
@@ -77,7 +77,7 @@ export function ExplorerMap({ markers }: { markers: ExplorerMapMarker[] }) {
       mapRef.current = null
       layerRef.current = null
     }
-  }, [messages])
+  }, [messages, locale])
 
   useEffect(() => {
     const map = mapRef.current

@@ -13,9 +13,9 @@ import {
 import { MAPBOX_STYLE } from '@/features/beaches/map-style'
 import { useLocale, useMessages } from '@/i18n/locale-context'
 import { beachMessages } from '@/i18n/messages/beach'
+import { formatDistance } from '@/lib/geo'
 
 import { AccessRestrictionNotice } from './access-restriction-notice'
-import { formatLocalizedDistance } from './localized-distance'
 import { TrainAccessNotice } from './train-access-notice'
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN
@@ -198,7 +198,7 @@ export function LocationMap({
             nearestMarina.name
           )}
           {messages.marinaDistance(
-            formatLocalizedDistance(nearestMarina.distanceKm, locale),
+            formatDistance(nearestMarina.distanceKm, locale),
           )}
         </p>
       )}

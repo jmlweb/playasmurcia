@@ -136,6 +136,7 @@ export const Route = createFileRoute('/municipios/$slug')({
       municipality,
       beaches.length,
       slug,
+      locale,
     )
 
     return {

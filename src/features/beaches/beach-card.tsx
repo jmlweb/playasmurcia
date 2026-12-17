@@ -7,12 +7,12 @@ import type { Beach, Municipality, Tag } from '@/types/beach'
 import { ResponsiveImage } from '@/components/ui/responsive-image'
 import { useLocale, useMessages } from '@/i18n/locale-context'
 import { beachMessages } from '@/i18n/messages/beach'
+import { formatDistance } from '@/lib/geo'
 import { parseImageFilename } from '@/lib/images'
 import { seasonalOccupancy } from '@/lib/occupancy'
 import { OccupancyStyleMessages, OccupancyStyles } from '@/lib/status-styles'
 
 import { beachFactLine, FlagPill, WeatherPill } from './card-pills'
-import { formatLocalizedDistance } from './localized-distance'
 
 type BeachCardProps = {
   beach: Beach
@@ -126,9 +126,7 @@ export function BeachCard({
         <p className="text-sm text-gray-600">
           {municipality.name}
           {distanceKm !== undefined &&
-            messages.distanceSuffix(
-              formatLocalizedDistance(distanceKm, locale),
-            )}
+            messages.distanceSuffix(formatDistance(distanceKm, locale))}
         </p>
         {facts && (
           <p className="mt-1 truncate text-[13px] text-gray-600">{facts}</p>
