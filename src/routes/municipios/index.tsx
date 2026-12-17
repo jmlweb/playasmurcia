@@ -3,6 +3,7 @@ import { createServerFn } from '@tanstack/react-start'
 
 import { PageHero } from '@/components/layout/page-hero'
 import { MunicipalityCard } from '@/features/municipalities/municipality-card'
+import { MunicipalityRow } from '@/features/municipalities/municipality-row'
 import { canonicalLink, ogUrlMeta } from '@/lib/canonical'
 import { pictureUrl } from '@/lib/images'
 
@@ -71,7 +72,15 @@ function MunicipiosPage() {
       </PageHero>
 
       <div className="mx-auto max-w-7xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12 sm:pb-20 lg:px-8">
-        <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Phones get the homepage's compact rows: eight photo cards took 4,200px */}
+        <ul className="grid grid-cols-1 gap-3 sm:hidden">
+          {municipalities.map((municipality) => (
+            <li key={municipality.slug}>
+              <MunicipalityRow {...municipality} />
+            </li>
+          ))}
+        </ul>
+        <ul className="hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-4">
           {municipalities.map((municipality) => (
             <li key={municipality.slug}>
               <MunicipalityCard {...municipality} />

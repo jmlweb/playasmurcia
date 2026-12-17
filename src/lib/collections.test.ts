@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest'
 
 import type { Beach } from '@/types/beach'
 
-import { filterBeachesByCollection, getCollectionBySlug } from './collections'
+import {
+  allCollections,
+  filterBeachesByCollection,
+  getCollectionBySlug,
+} from './collections'
 
 // Tag indices follow data/tags.json: 2 = familiar, 3 = aguas-tranquilas
 const makeBeach = (overrides: Partial<Beach>): Beach => ({
@@ -56,4 +60,14 @@ describe('playas-familiares collection', () => {
     })
     expect(run([noGuard])).toEqual([])
   })
+})
+
+describe('collection descriptions', () => {
+  // Cards clamp the description to two lines; longer copy ends in an ellipsis
+  it.each(allCollections.map((c) => [c.slug, c.description]))(
+    '%s fits a card without being cut',
+    (_slug, description) => {
+      expect(description.length).toBeLessThanOrEqual(60)
+    },
+  )
 })

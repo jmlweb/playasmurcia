@@ -40,6 +40,7 @@ export const SEA_MAR_MENOR = 1
 export type Collection = {
   slug: string
   title: string
+  /** One line of at most 60 characters: cards clamp it to two lines */
   description: string
   metaDescription: string
   filterFn: (beach: Beach) => boolean
@@ -50,7 +51,7 @@ export const seaCollections: Collection[] = [
     slug: 'mar-mediterraneo',
     title: 'Mar Mediterráneo',
     description:
-      'Aguas cristalinas y profundas, calas espectaculares entre acantilados y oleaje moderado ideal para deportes acuáticos.',
+      'Mar abierto: calas, acantilados y playas largas con oleaje.',
     metaDescription:
       'Playas del Mediterráneo en Murcia. Calas, acantilados y aguas cristalinas en la Costa Cálida.',
     filterFn: (b) => b.sea === SEA_MEDITERRANEO,
@@ -59,7 +60,7 @@ export const seaCollections: Collection[] = [
     slug: 'mar-menor',
     title: 'Mar Menor',
     description:
-      'La laguna salada más grande de Europa. Aguas cálidas, poco profundas y sin oleaje, perfectas para familias y deportes de vela.',
+      'Laguna salada de agua cálida, poco profunda y sin oleaje.',
     metaDescription:
       'Playas del Mar Menor en Murcia. Aguas cálidas y tranquilas, ideales para familias.',
     filterFn: (b) => b.sea === SEA_MAR_MENOR,
@@ -71,7 +72,7 @@ export const collections: Collection[] = [
     slug: 'calas-escondidas',
     title: 'Calas escondidas',
     description:
-      'Descubre las calas más secretas y aisladas de la costa murciana. Rincones naturales alejados del turismo masivo.',
+      'Calas aisladas o salvajes, lejos de paseos y urbanizaciones.',
     metaDescription:
       'Calas escondidas y secretas en Murcia. Descubre rincones naturales aislados en la Costa Cálida.',
     filterFn: (b) => {
@@ -86,7 +87,7 @@ export const collections: Collection[] = [
     slug: 'playas-familiares',
     title: 'Playas familiares',
     description:
-      'Playas seguras y cómodas para disfrutar en familia. Aguas tranquilas, servicios y socorristas.',
+      'Aguas tranquilas, socorrista y baño seguro para niños.',
     metaDescription:
       'Mejores playas familiares en Murcia. Aguas tranquilas, arena fina y servicios para toda la familia.',
     filterFn: (b) => {
@@ -103,7 +104,7 @@ export const collections: Collection[] = [
     slug: 'playas-para-perros',
     title: 'Playas para perros',
     description:
-      'Playas caninas oficiales donde tu mascota es bienvenida. Disfruta de la costa con tu mejor amigo.',
+      'Playas caninas oficiales, donde los perros pueden bañarse.',
     metaDescription:
       'Playas para perros en Murcia. Encuentra las playas caninas oficiales de la Costa Cálida.',
     filterFn: (b) => b.dogFriendly,
@@ -112,7 +113,7 @@ export const collections: Collection[] = [
     slug: 'playas-nudistas',
     title: 'Playas nudistas',
     description:
-      'Las mejores playas nudistas y de práctica libre de la Región de Murcia.',
+      'Playas nudistas y de práctica libre de la Región de Murcia.',
     metaDescription:
       'Playas nudistas en Murcia. Descubre las playas naturistas de la Costa Cálida.',
     filterFn: (b) => b.nudist,
@@ -121,7 +122,7 @@ export const collections: Collection[] = [
     slug: 'con-chiringuito',
     title: 'Con chiringuito',
     description:
-      'Playas con chiringuito o restaurante donde disfrutar de una comida o bebida frente al mar.',
+      'Playas con chiringuito o restaurante a pie de arena.',
     metaDescription:
       'Playas con chiringuito en Murcia. Come y bebe frente al mar en la Costa Cálida.',
     filterFn: (b) => b.services.includes(SERVICE_CHIRINGUITO),
@@ -130,7 +131,7 @@ export const collections: Collection[] = [
     slug: 'bandera-azul',
     title: 'Bandera Azul',
     description:
-      'Playas certificadas con Bandera Azul, garantía de calidad del agua, servicios y gestión ambiental.',
+      'Certificadas por calidad del agua, servicios y gestión.',
     metaDescription:
       'Playas Bandera Azul en Murcia. Las playas con mejor calidad certificada de la Costa Cálida.',
     filterFn: (b) => b.certifications?.includes('blue-flag') ?? false,
@@ -139,7 +140,7 @@ export const collections: Collection[] = [
     slug: 'snorkel',
     title: 'Para hacer snorkel',
     description:
-      'Las mejores playas y calas para practicar snorkel. Fondos marinos espectaculares.',
+      'Playas y calas con fondos para ver con gafas y tubo.',
     metaDescription:
       'Mejores playas para snorkel en Murcia. Fondos marinos y aguas cristalinas en la Costa Cálida.',
     filterFn: (b) => {
@@ -158,7 +159,7 @@ export const collections: Collection[] = [
     slug: 'deportes-acuaticos',
     title: 'Deportes acuáticos',
     description:
-      'Playas para vela, windsurf, kitesurf y buceo en la costa murciana.',
+      'Playas para vela, windsurf, kitesurf y buceo.',
     metaDescription:
       'Deportes acuáticos en playas de Murcia. Vela, windsurf, kitesurf y buceo.',
     filterFn: (b) =>
@@ -173,7 +174,7 @@ export const collections: Collection[] = [
     slug: 'mejores-atardeceres',
     title: 'Mejores atardeceres',
     description:
-      'Playas con orientación oeste donde disfrutar de puestas de sol espectaculares.',
+      'Playas orientadas al oeste, con el sol poniéndose en el mar.',
     metaDescription:
       'Mejores atardeceres en playas de Murcia. Puestas de sol impresionantes en la Costa Cálida.',
     filterFn: (b) => {
@@ -189,7 +190,7 @@ export const collections: Collection[] = [
     slug: 'playas-tranquilas',
     title: 'Playas poco masificadas',
     description:
-      'Playas que no se llenan ni en pleno verano, para quienes buscan tranquilidad y espacio.',
+      'Playas que no se llenan ni en pleno verano.',
     metaDescription:
       'Playas tranquilas y poco masificadas en Murcia. Encuentra tu rincón de paz en la Costa Cálida.',
     filterFn: (b) => b.occupancyLevel === 'low',
@@ -198,7 +199,7 @@ export const collections: Collection[] = [
     slug: 'accesibles',
     title: 'Playas accesibles',
     description:
-      'Playas con accesibilidad adaptada: rampas, pasarelas, sillas anfibias y baño asistido para personas con movilidad reducida.',
+      'Con rampas, pasarelas, sillas anfibias o baño asistido.',
     metaDescription:
       'Playas accesibles en Murcia. Rampas, pasarelas y servicios adaptados en la Costa Cálida.',
     filterFn: (b) => {
@@ -214,7 +215,7 @@ export const collections: Collection[] = [
     slug: 'playas-fotogenicas',
     title: 'Playas fotogénicas',
     description:
-      'Las playas más fotografiadas de la Región de Murcia. Paisajes de postal.',
+      'Las playas más fotografiadas de la Región de Murcia.',
     metaDescription:
       'Playas más bonitas y fotogénicas de Murcia. Paisajes espectaculares en la Costa Cálida.',
     filterFn: (b) => {

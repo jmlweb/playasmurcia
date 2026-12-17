@@ -3,6 +3,7 @@ import { createServerFn } from '@tanstack/react-start'
 
 import { PageHero } from '@/components/layout/page-hero'
 import { CollectionCard } from '@/features/collections/collection-card'
+import { CollectionRow } from '@/features/collections/collection-row'
 import { canonicalLink, ogUrlMeta } from '@/lib/canonical'
 import { assignCollectionCovers } from '@/lib/collection-covers'
 import {
@@ -79,10 +80,18 @@ function ColeccionesPage() {
           <h2 className="mb-5 text-3xl font-normal tracking-tight text-gray-900">
             Playas por mar
           </h2>
-          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-6">
+          {/* Phones get compact rows: one photo card each made the page 7,400px tall */}
+          <ul className="grid grid-cols-1 gap-3 sm:hidden">
             {seas.map((sea) => (
               <li key={sea.slug}>
-                <CollectionCard {...sea} />
+                <CollectionRow {...sea} />
+              </li>
+            ))}
+          </ul>
+          <ul className="hidden gap-5 sm:grid sm:grid-cols-2 xl:gap-6">
+            {seas.map((sea) => (
+              <li key={sea.slug}>
+                <CollectionCard {...sea} isWide />
               </li>
             ))}
           </ul>
@@ -92,7 +101,14 @@ function ColeccionesPage() {
           <h2 className="mb-5 text-3xl font-normal tracking-tight text-gray-900">
             Colecciones temáticas
           </h2>
-          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-6">
+          <ul className="grid grid-cols-1 gap-3 sm:hidden">
+            {items.map((item) => (
+              <li key={item.slug}>
+                <CollectionRow {...item} />
+              </li>
+            ))}
+          </ul>
+          <ul className="hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-6">
             {items.map((item) => (
               <li key={item.slug}>
                 <CollectionCard {...item} />

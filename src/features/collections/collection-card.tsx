@@ -9,6 +9,8 @@ type CollectionCardProps = {
   description: string
   beachCount: number
   coverPicture?: string
+  /** For a row of two cards: a wider photo keeps the card from growing tall */
+  isWide?: boolean
 }
 
 export function CollectionCard({
@@ -17,6 +19,7 @@ export function CollectionCard({
   description,
   beachCount,
   coverPicture,
+  isWide = false,
 }: CollectionCardProps) {
   const { baseName, ext } = parseImageFilename(coverPicture ?? '')
 
@@ -26,7 +29,9 @@ export function CollectionCard({
       params={{ slug }}
       to="/colecciones/$slug"
     >
-      <div className="aspect-4/3 overflow-hidden bg-linear-to-br from-ocean-700 to-ocean-900">
+      <div
+        className={`${isWide ? 'aspect-4/3 lg:aspect-21/9' : 'aspect-4/3'} overflow-hidden bg-linear-to-br from-ocean-700 to-ocean-900`}
+      >
         {coverPicture && (
           <ResponsiveImage
             alt=""
@@ -34,7 +39,7 @@ export function CollectionCard({
             baseName={baseName}
             className="h-full w-full object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-105"
             ext={ext}
-            variant="thumb"
+            variant={isWide ? 'full' : 'thumb'}
           />
         )}
       </div>
