@@ -5,6 +5,8 @@ import type { SeaTemperatureNormals } from './sea-temperature-normals'
 
 import {
   buildMonthRows,
+  formatMonth,
+  getSeasons,
   monthWithLeast,
   monthWithMost,
   seasons,
@@ -111,5 +113,41 @@ describe('monthWithMost and monthWithLeast', () => {
     expect(monthWithMost(rows, (row) => row.seaTemperature)).toBe(7)
     expect(monthWithMost(rows, (row) => row.lifeguardedBeaches)).toBe(6)
     expect(monthWithLeast(rows, (row) => row.rainDays)).toBe(5)
+  })
+})
+
+describe('getSeasons', () => {
+  it('returns the Spanish seasons by default', () => {
+    expect(getSeasons()).toEqual(seasons)
+    expect(seasons.map(({ name }) => name)).toEqual([
+      'Primavera',
+      'Verano',
+      'Otoño',
+      'Invierno',
+    ])
+    expect(seasons[3].monthsLabel).toBe('diciembre a febrero')
+  })
+
+  it('names the seasons and their months in English, with the same months', () => {
+    const english = getSeasons('en')
+    expect(english.map(({ name }) => name)).toEqual([
+      'Spring',
+      'Summer',
+      'Autumn',
+      'Winter',
+    ])
+    expect(english[3].monthsLabel).toBe('December to February')
+    expect(english.map(({ id, months }) => ({ id, months }))).toEqual(
+      seasons.map(({ id, months }) => ({ id, months })),
+    )
+  })
+})
+
+describe('formatMonth', () => {
+  it('names the month in the page language', () => {
+    expect(formatMonth(0)).toBe('enero')
+    expect(formatMonth(7)).toBe('agosto')
+    expect(formatMonth(0, 'en')).toBe('January')
+    expect(formatMonth(11, 'en')).toBe('December')
   })
 })

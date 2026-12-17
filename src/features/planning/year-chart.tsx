@@ -3,8 +3,10 @@ import type { CSSProperties } from 'react'
 import type { ClimateStation } from '@/lib/climate-normals'
 import type { MonthRow } from '@/lib/when-to-go'
 
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { planningMessages } from '@/i18n/messages/planning'
 import { formatOneDecimal } from '@/lib/climate-normals'
-import { formatMonthName } from '@/lib/sea-temperature-normals'
+import { formatMonth } from '@/lib/when-to-go'
 
 type YearChartProps = {
   rows: MonthRow[]
@@ -29,30 +31,33 @@ const BAR_MAX_REM = 5
  */
 export function YearChart({ rows, stations, bathingMonths }: YearChartProps) {
   const [reference] = stations
+  const locale = useLocale()
+  const { metrics: labels, yearChart } = useMessages(planningMessages)
+  const oneDecimal = (value: number) => formatOneDecimal(value, locale)
   const metrics: Metric[] = [
     {
       id: 'aire',
-      label: `Máxima en ${reference.name}`,
+      label: yearChart.maxAt(reference.name),
       unit: '°C',
       pick: (row) => row.air[0].max,
       format: (value) => String(Math.round(value)),
     },
     {
       id: 'agua',
-      label: 'Agua del Mediterráneo',
+      label: labels.seaWater,
       unit: '°C',
       pick: (row) => row.seaTemperature,
-      format: formatOneDecimal,
+      format: oneDecimal,
     },
     {
       id: 'lluvia',
-      label: `Días de lluvia en ${reference.name}`,
+      label: labels.rainDaysAt(reference.name),
       pick: (row) => row.rainDays,
-      format: formatOneDecimal,
+      format: oneDecimal,
     },
     {
       id: 'socorrismo',
-      label: 'Playas con socorrista',
+      label: labels.lifeguardedBeaches,
       pick: (row) => row.lifeguardedBeaches,
       format: String,
     },
@@ -79,7 +84,7 @@ export function YearChart({ rows, stations, bathingMonths }: YearChartProps) {
               {rows.map((row) => {
                 const value = pick(row)
                 const isBathing = bathing.has(row.month)
-                const name = formatMonthName(row.month)
+                const name = formatMonth(row.month, locale)
                 return (
                   <li
                     key={row.month}
@@ -107,7 +112,7 @@ export function YearChart({ rows, stations, bathingMonths }: YearChartProps) {
             </ol>
             <ol aria-hidden="true" className="grid grid-cols-12">
               {rows.map((row) => {
-                const name = formatMonthName(row.month)
+                const name = formatMonth(row.month, locale)
                 return (
                   <li
                     key={row.month}

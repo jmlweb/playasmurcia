@@ -2,6 +2,8 @@ import type { GoodFor } from '@/lib/stay-bases'
 
 import { FilterChip } from '@/features/listing/filter-controls'
 import { inlineLinkClass } from '@/features/planning/links'
+import { useMessages } from '@/i18n/locale-context'
+import { planningMessages } from '@/i18n/messages/planning'
 
 type NeedFilterProps = {
   /** Needs some zone serves, with how many */
@@ -25,6 +27,7 @@ export function NeedFilter({
   const matching = selected
     ? zones.filter((zone) => zone.goodFor.includes(selected))
     : zones
+  const { needFilter: text } = useMessages(planningMessages)
 
   return (
     <>
@@ -48,7 +51,7 @@ export function NeedFilter({
       <p aria-live="polite" className="mt-4 text-sm text-gray-600">
         {selected ? (
           <>
-            {matching.length} de {zones.length} zonas:{' '}
+            {text.matching(matching.length, zones.length)}{' '}
             {matching.map((zone, index) => (
               <span key={zone.id}>
                 {index > 0 && ', '}
@@ -63,7 +66,7 @@ export function NeedFilter({
             .
           </>
         ) : (
-          <>Las cifras cuentan las playas de cada zona en esta guía.</>
+          text.hint
         )}
       </p>
     </>

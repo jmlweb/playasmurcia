@@ -7,6 +7,8 @@ import lifeguardSeasons from '../../data/lifeguard-seasons.json'
 import {
   buildBaseProfile,
   buildBaseProfiles,
+  formatStationDistance,
+  getStayBases,
   goodForLabels,
   groupBasesByGoodFor,
   splitSummary,
@@ -227,5 +229,76 @@ describe('coverBeach', () => {
   it('is undefined when no beach of the base has a photo', () => {
     const [base] = stayBases
     expect(buildBaseProfile(base, []).coverBeach).toBeUndefined()
+  })
+})
+
+describe('English stay bases', () => {
+  it('translate the name and summary and keep everything else', () => {
+    const english = getStayBases('en')
+    expect(english.map(({ id }) => id)).toEqual(stayBases.map(({ id }) => id))
+    english.forEach((base, index) => {
+      const { name: _name, summary: _summary, ...rest } = base
+      const { name, summary, ...spanishRest } = stayBases[index]
+      expect(rest, base.id).toEqual(spanishRest)
+      expect(base.summary, base.id).not.toBe(summary)
+      // Each summary keeps its sentences, so the card splits it the same way
+      expect(base.summary.split('. ').length, base.id).toBe(
+        summary.split('. ').length,
+      )
+      expect(name.length, base.id).toBeGreaterThan(0)
+    })
+    expect(english.find(({ id }) => id === 'mar-menor-sur')?.name).toBe(
+      'South shore of the Mar Menor',
+    )
+  })
+
+  it('returns the Spanish bases by default', () => {
+    expect(getStayBases()).toBe(stayBases)
+  })
+
+  it('label the counts and the needs in English', () => {
+    const base = {
+      id: 'test',
+      name: 'Test',
+      zones: ['la-manga'],
+      summary: '',
+      goodFor: [],
+    }
+    const profile = buildBaseProfile(
+      base,
+      [
+        beach({
+          code: 'a',
+          zone: 'la-manga',
+          dogFriendly: true,
+          certifications: ['blue-flag'],
+        }),
+      ],
+      'en',
+    )
+    expect(profile.counts.map(({ label }) => label)).toEqual(
+      expect.arrayContaining(['Blue Flag', 'For dogs']),
+    )
+    expect(
+      groupBasesByGoodFor(stayBases, 'en').map(({ label }) => label),
+    ).toEqual([
+      'With small children',
+      'Coves and snorkelling',
+      'Without a car',
+      'Peace and quiet',
+      'Lively beach',
+    ])
+    expect(buildBaseProfiles([], 'en')[0].base.summary).toBe(
+      getStayBases('en')[0].summary,
+    )
+  })
+})
+
+describe('formatStationDistance', () => {
+  it('rounds the same way in both languages', () => {
+    expect(formatStationDistance(285)).toBe('unos 300 m')
+    expect(formatStationDistance(1640)).toBe('unos 1,6 km')
+    expect(formatStationDistance(285, 'en')).toBe('about 300 m')
+    expect(formatStationDistance(1640, 'en')).toBe('about 1.6 km')
   })
 })

@@ -1,0 +1,52 @@
+{
+  "san-pedro-del-pinatar": {
+    "sourceHash": "5fbedf86d4a7",
+    "name": "San Pedro del Pinatar",
+    "summary": "The northern end of the coast, between the salt flats and the Mar Menor. Lifeguarded beaches on both seas, a few minutes from one another."
+  },
+  "santiago-de-la-ribera": {
+    "sourceHash": "3f21ac07a054",
+    "name": "Santiago de la Ribera",
+    "summary": "One continuous beachfront on the shore of the Mar Menor. Few beaches, all on the lagoon and with calm water."
+  },
+  "los-alcazares": {
+    "sourceHash": "bd6fc9490797",
+    "name": "Los Alcázares",
+    "summary": "A flat town on the shore of the Mar Menor, with one beach after another. This guide lists all of them as calm-water beaches."
+  },
+  "la-manga": {
+    "sourceHash": "7bffd5b16f56",
+    "name": "La Manga del Mar Menor",
+    "summary": "A strip of sand between two seas: waves on the Mediterranean side and calm water on the Mar Menor side. Many beaches right off the street."
+  },
+  "cabo-de-palos": {
+    "sourceHash": "f04029b0c13e",
+    "name": "Cabo de Palos and Calblanque",
+    "summary": "A fishing village beside the Cabo de Palos and Islas Hormigas marine reserve and the Calblanque regional park. The base for coves, diving and undeveloped beaches; in summer, car access to Calblanque is regulated."
+  },
+  "mar-menor-sur": {
+    "sourceHash": "f7cd53bd6e30",
+    "name": "South shore of the Mar Menor",
+    "summary": "Small villages on the south shore of the lagoon: Los Urrutias, Los Nietos, Islas Menores, Mar de Cristal and Playa Honda. Los Nietos is the end of the Cercanías line that comes from Cartagena."
+  },
+  "cartagena": {
+    "sourceHash": "c0a97bb6836c",
+    "name": "Cartagena",
+    "summary": "A city with a port, a Roman theatre and a railway station, not a beach town: the coves are a journey away from the centre. For combining the beach with sightseeing."
+  },
+  "la-azohia-isla-plana": {
+    "sourceHash": "c8e7c862cf6d",
+    "name": "La Azohía and Isla Plana",
+    "summary": "Two small villages on the bay of Mazarrón, sheltered by Cabo Tiñoso. Coves with a village feel."
+  },
+  "puerto-de-mazarron": {
+    "sourceHash": "278837e851e7",
+    "name": "Puerto de Mazarrón and Bolnuevo",
+    "summary": "The tourist centre of the bay of Mazarrón, with long urban beaches. South of Bolnuevo begins a string of undeveloped coves, several with a nudist tradition, that runs as far as Puntas de Calnegre."
+  },
+  "aguilas": {
+    "sourceHash": "ea9c42cac628",
+    "name": "Águilas",
+    "summary": "A coastal town at the southern end, with urban beaches in the centre and coves on both sides, from Cabo Cope to the Cuatro Calas, on the border with Andalusia."
+  }
+}

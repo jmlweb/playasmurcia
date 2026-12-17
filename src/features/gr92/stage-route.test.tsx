@@ -1,7 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { gr92 } from '@/lib/gr92'
+import { LocaleProvider } from '@/i18n/locale-context'
+import { getGr92, gr92 } from '@/lib/gr92'
 
 import { StageRoute } from './stage-route'
 
@@ -62,5 +63,25 @@ describe('StageRoute', () => {
 
     expect(screen.getByText('Dificultad alta')).toBeTruthy()
     expect(screen.getByText('Dificultad baja-media')).toBeTruthy()
+  })
+})
+
+describe('StageRoute in English', () => {
+  it('translates stages, difficulty and distances', () => {
+    render(
+      <LocaleProvider locale="en">
+        <StageRoute beaches={beaches} stages={getGr92('en').stages} />
+      </LocaleProvider>,
+    )
+
+    const strip = screen.getByRole('list', { name: /Stages to scale/ })
+    expect(within(strip).getAllByRole('listitem')[2].textContent).toBe(
+      'Stage 3: 37.9 km, low to medium difficulty',
+    )
+    expect(screen.getByText('High difficulty')).toBeTruthy()
+    const stage = screen.getByText('Stage 3').closest('li') as HTMLElement
+    expect(within(stage).getByText('Low to medium')).toBeTruthy()
+    expect(stage.textContent).toContain('via Cabo de Palos')
+    expect(stage.textContent).toContain('to Portmán')
   })
 })

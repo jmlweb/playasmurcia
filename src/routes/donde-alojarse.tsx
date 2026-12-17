@@ -14,6 +14,10 @@ import {
   pillLinkOnNightClass,
 } from '@/features/planning/links'
 import { NeedFilter } from '@/features/planning/need-filter'
+import { type Locale, toLocale } from '@/i18n/locale'
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { layoutMessages } from '@/i18n/messages/layout'
+import { planningMessages } from '@/i18n/messages/planning'
 import { pageLinks, pageUrlMeta } from '@/lib/canonical'
 import { pictureUrl } from '@/lib/images'
 import { lifeguardSeasonSource } from '@/lib/lifeguard-season'
@@ -26,8 +30,9 @@ import {
 
 const WHERE_TO_STAY_PATH = '/donde-alojarse'
 
-const fetchBaseCards = createServerFn({ method: 'GET' }).handler(
-  async (): Promise<BaseCardData[]> => {
+const fetchBaseCards = createServerFn({ method: 'GET' })
+  .validator((data: { locale: Locale }) => ({ locale: toLocale(data.locale) }))
+  .handler(async ({ data }): Promise<BaseCardData[]> => {
     const {
       beachToSlug,
       getAllBeaches,
@@ -40,7 +45,7 @@ const fetchBaseCards = createServerFn({ method: 'GET' }).handler(
       getMunicipalityMap(),
     ])
     return (
-      buildBaseProfiles(beaches)
+      buildBaseProfiles(beaches, data.locale)
         // A base whose zones lost every beach would be an empty card
         .filter((profile) => profile.beachCount > 0)
         .map(
@@ -83,53 +88,60 @@ const fetchBaseCards = createServerFn({ method: 'GET' }).handler(
           }),
         )
     )
-  },
-)
-
-const description = `Dónde alojarse en la costa de la Región de Murcia: las zonas comparadas por sus playas, de San Pedro del Pinatar a Águilas, para elegir base antes de reservar.`
+  })
 
 export const Route = createFileRoute('/donde-alojarse')({
-  loader: () => fetchBaseCards(),
-  head: ({ match }) => ({
-    meta: [
-      { title: 'Dónde alojarse en la costa de Murcia - Playas de Murcia' },
-      { name: 'description', content: description },
-      ...pageUrlMeta(WHERE_TO_STAY_PATH, match.context.i18n.locale),
-    ],
-    links: pageLinks(WHERE_TO_STAY_PATH, match.context.i18n.locale),
-  }),
+  loader: ({ context }) =>
+    fetchBaseCards({ data: { locale: context.i18n.locale } }),
+  head: ({ match }) => {
+    const { locale } = match.context.i18n
+    const { documentTitle, description } = planningMessages[locale].whereToStay
+    return {
+      meta: [
+        { title: documentTitle },
+        { name: 'description', content: description },
+        ...pageUrlMeta(WHERE_TO_STAY_PATH, locale),
+      ],
+      links: pageLinks(WHERE_TO_STAY_PATH, locale),
+    }
+  },
   component: WhereToStayPage,
 })
 
 function WhereToStayPage() {
   const bases = Route.useLoaderData()
   const [need, setNeed] = useState<GoodFor>()
+  const locale = useLocale()
+  const { nav } = useMessages(layoutMessages)
+  const {
+    whereToStay: text,
+    home,
+    seeAllBeaches,
+    sources,
+  } = useMessages(planningMessages)
   const shown = new Set(bases.map((base) => base.id))
   const needs = groupBasesByGoodFor(
     stayBases.filter((base) => shown.has(base.id)),
+    locale,
   )
   return (
     <main className="min-h-screen bg-sand-50">
       <PageHero
-        backgroundAlt="Paseo de la playa de La Ermita, Puerto de Mazarrón"
+        backgroundAlt={text.heroAlt}
         backgroundImage={pictureUrl('hero-donde-alojarse.jpg')}
-        breadcrumb={[
-          { label: 'Inicio', href: '/' },
-          { label: 'Dónde alojarse' },
-        ]}
+        breadcrumb={[{ label: home, href: '/' }, { label: nav.whereToStay }]}
         optimizedMaxWidth={2591}
         optimizedName="hero-donde-alojarse"
       >
         <h1 className="mb-4 text-3xl font-normal tracking-tight text-white sm:text-5xl">
-          Dónde alojarse en la costa de Murcia
+          {text.heading}
         </h1>
         <p className="max-w-xl text-lg text-ocean-100 sm:text-xl">
-          {bases.length} zonas comparadas por sus playas, de norte a sur. No
-          recomendamos hoteles.
+          {text.heroLead(bases.length)}
         </p>
       </PageHero>
 
-      <Band labelledBy="que-buscas" title="¿Qué buscas?">
+      <Band labelledBy="que-buscas" title={text.needTitle}>
         <NeedFilter
           labelledBy="que-buscas"
           needs={needs.map(({ goodFor, label, bases: withNeed }) => ({
@@ -157,20 +169,20 @@ function WhereToStayPage() {
 
       <Band
         labelledBy="siguiente-donde-alojarse"
-        title="Ahora, elige fechas"
+        title={text.nextTitle}
         tone="night"
       >
         <div className="flex flex-wrap gap-3">
           <Link className={pillLinkOnNightClass} to="/cuando-ir">
-            Cuándo ir
+            {nav.whenToGo}
           </Link>
           <Link className={pillLinkOnNightClass} to="/explorar">
-            Ver todas las playas
+            {seeAllBeaches}
           </Link>
         </div>
-        <Disclosure className="mt-8" summary="Fuentes" tone="night">
+        <Disclosure className="mt-8" summary={sources} tone="night">
           <p className="max-w-3xl text-sm text-ocean-100">
-            Playas con socorrista según el{' '}
+            {text.lifeguardSource}{' '}
             <a
               className={inlineLinkOnNightClass}
               href={lifeguardSeasonSource.url}
@@ -179,7 +191,7 @@ function WhereToStayPage() {
             >
               {lifeguardSeasonSource.label}
             </a>
-            . Plazas en viviendas turísticas:{' '}
+            . {text.bedsSource}{' '}
             <a
               className={inlineLinkOnNightClass}
               href={factSources.touristHousing.url}
@@ -188,8 +200,7 @@ function WhereToStayPage() {
             >
               {factSources.touristHousing.label}
             </a>
-            ; la cifra es de todo el municipio, no de la zona. Las descripciones
-            son propias.
+            {text.sourcesTail}
           </p>
         </Disclosure>
       </Band>

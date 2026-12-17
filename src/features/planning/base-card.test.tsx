@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import type { BaseCardData } from './base-card'
 
 import { BaseCard } from './base-card'
@@ -129,5 +131,37 @@ describe('BaseCard', () => {
         'Tren: estación de Cercanías Los Nietos, a unos 300 m de la playa más cercana.',
       ),
     ).toBeTruthy()
+  })
+})
+
+describe('BaseCard in English', () => {
+  it('translates its labels and formats numbers the English way', () => {
+    const { container } = render(
+      <LocaleProvider locale="en">
+        <BaseCard
+          base={{
+            ...base,
+            train: { station: 'Los Nietos', distanceMeters: 1640 },
+          }}
+        />
+      </LocaleProvider>,
+    )
+
+    expect(screen.getByText('With small children')).toBeTruthy()
+    expect(screen.getByText('With a lifeguard')).toBeTruthy()
+    expect(hrefOf('Beaches in San Javier')).toBe('/municipios/san-javier')
+    const details = container.querySelector('details')
+    expect(details?.textContent).toContain(
+      'Sea: 13 on the Mediterranean and 18 on the Mar Menor.',
+    )
+    expect(details?.textContent).toContain(
+      'Train: Los Nietos Cercanías station, about 1.6 km from the nearest beach.',
+    )
+    expect(
+      screen.getByText(
+        'Beds in tourist housing: 4,778 across the whole municipality of San Javier.',
+      ),
+    ).toBeTruthy()
+    expect(details?.textContent).not.toMatch(/Mar:|Tren:|Plazas/)
   })
 })

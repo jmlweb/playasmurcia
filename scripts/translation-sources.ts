@@ -50,6 +50,46 @@ export const TRANSLATION_FILES: readonly TranslationFile[] = [
         ]),
       ),
   },
+  {
+    name: 'stay-bases.json',
+    sources: () =>
+      Object.fromEntries(
+        readJson<{
+          bases: { id: string; name: string; summary: string }[]
+        }>('data/stay-bases.json').bases.map((base) => [
+          base.id,
+          [base.name, base.summary],
+        ]),
+      ),
+  },
+  {
+    name: 'gr92.json',
+    sources: () => {
+      const trail = readJson<{
+        source: string
+        lengthText: string
+        start: string
+        end: string
+        stages: { number: number; route: string }[]
+        beaches: Record<string, string>
+      }>('data/gr92.json')
+      return {
+        _meta: [trail.source, trail.lengthText, trail.start, trail.end],
+        ...Object.fromEntries(
+          trail.stages.map((stage) => [
+            `stage-${String(stage.number)}`,
+            [stage.route],
+          ]),
+        ),
+        ...Object.fromEntries(
+          Object.entries(trail.beaches).map(([code, note]) => [
+            `beach-${code}`,
+            [note],
+          ]),
+        ),
+      }
+    },
+  },
 ]
 
 const translationPath = (name: string) => `data/translations/en/${name}`

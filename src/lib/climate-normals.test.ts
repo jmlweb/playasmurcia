@@ -5,6 +5,7 @@ import {
   formatAirTemperature,
   formatOneDecimal,
   formatTemperatureRange,
+  formatWholeNumber,
 } from './climate-normals'
 
 describe('climate normals data', () => {
@@ -49,5 +50,20 @@ describe('climate formatters', () => {
   it('keeps one decimal with a comma', () => {
     expect(formatOneDecimal(0.3)).toBe('0,3')
     expect(formatOneDecimal(4)).toBe('4,0')
+  })
+})
+
+describe('climate formatters in English', () => {
+  it('use the decimal point and keep the same rounding', () => {
+    expect(formatOneDecimal(0.3, 'en')).toBe('0.3')
+    expect(formatOneDecimal(10, 'en')).toBe('10.0')
+    expect(formatAirTemperature(28.6, 'en')).toBe('29 °C')
+    expect(formatTemperatureRange(29.8, 22.2, 'en')).toBe('30 / 22 °C')
+    expect(formatWholeNumber(17.4, 'en')).toBe('17')
+  })
+
+  it('stay Spanish by default', () => {
+    expect(formatOneDecimal(0.3)).toBe('0,3')
+    expect(formatWholeNumber(17.4)).toBe('17')
   })
 })

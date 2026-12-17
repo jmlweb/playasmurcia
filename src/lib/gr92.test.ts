@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import beaches from '../../data/beaches.json'
 import {
   formatStageKm,
+  getGr92,
   getGr92Note,
   gr92,
   gr92BeachCodes,
@@ -66,5 +67,51 @@ describe('gr92BeachStage', () => {
     for (const code of gr92BeachCodes) {
       expect(getGr92Note(code)).toContain(String(gr92BeachStage[code]))
     }
+  })
+})
+
+describe('English GR-92 copy', () => {
+  const english = getGr92('en')
+
+  it('translates the prose and keeps the figures', () => {
+    expect(english.lengthText).toBe('almost 180 km')
+    expect(english.start).toBe('Playa del Mojón, in San Pedro del Pinatar')
+    expect(english.end).toBe('Cala Cerrada, in Águilas')
+    expect(english.source.label).toContain('«Aventuras al aire libre»')
+    expect(english.source.url).toBe(gr92.source.url)
+    expect(
+      english.stages.map(({ route: _route, ...figures }) => figures),
+    ).toEqual(gr92.stages.map(({ route: _route, ...figures }) => figures))
+  })
+
+  it('keeps the points and place names of every stage', () => {
+    english.stages.forEach((stage, index) => {
+      const points = splitStageRoute(stage.route)
+      const spanish = splitStageRoute(gr92.stages[index].route)
+      expect(points.length, String(stage.number)).toBe(spanish.length)
+      expect(stage.route, String(stage.number)).not.toContain(' y ')
+      expect(points.at(-1)?.locality).toBe(
+        spanish.at(-1)?.locality?.replace(' y ', ' and '),
+      )
+    })
+  })
+
+  it('returns the Spanish trail by default', () => {
+    expect(getGr92()).toBe(gr92)
+  })
+
+  it('has an English note for every listed beach, naming the same stage', () => {
+    for (const code of gr92BeachCodes) {
+      const note = getGr92Note(code, 'en')
+      expect(note).toMatch(/[Ss]tage \d/)
+      expect(note).toContain(String(gr92BeachStage[code]))
+      expect(note).not.toBe(getGr92Note(code))
+    }
+    expect(getGr92Note('000', 'en')).toBeUndefined()
+    expect(getGr92Note('constructor')).toBeUndefined()
+  })
+
+  it('writes stage lengths with a decimal point', () => {
+    expect(formatStageKm(10.75, 'en')).toBe('10.75 km')
   })
 })

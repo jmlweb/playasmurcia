@@ -11,9 +11,11 @@ import {
   inlineLinkClass as linkClass,
   pillLinkClass,
 } from '@/features/planning/links'
+import { INTL_LOCALE } from '@/i18n/locale'
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { planningMessages } from '@/i18n/messages/planning'
 import { parseImageFilename } from '@/lib/images'
-import { goodForLabels, splitSummary } from '@/lib/stay-bases'
-import { formatWalkDistance } from '@/lib/train-access'
+import { formatStationDistance, splitSummary } from '@/lib/stay-bases'
 
 export type BaseCardMunicipality = {
   name: string
@@ -39,12 +41,15 @@ export type BaseCardData = {
   cover: { picture: string; beachName: string; beachSlug: string } | undefined
 }
 
-const thousands = new Intl.NumberFormat('es-ES')
+type BaseCardText = (typeof planningMessages)['es']['baseCard']
 
-const seaLine = ({ mediterraneanCount, marMenorCount }: BaseCardData) => {
-  if (marMenorCount === 0) return 'Mediterráneo'
-  if (mediterraneanCount === 0) return 'Mar Menor'
-  return `${String(mediterraneanCount)} en el Mediterráneo y ${String(marMenorCount)} en el Mar Menor`
+const seaLine = (
+  { mediterraneanCount, marMenorCount }: BaseCardData,
+  text: BaseCardText,
+) => {
+  if (marMenorCount === 0) return text.mediterranean
+  if (mediterraneanCount === 0) return text.marMenor
+  return text.seaSplit(mediterraneanCount, marMenorCount)
 }
 
 type BaseCardProps = {
@@ -60,11 +65,18 @@ export function BaseCard({
   tone = 'sand',
   isFlipped = false,
 }: BaseCardProps) {
+  const locale = useLocale()
+  const {
+    baseCard: text,
+    goodFor: goodForLabels,
+    and,
+  } = useMessages(planningMessages)
+  const thousands = new Intl.NumberFormat(INTL_LOCALE[locale])
   const { lead, rest } = splitSummary(base.summary)
   const [strongest] = [...base.counts].sort((a, b) => b.count - a.count)
   const figures = [
-    { label: 'Playas', value: String(base.beachCount) },
-    { label: 'Con socorrista', value: String(base.lifeguardedCount) },
+    { label: text.beaches, value: String(base.beachCount) },
+    { label: text.withLifeguard, value: String(base.lifeguardedCount) },
     ...(strongest
       ? [{ label: strongest.label, value: String(strongest.count) }]
       : []),
@@ -145,12 +157,12 @@ export function BaseCard({
                 params={{ slug: municipality.slug }}
                 to="/municipios/$slug"
               >
-                Playas de {municipality.name}
+                {text.beachesOf(municipality.name)}
               </Link>
             ))}
           </div>
 
-          <Disclosure className="mt-3" summary="Más datos">
+          <Disclosure className="mt-3" summary={text.moreData}>
             {rest && <p className="mb-3 text-sm text-gray-800">{rest}</p>}
             {base.counts.length > 0 && (
               <dl className="mb-3 grid grid-cols-3 gap-x-6 gap-y-2">
@@ -165,29 +177,29 @@ export function BaseCard({
               </dl>
             )}
             <ul className="space-y-1 text-sm text-gray-700">
-              <li>Mar: {seaLine(base)}.</li>
+              <li>{text.sea(seaLine(base, text))}</li>
               {base.train && (
                 <li>
-                  Tren: estación de Cercanías {base.train.station}, a{' '}
-                  {formatWalkDistance(base.train.distanceMeters)} de la playa
-                  más cercana.
+                  {text.train(
+                    base.train.station,
+                    formatStationDistance(base.train.distanceMeters, locale),
+                  )}
                 </li>
               )}
               {withBeds.length > 0 && (
                 <li>
-                  Plazas en viviendas turísticas:{' '}
+                  {text.beds}{' '}
                   {withBeds
-                    .map(
-                      ({ name, touristBeds }) =>
-                        `${thousands.format(touristBeds ?? 0)} en todo el municipio de ${name}`,
+                    .map(({ name, touristBeds }) =>
+                      text.bedsIn(thousands.format(touristBeds ?? 0), name),
                     )
-                    .join(' y ')}
+                    .join(` ${and} `)}
                   .
                 </li>
               )}
               {base.topBeaches.length > 0 && (
                 <li>
-                  Para empezar:{' '}
+                  {text.startWith}{' '}
                   {base.topBeaches.map((beach, index) => (
                     <span key={beach.slug}>
                       {index > 0 && ', '}
