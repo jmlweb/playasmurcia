@@ -222,6 +222,50 @@ describe('Navbar', () => {
     ).toBe('false')
   })
 
+  it.each(['/cuando-ir', '/donde-alojarse', '/gr-92'])(
+    'marks the guides trigger on %s and leaves it unmarked elsewhere',
+    (pathname) => {
+      const { unmount } = renderNavbar(pathname)
+      expect(screen.getByRole('button', { name: 'Guías' }).ariaCurrent).toBe(
+        'true',
+      )
+      unmount()
+      renderNavbar('/colecciones')
+      expect(
+        screen.getByRole('button', { name: 'Guías' }).ariaCurrent,
+      ).toBeNull()
+    },
+  )
+
+  it('lists the three guides in the guides popover', async () => {
+    renderNavbar('/gr-92')
+    fireEvent.click(screen.getByRole('button', { name: 'Guías' }))
+    const popover = await screen.findByRole('dialog', { name: 'Guías' })
+    const links = within(popover).getAllByRole('link')
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/cuando-ir',
+      '/donde-alojarse',
+      '/gr-92',
+    ])
+    expect(links.map((link) => link.ariaCurrent)).toEqual([null, null, 'page'])
+  })
+
+  it('opens the phone guides group inside its section', () => {
+    renderNavbar('/cuando-ir')
+    openMenu()
+    const menu = within(getMenu())
+    const toggle = menu.getByRole('button', { name: 'Guías' })
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(menu.getByRole('link', { name: 'Cuándo ir' }).ariaCurrent).toBe(
+      'page',
+    )
+    expect(
+      menu
+        .getByRole('button', { name: 'Colecciones' })
+        .getAttribute('aria-expanded'),
+    ).toBe('false')
+  })
+
   describe('search', () => {
     const scrollIntoView = vi.fn()
 

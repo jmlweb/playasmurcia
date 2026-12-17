@@ -284,9 +284,10 @@ The whole set is smooth as beach pebbles: rounded, tactile and quiet, changing c
 ### Navigation
 
 - **Bar:** Sticky Chart Night bar with a `white/10` bottom border, slightly translucent from `sm` up.
-- **Links:** Hoy, Todas las playas, Municipios and Colecciones, in that order. 14px medium in Sounding Blue, white on hover and focus. Hoy leads to the homepage coast strip and carries no live data itself.
+- **Links:** Hoy, Todas las playas, Municipios, Colecciones and Guías, in that order. Between `sm` and `md` the brand shows only its wave mark, so the five links fit on one line. 14px medium in Sounding Blue, white on hover and focus. Hoy leads to the homepage coast strip and carries no live data itself.
 - **Colecciones popover:** Night-blue panel (`ocean-800`) with 12px corners, a Floating panel shadow and a single list with count pills, closing on a link to `/colecciones`. It scrolls within the viewport on short screens.
-- **Mobile:** A hamburger opens a panel under the bar with the same four items in 44px rows. Colecciones is a collapsible group, open by default inside its section. It scrolls on its own, locks the page behind it and closes on navigation or Esc.
+- **Guías popover:** The same panel with three links and no counts: Cuándo ir, Dónde alojarse and GR-92. The entry shows the active underline on the three guide routes. Hover, keyboard and Esc behave as in the Colecciones popover.
+- **Mobile:** A hamburger opens a panel under the bar with the same five items in 44px rows. Colecciones and Guías are collapsible groups, each open by default inside its section. It scrolls on its own, locks the page behind it and closes on navigation or Esc.
 - **Footer:** A Night Water colophon. The brand with its wave mark and a line of counts derived from the data, and a link to all beaches, then Municipios (por orden alfabético) and Colecciones destacadas as tabular rows with count pills and Lantern Coral labels, each closing on its index link. On phones both groups collapse into exclusive native disclosures in 44px rows. It closes on a Fuentes list mapping each fact to its linked source, then, under its own hairline, the personal, ad-free line above the copyright, all at 14px.
 
 ### Beach Card Weather Pill

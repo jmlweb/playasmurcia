@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 
 import { Popover } from '@base-ui/react/popover'
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
@@ -23,6 +23,19 @@ const isInSection = (pathname: string, section: readonly string[]) =>
   section.some((root) => pathname === root || pathname.startsWith(`${root}/`))
 
 const collectionsSection = ['/colecciones']
+
+const guideLinks = [
+  { to: '/cuando-ir' as const, label: 'Cuándo ir' },
+  { to: '/donde-alojarse' as const, label: 'Dónde alojarse' },
+  { to: '/gr-92' as const, label: 'GR-92, el sendero de la costa' },
+]
+const guidesSection = guideLinks.map(({ to }) => to)
+
+const popoverItemClass = (active: boolean) =>
+  `flex items-center justify-between rounded-lg px-2.5 py-1.5 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-800 focus-visible:outline-none pointer-coarse:min-h-11 ${active ? 'bg-ocean-700 font-semibold text-white' : 'text-ocean-100 hover:bg-ocean-700 hover:text-white focus-visible:bg-ocean-700 focus-visible:text-white'}`
+
+const mobileItemClass = (active: boolean) =>
+  `flex min-h-11 items-center justify-between text-base transition-colors hover:text-white ${active ? 'font-semibold text-white' : 'text-ocean-200'} ${darkFocusRing}`
 
 const currentValue = (pathname: string, to: string) =>
   pathname === to ? 'page' : 'true'
@@ -53,9 +66,17 @@ const touchNavTarget = 'pointer-coarse:-my-3 pointer-coarse:min-h-11'
 const touchSearchTarget =
   'sm:pointer-coarse:-m-2 sm:pointer-coarse:ml-3 sm:pointer-coarse:h-11 sm:pointer-coarse:w-11'
 
-function NavDropdown({ label, navData }: { label: string; navData: NavData }) {
+function NavDropdown({
+  label,
+  section,
+  children,
+}: {
+  label: string
+  section: readonly string[]
+  children: ReactNode
+}) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
-  const inSection = isInSection(pathname, collectionsSection)
+  const inSection = isInSection(pathname, section)
   const triggerRef = useRef<HTMLButtonElement>(null)
 
   // Hangs the popup from the bar's bottom edge instead of the trigger text,
@@ -105,38 +126,7 @@ function NavDropdown({ label, navData }: { label: string; navData: NavData }) {
             aria-label={label}
             className="max-h-[var(--available-height)] w-72 overflow-y-auto overscroll-contain rounded-xl border border-white/10 bg-ocean-800 p-3 shadow-2xl"
           >
-            <ul className="space-y-1">
-              {navData.characteristics.map((c) => {
-                const active = pathname.startsWith(c.href)
-                return (
-                  <li key={c.href}>
-                    <Link
-                      aria-current={active ? 'page' : undefined}
-                      className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-800 focus-visible:outline-none pointer-coarse:min-h-11 ${active ? 'bg-ocean-700 font-semibold text-white' : 'text-ocean-100 hover:bg-ocean-700 hover:text-white focus-visible:bg-ocean-700 focus-visible:text-white'}`}
-                      params={{ slug: c.href.split('/').pop()! }}
-                      to="/colecciones/$slug"
-                    >
-                      {c.label}
-                      <span className="ml-2 rounded-full bg-ocean-700/60 px-2 py-0.5 text-xs text-ocean-200 tabular-nums">
-                        {c.count}
-                        <span className="sr-only">
-                          {beachCountUnit(c.count)}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-            <div className="mt-2 border-t border-ocean-700 pt-2">
-              <Link
-                activeOptions={{ exact: true, includeSearch: false }}
-                className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-ocean-200 transition-colors hover:bg-ocean-700 hover:text-white focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-800 focus-visible:outline-none pointer-coarse:min-h-11"
-                to="/colecciones"
-              >
-                Ver todas →
-              </Link>
-            </div>
+            {children}
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
@@ -144,17 +134,79 @@ function NavDropdown({ label, navData }: { label: string; navData: NavData }) {
   )
 }
 
+function CollectionsPopoverItems({ navData }: { navData: NavData }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+
+  return (
+    <>
+      <ul className="space-y-1">
+        {navData.characteristics.map((c) => {
+          const active = pathname.startsWith(c.href)
+          return (
+            <li key={c.href}>
+              <Link
+                aria-current={active ? 'page' : undefined}
+                className={popoverItemClass(active)}
+                params={{ slug: c.href.split('/').pop()! }}
+                to="/colecciones/$slug"
+              >
+                {c.label}
+                <span className="ml-2 rounded-full bg-ocean-700/60 px-2 py-0.5 text-xs text-ocean-200 tabular-nums">
+                  {c.count}
+                  <span className="sr-only">{beachCountUnit(c.count)}</span>
+                </span>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+      <div className="mt-2 border-t border-ocean-700 pt-2">
+        <Link
+          activeOptions={{ exact: true, includeSearch: false }}
+          className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-ocean-200 transition-colors hover:bg-ocean-700 hover:text-white focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-800 focus-visible:outline-none pointer-coarse:min-h-11"
+          to="/colecciones"
+        >
+          Ver todas →
+        </Link>
+      </div>
+    </>
+  )
+}
+
+function GuidesPopoverItems() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+
+  return (
+    <ul className="space-y-1">
+      {guideLinks.map(({ to, label }) => {
+        const active = pathname === to
+        return (
+          <li key={to}>
+            <Link
+              aria-current={active ? 'page' : undefined}
+              className={popoverItemClass(active)}
+              to={to}
+            >
+              {label}
+            </Link>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 function MobileDropdown({
   label,
-  navData,
-  onNavigate,
+  section,
+  children,
 }: {
   label: string
-  navData: NavData
-  onNavigate: () => void
+  section: readonly string[]
+  children: ReactNode
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
-  const inSection = isInSection(pathname, collectionsSection)
+  const inSection = isInSection(pathname, section)
   // The panel mounts on every open, so this follows the current page
   const [open, setOpen] = useState(inSection)
 
@@ -174,38 +226,73 @@ function MobileDropdown({
           className={`h-4 w-4 motion-safe:transition-transform ${open ? 'rotate-180' : ''}`}
         />
       </button>
-      {open && (
-        <div className="pb-2 pl-3">
-          {navData.characteristics.map((c) => {
-            const active = pathname === c.href
-            return (
-              <Link
-                key={c.href}
-                aria-current={active ? 'page' : undefined}
-                className={`flex min-h-11 items-center justify-between text-base transition-colors hover:text-white ${active ? 'font-semibold text-white' : 'text-ocean-200'} ${darkFocusRing}`}
-                params={{ slug: c.href.split('/').pop()! }}
-                to="/colecciones/$slug"
-                onClick={onNavigate}
-              >
-                {c.label}
-                <span className="text-xs text-ocean-200 tabular-nums">
-                  {c.count}
-                  <span className="sr-only">{beachCountUnit(c.count)}</span>
-                </span>
-              </Link>
-            )
-          })}
+      {open && <div className="pb-2 pl-3">{children}</div>}
+    </div>
+  )
+}
+
+function CollectionsMobileItems({
+  navData,
+  onNavigate,
+}: {
+  navData: NavData
+  onNavigate: () => void
+}) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+
+  return (
+    <>
+      {navData.characteristics.map((c) => {
+        const active = pathname === c.href
+        return (
           <Link
-            activeOptions={{ exact: true, includeSearch: false }}
-            className={`flex min-h-11 items-center text-base font-medium transition-colors hover:text-white ${pathname === '/colecciones' ? 'text-white' : 'text-ocean-200'} ${darkFocusRing}`}
-            to="/colecciones"
+            key={c.href}
+            aria-current={active ? 'page' : undefined}
+            className={mobileItemClass(active)}
+            params={{ slug: c.href.split('/').pop()! }}
+            to="/colecciones/$slug"
             onClick={onNavigate}
           >
-            Ver todas →
+            {c.label}
+            <span className="text-xs text-ocean-200 tabular-nums">
+              {c.count}
+              <span className="sr-only">{beachCountUnit(c.count)}</span>
+            </span>
           </Link>
-        </div>
-      )}
-    </div>
+        )
+      })}
+      <Link
+        activeOptions={{ exact: true, includeSearch: false }}
+        className={`flex min-h-11 items-center text-base font-medium transition-colors hover:text-white ${pathname === '/colecciones' ? 'text-white' : 'text-ocean-200'} ${darkFocusRing}`}
+        to="/colecciones"
+        onClick={onNavigate}
+      >
+        Ver todas →
+      </Link>
+    </>
+  )
+}
+
+function GuidesMobileItems({ onNavigate }: { onNavigate: () => void }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+
+  return (
+    <>
+      {guideLinks.map(({ to, label }) => {
+        const active = pathname === to
+        return (
+          <Link
+            key={to}
+            aria-current={active ? 'page' : undefined}
+            className={mobileItemClass(active)}
+            to={to}
+            onClick={onNavigate}
+          >
+            {label}
+          </Link>
+        )
+      })}
+    </>
   )
 }
 
@@ -296,9 +383,12 @@ export function Navbar({ navData }: { navData: NavData }) {
             onClick={closeMenu}
           >
             <WaveMarkIcon className="h-6 w-6 shrink-0 text-ocean-400" />
-            Playas de Murcia
+            {/* Five links do not fit beside the name between sm and md */}
+            <span className="whitespace-nowrap sm:max-md:sr-only">
+              Playas de Murcia
+            </span>
           </Link>
-          <div className="ml-auto hidden items-center gap-4 sm:flex md:gap-6">
+          <div className="ml-auto hidden items-center gap-4 whitespace-nowrap sm:flex md:gap-6">
             <TodayLink
               className={`inline-flex items-center text-sm font-medium text-ocean-200 transition-colors hover:text-white focus-visible:text-white ${navItemUnderline(false)} ${touchNavTarget} ${darkFocusRing}`}
               onNavigate={closeMenu}
@@ -317,7 +407,12 @@ export function Navbar({ navData }: { navData: NavData }) {
                 </Link>
               )
             })}
-            <NavDropdown label="Colecciones" navData={navData} />
+            <NavDropdown label="Colecciones" section={collectionsSection}>
+              <CollectionsPopoverItems navData={navData} />
+            </NavDropdown>
+            <NavDropdown label="Guías" section={guidesSection}>
+              <GuidesPopoverItems />
+            </NavDropdown>
           </div>
           {/* A plain anchor, not a router Link: the router would mark it current
               on /explorar next to "Todas las playas", and ignores the hash */}
@@ -428,11 +523,15 @@ export function Navbar({ navData }: { navData: NavData }) {
                 </Link>
               )
             })}
-            <MobileDropdown
-              label="Colecciones"
-              navData={navData}
-              onNavigate={closeMenu}
-            />
+            <MobileDropdown label="Colecciones" section={collectionsSection}>
+              <CollectionsMobileItems
+                navData={navData}
+                onNavigate={closeMenu}
+              />
+            </MobileDropdown>
+            <MobileDropdown label="Guías" section={guidesSection}>
+              <GuidesMobileItems onNavigate={closeMenu} />
+            </MobileDropdown>
           </div>
         )}
       </nav>
