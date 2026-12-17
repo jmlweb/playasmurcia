@@ -73,10 +73,10 @@ function Gr92Page() {
   return (
     <main className="min-h-screen bg-sand-50">
       <PageHero
-        backgroundAlt="Costa de la Región de Murcia"
-        backgroundImage={pictureUrl('hero-municipios.png')}
+        backgroundAlt="Costa de Calblanque sobre la playa Negrete"
+        backgroundImage={pictureUrl('hero-gr-92.jpg')}
         breadcrumb={[{ label: 'Inicio', href: '/' }, { label: 'GR-92' }]}
-        optimizedName="hero-municipios"
+        optimizedName="hero-gr-92"
       >
         <h1 className="mb-4 text-3xl font-normal tracking-tight text-white sm:text-5xl">
           GR-92, el sendero de la Costa Cálida

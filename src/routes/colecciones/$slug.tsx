@@ -22,13 +22,14 @@ import { ResultsSummary } from '@/features/listing/results-summary'
 import { SortSelect } from '@/features/listing/sort-select'
 import { sortBeaches } from '@/lib/beach-filters'
 import { canonicalLink, ogUrlMeta } from '@/lib/canonical'
+import { pickCollectionHeroPicture } from '@/lib/collection-covers'
 import {
   allCollections,
   filterBeachesByCollection,
   getCollectionBySlug,
 } from '@/lib/collections'
 import { validateListingSearch } from '@/lib/explorer-search'
-import { pictureUrl } from '@/lib/images'
+import { parseImageFilename, pictureUrl } from '@/lib/images'
 import {
   MAR_MENOR_COLLECTION_SLUG,
   marMenorReport,
@@ -78,6 +79,7 @@ const fetchCollectionData = createServerFn({ method: 'GET' })
         description: collection.description,
         metaDescription: collection.metaDescription,
       },
+      heroPicture: pickCollectionHeroPicture(beaches, collection.slug),
       items,
       tags,
     }
@@ -113,7 +115,8 @@ export const Route = createFileRoute('/colecciones/$slug')({
 })
 
 function CollectionPage() {
-  const { collection, items, tags } = Route.useLoaderData()
+  const { collection, items, tags, heroPicture } = Route.useLoaderData()
+  const heroFile = heroPicture ?? 'hero-colecciones.png'
   const beaches = useMemo(() => items.map((i) => i.beach), [items])
   const weatherData = useCardWeather(beaches)
   const flagData = useCardFlags(beaches)
@@ -163,13 +166,15 @@ function CollectionPage() {
     <main className="min-h-screen bg-sand-50">
       <PageHero
         backgroundAlt="Playas de la Región de Murcia"
-        backgroundImage={pictureUrl('hero-colecciones.png')}
+        backgroundImage={pictureUrl(heroFile)}
         breadcrumb={[
           { label: 'Inicio', href: '/' },
           { label: 'Colecciones', href: '/colecciones' },
           { label: collection.title },
         ]}
-        optimizedName="hero-colecciones"
+        // Beach photos vary in size, so they are served at 1200px only
+        optimizedMaxWidth={heroPicture ? 1200 : undefined}
+        optimizedName={parseImageFilename(heroFile).baseName}
       >
         <h1 className="mb-4 text-3xl font-normal tracking-tight text-white sm:text-4xl">
           {collection.title}

@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest'
 
 import type { Beach } from '@/types/beach'
 
-import { pickCoverPicture } from './collection-covers'
+import {
+  assignCollectionCovers,
+  pickCollectionHeroPicture,
+  pickCoverPicture,
+} from './collection-covers'
 
 function makeBeach(overrides: Partial<Beach> & { code: string }): Beach {
   return {
@@ -55,5 +59,54 @@ describe('pickCoverPicture', () => {
     const beaches = [makeBeach({ code: 'a', pictures: [] })]
 
     expect(pickCoverPicture(beaches, new Set())).toBeUndefined()
+  })
+})
+
+describe('assignCollectionCovers', () => {
+  it('gives the sea collection the best photo and the next one to a theme', () => {
+    const beaches = [
+      makeBeach({ code: 'a', dogFriendly: true, pictureQualityScore: 3 }),
+      makeBeach({ code: 'b', dogFriendly: true, pictureQualityScore: 2 }),
+    ]
+
+    const covers = assignCollectionCovers(beaches)
+
+    expect(covers.get('mar-mediterraneo')?.code).toBe('a')
+    expect(covers.get('playas-para-perros')?.code).toBe('b')
+  })
+})
+
+describe('pickCollectionHeroPicture', () => {
+  it('uses the cover of the collection when it has the top score', () => {
+    const beaches = [
+      makeBeach({ code: 'a', sea: 1, pictureQualityScore: 3 }),
+      makeBeach({ code: 'b', dogFriendly: true, pictureQualityScore: 3 }),
+    ]
+
+    expect(pickCollectionHeroPicture(beaches, 'playas-para-perros')).toBe(
+      'b.jpg',
+    )
+  })
+
+  it('falls back to a top-scored member that covers another collection', () => {
+    const beaches = [
+      makeBeach({ code: 'a', dogFriendly: true, pictureQualityScore: 3 }),
+      makeBeach({ code: 'b', dogFriendly: true, pictureQualityScore: 2 }),
+    ]
+
+    expect(pickCollectionHeroPicture(beaches, 'playas-para-perros')).toBe(
+      'a.jpg',
+    )
+  })
+
+  it('returns undefined when no member has a top-scored photo', () => {
+    const beaches = [
+      makeBeach({ code: 'a', dogFriendly: true, pictureQualityScore: 2 }),
+    ]
+
+    expect(
+      pickCollectionHeroPicture(beaches, 'playas-para-perros'),
+    ).toBeUndefined()
+    expect(pickCollectionHeroPicture(beaches, 'no-existe')).toBeUndefined()
   })
 })

@@ -4,7 +4,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { PageHero } from '@/components/layout/page-hero'
 import { CollectionCard } from '@/features/collections/collection-card'
 import { canonicalLink, ogUrlMeta } from '@/lib/canonical'
-import { pickCoverPicture } from '@/lib/collection-covers'
+import { assignCollectionCovers } from '@/lib/collection-covers'
 import {
   collections,
   filterBeachesByCollection,
@@ -16,8 +16,7 @@ const fetchCollectionsData = createServerFn({ method: 'GET' }).handler(
   async () => {
     const { getAllBeaches } = await import('@/lib/db-data/beach-queries')
     const beaches = await getAllBeaches()
-    const usedCoverCodes = new Set<string>()
-    // Seas first: they are the flagship collections, so they get the best photos.
+    const covers = assignCollectionCovers(beaches)
     const toItem = (collection: (typeof collections)[number]) => {
       const members = filterBeachesByCollection(beaches, collection)
       return {
@@ -25,7 +24,7 @@ const fetchCollectionsData = createServerFn({ method: 'GET' }).handler(
         title: collection.title,
         description: collection.description,
         beachCount: members.length,
-        coverPicture: pickCoverPicture(members, usedCoverCodes),
+        coverPicture: covers.get(collection.slug)?.pictures?.[0],
       }
     }
     const seas = seaCollections.map(toItem)

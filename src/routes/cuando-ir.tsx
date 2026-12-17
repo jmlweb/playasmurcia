@@ -66,10 +66,10 @@ function WhenToGoPage() {
   return (
     <main className="min-h-screen bg-sand-50">
       <PageHero
-        backgroundAlt="Costa de la Región de Murcia"
-        backgroundImage={pictureUrl('hero-municipios.png')}
+        backgroundAlt="Bañistas en Cala Flores, Cabo de Palos"
+        backgroundImage={pictureUrl('hero-cuando-ir.jpg')}
         breadcrumb={[{ label: 'Inicio', href: '/' }, { label: 'Cuándo ir' }]}
-        optimizedName="hero-municipios"
+        optimizedName="hero-cuando-ir"
       >
         <h1 className="mb-4 text-3xl font-normal tracking-tight text-white sm:text-5xl">
           Cuándo ir a las playas de Murcia

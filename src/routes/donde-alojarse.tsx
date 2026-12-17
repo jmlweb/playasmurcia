@@ -111,13 +111,14 @@ function WhereToStayPage() {
   return (
     <main className="min-h-screen bg-sand-50">
       <PageHero
-        backgroundAlt="Costa de la Región de Murcia"
-        backgroundImage={pictureUrl('hero-municipios.png')}
+        backgroundAlt="Paseo de la playa de La Ermita, Puerto de Mazarrón"
+        backgroundImage={pictureUrl('hero-donde-alojarse.jpg')}
         breadcrumb={[
           { label: 'Inicio', href: '/' },
           { label: 'Dónde alojarse' },
         ]}
-        optimizedName="hero-municipios"
+        optimizedMaxWidth={2591}
+        optimizedName="hero-donde-alojarse"
       >
         <h1 className="mb-4 text-3xl font-normal tracking-tight text-white sm:text-5xl">
           Dónde alojarse en la costa de Murcia

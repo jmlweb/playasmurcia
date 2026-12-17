@@ -38,7 +38,7 @@ type PageHeroProps = {
   backgroundAlt?: string
   /** Base name inside optimized/, e.g. "hero-municipios" */
   optimizedName?: string
-  /** Width descriptor (w) for the full optimized asset in srcset; default 2752 */
+  /** Width descriptor (w) for the full optimized asset in srcset; default 2752. At 1200 or less only the 1200px variant is offered */
   optimizedMaxWidth?: number
   /** Intrinsic size hints for the fallback img (CLS) */
   imageWidth?: number
@@ -67,6 +67,8 @@ function HeroImage({
   imageWidth?: number
   imageHeight?: number
 }) {
+  // At 1200 or less the 1200px variant is the largest one worth serving
+  const hasLargeVariant = optimizedMaxWidth > 1200
   const opt = optimizedName
     ? pictureUrl(`optimized/${optimizedName}`)
     : undefined
@@ -79,11 +81,19 @@ function HeroImage({
     return (
       <picture style={{ display: 'contents' }}>
         <source
-          srcSet={`${opt}-full.avif 1200w, ${opt}.avif ${optimizedMaxWidth}w`}
+          srcSet={
+            hasLargeVariant
+              ? `${opt}-full.avif 1200w, ${opt}.avif ${optimizedMaxWidth}w`
+              : `${opt}-full.avif`
+          }
           type="image/avif"
         />
         <source
-          srcSet={`${opt}-full.webp 1200w, ${opt}.webp ${optimizedMaxWidth}w`}
+          srcSet={
+            hasLargeVariant
+              ? `${opt}-full.webp 1200w, ${opt}.webp ${optimizedMaxWidth}w`
+              : `${opt}-full.webp`
+          }
           type="image/webp"
         />
         <img

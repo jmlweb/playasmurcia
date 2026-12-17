@@ -187,6 +187,22 @@ Height tiers create visual hierarchy between the homepage, beach detail and inne
 - **Copy**: subtitle max one line on desktop (≈2 on mobile).
 - **Uniqueness**: each collection/municipality uses its own hero photo; do not reuse the same image on an index and its detail pages.
 
+### Hero files
+
+Fixed heroes live in `public/pictures/` (variants in `optimized/`) and are mirrored to R2 with `pnpm sync:pictures`. To add one, save a JPEG or PNG about 2752px wide as `hero-<page>`, run `pnpm optimize:images`, then sync.
+
+| File                      | Page              | Subject                                                      |
+| ------------------------- | ----------------- | ------------------------------------------------------------ |
+| `hero.png`                | `/`               | Coast panorama                                               |
+| `hero-explorar.png`       | `/explorar`       | Coast panorama                                               |
+| `hero-municipios.png`     | `/municipios`     | Coast and mountains; fallback for a municipality with no photo |
+| `hero-colecciones.png`    | `/colecciones`    | Coast panorama; fallback for a collection with no score-3 photo |
+| `hero-cuando-ir.jpg`      | `/cuando-ir`      | Summer bathers at Cala Flores (copy of `cala-flores-cartagena-3_g.jpg`) |
+| `hero-donde-alojarse.jpg` | `/donde-alojarse` | Seafront of Playa de La Ermita, Puerto de Mazarrón (copy of `ermita-mazarron-3_g.jpg`) |
+| `hero-gr-92.jpg`          | `/gr-92`          | Calblanque coast above Playa Negrete (copy of `negrete-cartagena-2_g.jpg`) |
+
+Detail pages take a beach photo instead. `/municipios/$slug` uses the best-scored beach of the town. `/colecciones/$slug` uses the collection's cover beach when its `pictureQualityScore` is 3, otherwise the most recommended member with score 3, otherwise `hero-colecciones` (`pickCollectionHeroPicture` in `src/lib/collection-covers.ts`).
+
 ### Heading size tiers
 
 Inner pages follow two sub-tiers for `h1` size:
