@@ -116,7 +116,7 @@ export const formatAccessibilityHours = (hours: string): string => {
         `${padHour(h1)}:${m1}–${padHour(h2)}:${m2}`,
     )
     .replace(
-      /(\d{1,2})\/(\d{1,2})(?!\/|\d)/g,
+      /(?<![\d/])(\d{1,2})\/(\d{1,2})(?!\/|\d)/g,
       (match, day: string, month: string) => longDay(day, month) ?? match,
     )
     // "Del 30 de mayo a 30 de junio" is a slip for "al"
@@ -147,13 +147,12 @@ export const formatAccessibilityHours = (hours: string): string => {
     .join('. ')
 }
 
+const NO_ACCESS_READING =
+  'En silla de ruedas no se puede entrar en la playa, ni siquiera con acompañante.'
+
 // Definitions from "Plan regional de accesibilidad en las playas de la Región
 // de Murcia" (FAMDIF/COCEMFE-Murcia and ITREM, summer 2026), section 1
 const ACCESS_READINGS: [pattern: RegExp, reading: string][] = [
-  [
-    /no accesible/,
-    'En silla de ruedas no se puede entrar en la playa, ni siquiera con acompañante.',
-  ],
   [
     /no practicable/,
     'El acceso tiene obstáculos, como rampas muy inclinadas o escalones: en silla de ruedas hace falta siempre un acompañante.',
@@ -198,6 +197,12 @@ export const explainAccessibilityCategory = (
   const text = category.toLowerCase()
   if (RATES_SEVERAL_ZONES.test(text)) {
     return 'La valoración cambia según la zona de la playa; la ficha de ITREM describe cada una.'
+  }
+  // Equipment nobody in a wheelchair can reach is not worth listing as a plus
+  if (text.includes('no accesible')) {
+    return text.includes('equipada')
+      ? `${NO_ACCESS_READING.slice(0, -1)}, aunque tiene equipamiento adaptado.`
+      : NO_ACCESS_READING
   }
   const readings = [
     firstReading(text, ACCESS_READINGS),

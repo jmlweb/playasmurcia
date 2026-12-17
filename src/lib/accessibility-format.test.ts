@@ -82,6 +82,12 @@ describe('formatAccessibilityHours', () => {
     expect(formatAccessibilityHours(raw)).toBe(expected)
   })
 
+  it('leaves a date that carries a year alone', () => {
+    expect(formatAccessibilityHours('Del 15/06/10 al 01/09/10')).toBe(
+      'Del 15/06/10 al 01/09/10',
+    )
+  })
+
   it('drops the calendar widget leftovers', () => {
     expect(
       formatAccessibilityHours(
@@ -137,8 +143,8 @@ describe('explainAccessibilityCategory', () => {
     expect(explainAccessibilityCategory('no accesible')).toMatch(
       /^En silla de ruedas no se puede entrar/,
     )
-    expect(explainAccessibilityCategory('equipada pero no accesible')).toMatch(
-      /no se puede entrar.*Tiene todo el equipamiento/,
+    expect(explainAccessibilityCategory('equipada pero no accesible')).toBe(
+      'En silla de ruedas no se puede entrar en la playa, ni siquiera con acompañante, aunque tiene equipamiento adaptado.',
     )
   })
 
