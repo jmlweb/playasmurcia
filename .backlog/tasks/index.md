@@ -5,14 +5,13 @@
 | Status | Count |
 |--------|-------|
 | Pending | 0 |
-| Active | 1 |
+| Active | 0 |
 | Blocked | 2 |
-| Complete | 209 |
+| Complete | 210 |
 
 ## Active Tasks
 
 - TSK-194: Photos for the 55 beaches that still have none (P3) [BLOCKED: Open-licence sources are exhausted (Openverse/Flickr CC and Commons geosearch on 2026-12-17 yielded 1 usable photo, El Rihuete). The other 54 beaches need own photos or written reuse permission from ITREM or the municipal tourism offices, which a person must obtain]
-- TSK-215: English version of the site under /en/ (P2)
 
 ## Pending Tasks
 
@@ -24,6 +23,7 @@
 
 | ID | Title | Completed |
 |----|-------|-----------|
+| TSK-215 | English version of the site under /en/ | 2026-12-18 |
 | TSK-209 | Give each guide and collection page its own hero photo | 2026-12-17 |
 | TSK-210 | Add the guides to the navigation bar | 2026-12-17 |
 | TSK-211 | Compact rows for municipality and collection indexes on phones | 2026-12-17 |
@@ -33,4 +33,3 @@
 | TSK-188 | Lifeguard season per beach from the COPLA 2025 BORM annex | 2026-12-16 |
 | TSK-190 | Monthly sea temperature normals from Copernicus Marine | 2026-12-16 |
 | TSK-205 | Fix: COPLA segment match picks a stale closure over a fresh red flag | 2026-12-16 |
-| TSK-206 | Fix: Null marine sea temperature becomes 0 °C and blocks the AEMET fallback | 2026-12-16 |

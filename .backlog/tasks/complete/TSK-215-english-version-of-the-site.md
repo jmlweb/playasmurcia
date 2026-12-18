@@ -1,13 +1,14 @@
 ---
 id: TSK-215
 title: English version of the site under /en/
-status: active
+status: complete
 priority: P2
 tags: [i18n, seo]
 created: 2026-12-17
 source: manual
 depends-on: []
 started: 2026-12-17
+completed: 2026-12-18
 ---
 
 # English version of the site under /en/
@@ -46,3 +47,4 @@ Work happens on branch `feat/english-version` because every push to `main` deplo
 - [2026-12-17] Done: locale and URL layer, 301s, hreflang and sitemap, language switch, es/en message modules for every area, 11 overlay files in data/translations/en/, ask and WebMCP in English, docs.
 - [2026-12-17] code-reviewer on main...feat/english-version: no Critical or Must Fix; two low findings fixed (trailing slash 301 on English URLs, locale validators tolerate missing input).
 - [2026-12-17] Open: merge to main awaits the user. No end-to-end SSR test guards the first-URL locale lock in src/router.tsx against a router upgrade.
+- [2026-12-18] Completed
