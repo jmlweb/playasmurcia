@@ -3,27 +3,24 @@ import type { JSX } from 'react'
 import type { Certification } from '@/types/beach'
 
 import { BlueFlagCertIcon, LeafIcon } from '@/components/ui/icons'
+import { useMessages } from '@/i18n/locale-context'
+import { beachMessages } from '@/i18n/messages/beach'
 import {
   getCertificationSeasonYear,
   isCertificationSeasonOld,
 } from '@/lib/certification-seasons'
 
+// Names and descriptions live in the message module, per language
 const CertificationConfig: Record<
   Certification,
   {
-    label: string
-    description: string
     icon: (p: { className?: string }) => JSX.Element
   }
 > = {
   'blue-flag': {
-    label: 'Bandera Azul',
-    description: 'Certificación internacional de calidad ambiental y servicios',
     icon: BlueFlagCertIcon,
   },
   'q-quality': {
-    label: 'Q de Calidad',
-    description: 'Distintivo de calidad turística de las playas españolas',
     icon: ({ className }) => (
       <span
         aria-hidden="true"
@@ -34,8 +31,6 @@ const CertificationConfig: Record<
     ),
   },
   ecoplayas: {
-    label: 'Ecoplayas',
-    description: 'Reconocimiento a la gestión medioambiental sostenible',
     icon: LeafIcon,
   },
 }
@@ -47,14 +42,15 @@ type CertificationsBadgeProps = {
 export function CertificationsBadge({
   certifications,
 }: CertificationsBadgeProps) {
+  const { certifications: messages } = useMessages(beachMessages)
   if (certifications.length === 0) {
     return null
   }
 
   return (
-    <section aria-label="Certificaciones">
+    <section aria-label={messages.heading}>
       <h2 className="mb-4 text-3xl font-normal tracking-tight text-gray-900">
-        Certificaciones
+        {messages.heading}
       </h2>
       <ul className="space-y-3">
         {certifications.map((cert) => {
@@ -67,16 +63,16 @@ export function CertificationsBadge({
             >
               <config.icon className="mt-0.5 h-5 w-5 text-ocean-600" />
               <div>
-                <p className="text-sm font-semibold">{config.label}</p>
+                <p className="text-sm font-semibold">{messages.names[cert]}</p>
                 {seasonYear !== undefined && (
                   <p className="text-xs font-medium text-gray-700">
                     {isCertificationSeasonOld(cert)
-                      ? `Dato de ${String(seasonYear)}, la última lista consultada`
-                      : `Temporada ${String(seasonYear)}`}
+                      ? messages.oldSeason(seasonYear)
+                      : messages.season(seasonYear)}
                   </p>
                 )}
                 <p className="text-sm text-pretty text-gray-600">
-                  {config.description}
+                  {messages.descriptions[cert]}
                 </p>
               </div>
             </li>

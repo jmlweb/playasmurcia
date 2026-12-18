@@ -50,24 +50,26 @@ const searchSchema = {
     },
     sea: {
       type: 'string',
-      description: '"Mar Menor" or "Mar Mediterráneo".',
+      description:
+        '"Mar Menor" or "Mar Mediterráneo" ("Mediterranean Sea" also works).',
     },
     services: {
       type: 'array',
       items: { type: 'string' },
       description:
-        'Required services by Spanish name, e.g. ["Duchas", "Aseos", "Aparcamiento"].',
+        'Required services by Spanish or English name, e.g. ["Duchas", "Aseos", "Parking"] or ["Showers", "Toilets"].',
     },
     activities: {
       type: 'array',
       items: { type: 'string' },
       description:
-        'Required activities by Spanish name, e.g. ["Buceo", "Windsurf"].',
+        'Required activities by Spanish or English name, e.g. ["Buceo", "Windsurf"] or ["Diving", "Windsurfing"].',
     },
     tags: {
       type: 'array',
       items: { type: 'string' },
-      description: 'Beach tags by Spanish name, e.g. ["Cala", "Virgen"].',
+      description:
+        'Beach tags by Spanish or English name, e.g. ["Calas", "Salvaje"] or ["Coves", "Wild"].',
     },
     dogFriendly: {
       type: 'boolean',

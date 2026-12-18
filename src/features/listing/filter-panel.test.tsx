@@ -4,6 +4,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { BeachSearchParams } from '@/lib/beach-filters'
 import type { Activity, Beach, Tag } from '@/types/beach'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { FilterPanel } from './filter-panel'
 
 const makeBeach = (
@@ -90,5 +92,49 @@ describe('FilterPanel activities', () => {
   it('offers the Snorkel tag now that the Snorkel activity is not offered', () => {
     renderPanel()
     expect(screen.getByText('Snorkel')).toBeTruthy()
+  })
+})
+
+describe('FilterPanel in English', () => {
+  const renderEnglish = (englishTags: Tag[]) =>
+    render(
+      <LocaleProvider locale="en">
+        <FilterPanel
+          activities={activities}
+          beaches={beaches}
+          filters={{}}
+          flagGreenAvailable={false}
+          mobileOpen={false}
+          municipalities={[{ id: 'm', name: 'Municipio', slug: 'm' } as never]}
+          resultCount={beaches.length}
+          seas={[{ id: 's', name: 'Mediterranean Sea' } as never]}
+          services={[]}
+          tags={englishTags}
+          onChange={vi.fn()}
+          onMobileClose={vi.fn()}
+        />
+      </LocaleProvider>,
+    )
+
+  it('labels the sections and the fixed filters in English', () => {
+    renderEnglish(tags)
+
+    expect(screen.getByRole('heading', { name: 'Filters' })).toBeTruthy()
+    expect(screen.getByRole('group', { name: 'For today' })).toBeTruthy()
+    expect(screen.getByRole('group', { name: 'Summer occupancy' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^Blue Flag/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^Dogs allowed/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /More filters/ })).toBeTruthy()
+    expect(screen.getByText('Skip to results')).toBeTruthy()
+  })
+
+  it('hides tags that repeat another filter by id, whatever their name', () => {
+    renderEnglish([
+      { id: 'snorkel', name: 'Snorkelling' },
+      { id: 'chiringuito', name: 'Beach bar' },
+    ])
+
+    expect(screen.getByText('Snorkelling')).toBeTruthy()
+    expect(screen.queryByText('Beach bar')).toBeNull()
   })
 })

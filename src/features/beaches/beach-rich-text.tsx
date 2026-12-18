@@ -1,7 +1,7 @@
 // oxlint-disable @eslint-react/no-array-index-key -- blocks and segments are parsed from static text and never reordered
 import type { InlineSegment } from '@/lib/description-markdown'
 
-import { parseDescription } from '@/lib/description-markdown'
+import { getTipLabel, parseDescription } from '@/lib/description-markdown'
 
 const VARIANT_CLASSES = {
   lead: 'max-w-[58ch] text-lg leading-[1.6] text-pretty text-gray-700',
@@ -41,6 +41,9 @@ function Inline({ segments }: { segments: InlineSegment[] }) {
 export function BeachRichText({ text, variant = 'lead' }: BeachRichTextProps) {
   const blocks = parseDescription(text)
   const textClasses = VARIANT_CLASSES[variant]
+  // Read from the text, not the page locale: the label follows the language
+  // the tip is written in
+  const tipLabel = getTipLabel(text)
 
   return (
     <div className="space-y-4">
@@ -64,7 +67,9 @@ export function BeachRichText({ text, variant = 'lead' }: BeachRichTextProps) {
             key={i}
             className="max-w-[58ch] rounded-xl bg-ocean-50 px-4 py-3 text-gray-700"
           >
-            <p className="mb-1 text-sm font-semibold text-ocean-700">Consejo</p>
+            <p className="mb-1 text-sm font-semibold text-ocean-700">
+              {tipLabel}
+            </p>
             <p className="leading-relaxed first-letter:uppercase">
               <Inline segments={block.inline} />
             </p>

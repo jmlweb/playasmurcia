@@ -20,7 +20,7 @@ import { pictureUrl } from '@/lib/images'
 import {
   countEasterLifeguardedBeaches,
   countLifeguardedBeachesByMonth,
-  lifeguardSeasonSource,
+  getLifeguardSeasonSource,
 } from '@/lib/lifeguard-season'
 import { seaTemperatureNormals } from '@/lib/sea-temperature-normals'
 import { buildMonthRows, getSeasons, summarizeSeason } from '@/lib/when-to-go'
@@ -55,6 +55,7 @@ export const Route = createFileRoute('/cuando-ir')({
 function WhenToGoPage() {
   const { period, stations } = climateNormals
   const locale = useLocale()
+  const lifeguardSeasonSource = getLifeguardSeasonSource(locale)
   const { nav } = useMessages(layoutMessages)
   const {
     whenToGo: text,

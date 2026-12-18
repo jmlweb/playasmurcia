@@ -18,7 +18,9 @@ import { addMunicipalityCovers } from '@/lib/home-curation'
 import { beachToSlug } from '@/lib/slugs'
 
 const fetchHomeData = createServerFn({ method: 'GET' })
-  .validator((data: { locale: Locale }) => ({ locale: toLocale(data.locale) }))
+  .validator((data: { locale: Locale } | undefined) => ({
+    locale: toLocale(data?.locale),
+  }))
   .handler(async ({ data: { locale } }) => {
     const {
       getFeaturedBeaches,

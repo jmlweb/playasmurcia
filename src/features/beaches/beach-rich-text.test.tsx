@@ -43,3 +43,14 @@ describe('BeachRichText', () => {
     expect(screen.queryByRole('link')).toBeNull()
   })
 })
+
+describe('BeachRichText with English copy', () => {
+  it('labels the tip as the text does', () => {
+    render(
+      <BeachRichText text={'A long beach.\n\n**Tip:** bring water shoes.'} />,
+    )
+    expect(screen.getByText('Tip')).toBeTruthy()
+    expect(screen.queryByText('Consejo')).toBeNull()
+    expect(screen.getByText('bring water shoes.').closest('aside')).toBeTruthy()
+  })
+})

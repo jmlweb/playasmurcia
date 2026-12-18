@@ -1,3 +1,5 @@
+import { useMessages } from '@/i18n/locale-context'
+import { beachMessages } from '@/i18n/messages/beach'
 import { parsePhoneNumbers, toTelHref } from '@/lib/beach-facts'
 
 const LINK_CLASS =
@@ -17,15 +19,16 @@ export function ContactInfo({
   instagramHashtag,
 }: ContactInfoProps) {
   const hasAnyContact = phone || email || realUrl || instagramHashtag
+  const { contact: messages } = useMessages(beachMessages)
 
   if (!hasAnyContact) {
     return null
   }
 
   return (
-    <section aria-label="Información de contacto">
+    <section aria-label={messages.label}>
       <h2 className="mb-4 text-3xl font-normal tracking-tight text-gray-900">
-        Contacto
+        {messages.heading}
       </h2>
       <ul className="space-y-1">
         {phone && (
@@ -103,7 +106,7 @@ export function ContactInfo({
               rel="noopener noreferrer"
               target="_blank"
             >
-              Sitio web oficial
+              {messages.officialWebsite}
             </a>
           </li>
         )}

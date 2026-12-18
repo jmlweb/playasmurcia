@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
+import type { Locale } from '@/i18n/locale'
 import type { Beach, Municipality } from '@/types/beach'
 
 import { lightFocusRing } from '@/components/layout/focus-ring'
 import { ResponsiveImage } from '@/components/ui/responsive-image'
-import { formatDistance, haversineKm } from '@/lib/geo'
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { beachMessages } from '@/i18n/messages/beach'
+import { localizeHref } from '@/i18n/paths'
+import { haversineKm, formatDistance } from '@/lib/geo'
 import { parseImageFilename } from '@/lib/images'
 
 import { FlagPill, WeatherPill } from './card-pills'
@@ -41,14 +45,17 @@ function describeDistance(
   currentBeach: Beach,
   beach: Beach,
   municipality: Municipality,
+  locale: Locale,
 ): string {
+  const messages = beachMessages[locale].nearby
   const distance = formatDistance(
     haversineKm(currentBeach.coordinates, beach.coordinates),
+    locale,
   )
   if (beach.municipality === currentBeach.municipality || !municipality.name) {
-    return `A ${distance}`
+    return messages.distance(distance)
   }
-  return `${municipality.name} · a ${distance}`
+  return messages.distanceInMunicipality(municipality.name, distance)
 }
 
 function ChevronIcon({ direction }: { direction: 'left' | 'right' }) {
@@ -82,6 +89,8 @@ export function NearbyCarousel({ currentBeach, items }: NearbyCarouselProps) {
     canScrollNext: true,
   })
   const hasDesktopOverflow = items.length > CARDS_PER_DESKTOP_VIEW
+  const locale = useLocale()
+  const { nearby: messages } = useMessages(beachMessages)
 
   useEffect(() => {
     const track = trackRef.current
@@ -122,19 +131,19 @@ export function NearbyCarousel({ currentBeach, items }: NearbyCarouselProps) {
 
   return (
     <section
-      aria-label="Playas cercanas"
+      aria-label={messages.heading}
       className="scroll-mt-20"
       id="playas-cercanas"
     >
       <div className="mb-4 flex items-center justify-between gap-4">
         <h2 className="text-3xl font-normal tracking-tight text-gray-900">
-          Playas cercanas
+          {messages.heading}
         </h2>
         {hasDesktopOverflow && (
           <div className="flex gap-2 max-lg:hidden">
             <button
               aria-disabled={!scrollState.canScrollPrev}
-              aria-label="Anterior"
+              aria-label={messages.previous}
               className={NAV_BUTTON_CLASS}
               type="button"
               onClick={() => {
@@ -145,7 +154,7 @@ export function NearbyCarousel({ currentBeach, items }: NearbyCarouselProps) {
             </button>
             <button
               aria-disabled={!scrollState.canScrollNext}
-              aria-label="Siguiente"
+              aria-label={messages.next}
               className={NAV_BUTTON_CLASS}
               type="button"
               onClick={() => {
@@ -172,7 +181,7 @@ export function NearbyCarousel({ currentBeach, items }: NearbyCarouselProps) {
             <a
               key={beach.code}
               className="group flex w-48 flex-shrink-0 snap-start flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/60 transition-all duration-300 hover:shadow-md hover:ring-ocean-200 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:outline-none motion-safe:hover:-translate-y-0.5 sm:w-56 lg:w-[calc((100%-3rem)/4)]"
-              href={`/playas/${slug}`}
+              href={localizeHref(`/playas/${slug}`, locale)}
             >
               <div className="relative h-32 overflow-hidden bg-gray-100">
                 {hasPicture ? (
@@ -227,7 +236,7 @@ export function NearbyCarousel({ currentBeach, items }: NearbyCarouselProps) {
                   {beach.name}
                 </p>
                 <p className="text-[13px] text-gray-600">
-                  {describeDistance(currentBeach, beach, municipality)}
+                  {describeDistance(currentBeach, beach, municipality, locale)}
                 </p>
               </div>
             </a>

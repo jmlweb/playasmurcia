@@ -1,3 +1,5 @@
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { beachMessages } from '@/i18n/messages/beach'
 import { getSmokeFreeEntry, smokeFreeSource } from '@/lib/beach-notices'
 
 type SmokeFreeNoticeProps = {
@@ -10,7 +12,9 @@ type SmokeFreeNoticeProps = {
  * copy promises none.
  */
 export function SmokeFreeNotice({ beachCode }: SmokeFreeNoticeProps) {
-  const entry = getSmokeFreeEntry(beachCode)
+  const locale = useLocale()
+  const { smokeFree: messages } = useMessages(beachMessages)
+  const entry = getSmokeFreeEntry(beachCode, locale)
   if (!entry) return null
 
   return (
@@ -33,19 +37,17 @@ export function SmokeFreeNotice({ beachCode }: SmokeFreeNoticeProps) {
         />
       </svg>
       <span>
-        <span className="font-semibold">Playa sin humo.</span>{' '}
-        {entry.stretch
-          ? `Forma parte de la Red de Playas sin Humo de la Región de Murcia en ${entry.stretch}, donde se recomienda no fumar.`
-          : 'Forma parte de la Red de Playas sin Humo de la Región de Murcia, que recomienda no fumar en el arenal.'}{' '}
+        <span className="font-semibold">{messages.title}</span>{' '}
+        {entry.stretch ? messages.stretch(entry.stretch) : messages.wholeBeach}{' '}
         <a
           className="underline decoration-gray-400 underline-offset-2 hover:text-ocean-700 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:outline-none"
           href={smokeFreeSource.url}
           rel="noopener noreferrer"
           target="_blank"
         >
-          Lista de la Consejería de Salud
+          {messages.sourceLink}
         </a>{' '}
-        (sin fecha de publicación).
+        {messages.undated}
       </span>
     </p>
   )

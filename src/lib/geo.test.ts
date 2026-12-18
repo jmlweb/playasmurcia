@@ -34,4 +34,9 @@ describe('formatDistance', () => {
   ])('formats %s km as %s', (km, expected) => {
     expect(formatDistance(km)).toBe(expected)
   })
+
+  it('uses a decimal point in English', () => {
+    expect(formatDistance(3.26, 'en')).toBe('3.3 km')
+    expect(formatDistance(0.46, 'en')).toBe('500 m')
+  })
 })

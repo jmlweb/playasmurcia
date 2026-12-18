@@ -172,3 +172,57 @@ describe('explainAccessibilityCategory', () => {
     expect(explainAccessibilityCategory('sin valorar')).toBeUndefined()
   })
 })
+
+describe('accessibility wording in English', () => {
+  it('writes the season as day and month with the year once', () => {
+    expect(formatAccessibilitySeason('Del 15/06/24 al 01/10/24', 'en')).toEqual(
+      { text: '15 June to 1 October 2024', year: 2024 },
+    )
+    expect(formatAccessibilitySeason('Del 13/06/26 al 30/06/26', 'en')).toEqual(
+      { text: '13 to 30 June 2026', year: 2026 },
+    )
+    expect(formatAccessibilitySeason('Del 15/12/25 al 10/01/26', 'en')).toEqual(
+      { text: '15 December 2025 to 10 January 2026', year: 2026 },
+    )
+  })
+
+  it('formats every season in the data without Spanish words', () => {
+    Object.values(accessibility.values).forEach((sheet) => {
+      if (!('season' in sheet) || !sheet.season) return
+      const { text, year } = formatAccessibilitySeason(sheet.season, 'en')
+      expect(text, sheet.season).toMatch(
+        /^\d{1,2}( [A-Z][a-z]+)? to \d{1,2} [A-Z][a-z]+ \d{4}$/,
+      )
+      expect(year).toBe(formatAccessibilitySeason(sheet.season).year)
+    })
+  })
+
+  it('passes English hours through, since the overlay stores them ready', () => {
+    expect(
+      formatAccessibilityHours('1 July to 31 August: 11:00–19:00', 'en'),
+    ).toBe('1 July to 31 August: 11:00–19:00')
+  })
+
+  it('explains the English category terms', () => {
+    expect(
+      explainAccessibilityCategory('practicable, partly equipped', 'en'),
+    ).toBe(
+      'It can be used in a wheelchair without help or with occasional help from a companion. It has part of the adapted equipment.',
+    )
+    expect(explainAccessibilityCategory('not accessible', 'en')).toBe(
+      'A wheelchair cannot get onto the beach, not even with a companion.',
+    )
+    expect(
+      explainAccessibilityCategory('equipped but not accessible', 'en'),
+    ).toBe(
+      'A wheelchair cannot get onto the beach, not even with a companion, although it has adapted equipment.',
+    )
+    expect(
+      explainAccessibilityCategory(
+        'accessible point with assisted bathing',
+        'en',
+      ),
+    ).toContain('Staff help you bathe in an amphibious chair.')
+    expect(explainAccessibilityCategory('not rated', 'en')).toBeUndefined()
+  })
+})

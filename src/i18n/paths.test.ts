@@ -96,6 +96,8 @@ describe('canonicalPublicPath', () => {
     ['/en/colecciones/calas-escondidas', '/en/collections/hidden-coves'],
     ['/en/collections/calas-escondidas', '/en/collections/hidden-coves'],
     ['/en/explorar', '/en/explore'],
+    ['/en/explore/', '/en/explore'],
+    ['/en/beaches/cala-cortina//', '/en/beaches/cala-cortina'],
   ])('sends %s to %s', (requested, canonical) => {
     expect(canonicalPublicPath(requested)).toBe(canonical)
   })

@@ -44,3 +44,29 @@ describe('getBeachSummary', () => {
     )
   })
 })
+
+describe('getBeachSummary with English copy', () => {
+  it('leaves out the English tip paragraph', () => {
+    expect(
+      getBeachSummary(
+        'Cala Cortina',
+        'Cala Cortina is a small cove.\n\n**Tip:** bring water shoes.',
+      ),
+    ).toBe('Cala Cortina is a small cove.')
+  })
+
+  it('finds the Spanish name inside English prose', () => {
+    expect(
+      getBeachSummary(
+        'Playa de La Grúa',
+        'La Grúa is a short beach with **fine sand**.',
+      ),
+    ).toBe('La Grúa is a short beach with fine sand.')
+  })
+
+  it('names the beach when the English description does not', () => {
+    expect(getBeachSummary('Playa El Mojón', 'There is a lifeguard.')).toBe(
+      'Playa El Mojón: There is a lifeguard.',
+    )
+  })
+})

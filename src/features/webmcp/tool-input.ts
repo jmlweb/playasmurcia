@@ -1,5 +1,6 @@
 import type { AccessDifficulty, OccupancyLevel } from '@/lib/beach-filters'
 
+import { type Locale, toLocale } from '@/i18n/locale'
 import { AccessDifficultyLabels, OccupancyLabels } from '@/lib/beach-filters'
 
 export const SearchSortValues = [
@@ -93,6 +94,11 @@ export function parseSearchInput(data: unknown): SearchToolInput {
     limit: asLimit(input.limit),
     ...flags,
   }
+}
+
+/** The page language, sent by the page next to the agent's own input */
+export function parseLocaleInput(data: unknown): Locale {
+  return toLocale(isRecord(data) ? data.locale : undefined)
 }
 
 export function parseSlugInput(data: unknown): { slug: string } {

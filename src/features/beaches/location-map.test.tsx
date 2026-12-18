@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { LocaleProvider } from '@/i18n/locale-context'
+
 import { markerIcon } from './leaflet-map'
 import { LocationMap } from './location-map'
 import { MAPBOX_STYLE } from './map-style'
@@ -79,5 +81,41 @@ describe('LocationMap', () => {
   it('renders the coordinates as text', () => {
     render(<LocationMap beachName="Playa Test" coordinates={coords} />)
     expect(screen.getByText(/37.68940/)).toBeTruthy()
+  })
+})
+
+describe('LocationMap in English', () => {
+  it('labels the section, the address, the marina and the directions link', () => {
+    render(
+      <LocaleProvider locale="en">
+        <LocationMap
+          address="Avenida de Bolnuevo"
+          beachName="Playa Test"
+          coordinates={[37.6894, -0.9812]}
+          nearestMarina={{
+            itremId: 1,
+            name: 'Puerto Deportivo de Mazarrón',
+            municipality: '30026',
+            coordinates: [37.56, -1.26],
+            distanceKm: 2.34,
+          }}
+          postalCode="30877"
+        />
+      </LocaleProvider>,
+    )
+    expect(screen.getByRole('region', { name: 'Getting there' })).toBeTruthy()
+    expect(screen.getByAltText('Map of Playa Test')).toBeTruthy()
+    expect(screen.getByText('Open map')).toBeTruthy()
+    expect(screen.getByText('Address:').parentElement?.textContent).toBe(
+      'Address: Avenida de Bolnuevo · Postcode 30877',
+    )
+    expect(screen.getByText('Nearest marina:').parentElement?.textContent).toBe(
+      'Nearest marina: Puerto Deportivo de Mazarrón, 2.3 km away in a straight line',
+    )
+    expect(
+      screen.getByRole('link', {
+        name: 'Directions to Playa Test (opens in Google Maps in a new tab)',
+      }).textContent,
+    ).toContain('Directions')
   })
 })

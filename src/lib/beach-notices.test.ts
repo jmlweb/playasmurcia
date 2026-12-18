@@ -42,3 +42,38 @@ describe('getAccessRestriction', () => {
     })
   })
 })
+
+describe('beach notices in English', () => {
+  it('translates the covered stretch and keeps whole-beach entries as they are', () => {
+    expect(getSmokeFreeEntry('533', 'en')?.stretch).toBe('the sports area')
+    expect(getSmokeFreeEntry('581', 'en')).toEqual(getSmokeFreeEntry('581'))
+    expect(getSmokeFreeEntry('000', 'en')).toBeUndefined()
+  })
+
+  it('translates the access rule and keeps its year, links and numbers', () => {
+    const spanish = getAccessRestriction('516')
+    const english = getAccessRestriction('516', 'en')
+    expect(english?.summary).toContain('motor vehicles cannot enter')
+    expect(english?.shuttle).toContain('every 15 minutes, €3 return')
+    expect(english?.sourceLabel).toBe(
+      'Order of 25 March 2026 (BORM no. 75, 1 April 2026)',
+    )
+    expect(english?.year).toBe(spanish?.year)
+    expect(english?.sourceUrl).toBe(spanish?.sourceUrl)
+    expect(english?.shuttleSourceUrl).toBe(spanish?.shuttleSourceUrl)
+    // Every figure of the Spanish text survives the translation
+    const numbers = (text: string | undefined) =>
+      [...(text?.match(/\d+(?::\d+)?/g) ?? [])].sort()
+    beaches.forEach((beach) => {
+      const es = getAccessRestriction(beach.code)
+      const en = getAccessRestriction(beach.code, 'en')
+      expect(numbers(en?.summary), beach.name).toEqual(numbers(es?.summary))
+      expect(numbers(en?.shuttle), beach.name).toEqual(numbers(es?.shuttle))
+    })
+  })
+
+  it('adds no shuttle to a rule that has none', () => {
+    expect(getAccessRestriction('566', 'en')?.shuttle).toBeUndefined()
+    expect(getAccessRestriction('000', 'en')).toBeUndefined()
+  })
+})

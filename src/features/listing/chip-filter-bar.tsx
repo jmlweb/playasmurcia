@@ -1,12 +1,16 @@
 import type { ReactNode } from 'react'
 
+import { useLocale } from '@/i18n/locale-context'
+import { listingMessages } from '@/i18n/messages/listing'
 import {
   AccessDifficultyLabels,
+  AccessDifficultyMessages,
   type BeachSearchParams,
   countActiveFilters,
   NeedFilterKeys,
-  NeedFilterLabels,
+  NeedFilterMessages,
   OccupancyLabels,
+  OccupancyMessages,
 } from '@/lib/beach-filters'
 
 import { FilterChip, toggleValue } from './filter-controls'
@@ -41,10 +45,12 @@ function ChipGroup({
 // already scoped (e.g. one municipality), so it has no Municipio group.
 export function ChipFilterBar({ filters, onChange }: ChipFilterBarProps) {
   const activeCount = countActiveFilters(filters)
+  const locale = useLocale()
+  const { chipBar } = listingMessages[locale]
 
   return (
     <div className="mb-6 flex flex-col gap-3 rounded-2xl bg-white p-4 ring-1 ring-gray-200/60">
-      <ChipGroup label="Acceso">
+      <ChipGroup label={chipBar.access}>
         {(
           Object.keys(
             AccessDifficultyLabels,
@@ -52,7 +58,7 @@ export function ChipFilterBar({ filters, onChange }: ChipFilterBarProps) {
         ).map((level) => (
           <FilterChip
             key={level}
-            label={AccessDifficultyLabels[level]}
+            label={AccessDifficultyMessages[locale][level]}
             pressed={(filters.accessDifficulty ?? []).includes(level)}
             onToggle={() => {
               onChange({
@@ -63,12 +69,12 @@ export function ChipFilterBar({ filters, onChange }: ChipFilterBarProps) {
           />
         ))}
       </ChipGroup>
-      <ChipGroup label="Ocupación">
+      <ChipGroup label={chipBar.occupancy}>
         {(Object.keys(OccupancyLabels) as (keyof typeof OccupancyLabels)[]).map(
           (level) => (
             <FilterChip
               key={level}
-              label={OccupancyLabels[level]}
+              label={OccupancyMessages[locale][level]}
               pressed={(filters.occupancy ?? []).includes(level)}
               onToggle={() => {
                 onChange({
@@ -80,11 +86,11 @@ export function ChipFilterBar({ filters, onChange }: ChipFilterBarProps) {
           ),
         )}
       </ChipGroup>
-      <ChipGroup label="Necesidades">
+      <ChipGroup label={chipBar.needs}>
         {NeedFilterKeys.map((key) => (
           <FilterChip
             key={key}
-            label={NeedFilterLabels[key]}
+            label={NeedFilterMessages[locale][key]}
             pressed={Boolean(filters[key])}
             onToggle={() => {
               onChange({ ...filters, [key]: filters[key] ? undefined : true })
@@ -100,7 +106,7 @@ export function ChipFilterBar({ filters, onChange }: ChipFilterBarProps) {
             onChange({})
           }}
         >
-          Limpiar filtros ({activeCount})
+          {chipBar.clear(activeCount)}
         </button>
       )}
     </div>

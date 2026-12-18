@@ -8,13 +8,18 @@ import {
   mapPinDataUrl,
 } from '@/features/beaches/map-pin'
 import { MAPBOX_STYLE } from '@/features/beaches/map-style'
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/locale'
+import { useLocale, useMessages } from '@/i18n/locale-context'
+import { beachMessages } from '@/i18n/messages/beach'
 
 export const mapboxUrl = `https://api.mapbox.com/styles/v1/mapbox/${MAPBOX_STYLE}/tiles/512/{z}/{x}/{y}@2x?access_token=${import.meta.env.VITE_MAPBOX_TOKEN}`
 
 // The attribution Mapbox requires for its styles; short enough for one line
 // on a 375px map
-export const mapboxAttribution =
-  '&copy; <a href="https://www.mapbox.com/about/maps/">Mapbox</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> <a href="https://apps.mapbox.com/feedback/">Mejorar este mapa</a>'
+export const getMapboxAttribution = (locale: Locale = DEFAULT_LOCALE): string =>
+  `&copy; <a href="https://www.mapbox.com/about/maps/">Mapbox</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> <a href="https://apps.mapbox.com/feedback/">${beachMessages[locale].map.improveMap}</a>`
+
+export const mapboxAttribution = getMapboxAttribution()
 
 export const markerIcon = L.icon({
   iconUrl: mapPinDataUrl,
@@ -41,6 +46,10 @@ type LeafletMapProps = {
 export function LeafletMap({ coordinates, beachName }: LeafletMapProps) {
   const mapRef = useRef<HTMLDivElement>(null)
   const mapInstance = useRef<L.Map | null>(null)
+  const locale = useLocale()
+  const { map: messages } = useMessages(beachMessages)
+  const { zoomIn, zoomOut, fullscreen } = messages
+  const markerAlt = messages.markerAlt(beachName)
 
   useEffect(() => {
     if (!mapRef.current || mapInstance.current) return
@@ -59,9 +68,7 @@ export function LeafletMap({ coordinates, beachName }: LeafletMapProps) {
     // attribution onto a second line at 375px
     map.attributionControl.setPrefix(false)
 
-    L.control
-      .zoom({ zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' })
-      .addTo(map)
+    L.control.zoom({ zoomInTitle: zoomIn, zoomOutTitle: zoomOut }).addTo(map)
 
     const FullscreenControl = L.Control.extend({
       options: { position: 'topleft' },
@@ -69,9 +76,9 @@ export function LeafletMap({ coordinates, beachName }: LeafletMapProps) {
         const btn = L.DomUtil.create('div', 'leaflet-bar leaflet-control')
         const a = L.DomUtil.create('a', '', btn)
         a.href = '#'
-        a.title = 'Pantalla completa'
+        a.title = fullscreen
         a.setAttribute('role', 'button')
-        a.setAttribute('aria-label', 'Pantalla completa')
+        a.setAttribute('aria-label', fullscreen)
         a.innerHTML =
           '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>'
         a.style.cssText =
@@ -98,14 +105,14 @@ export function LeafletMap({ coordinates, beachName }: LeafletMapProps) {
     })
 
     L.tileLayer(mapboxUrl, {
-      attribution: mapboxAttribution,
+      attribution: getMapboxAttribution(locale),
       maxZoom: 19,
       detectRetina: true,
     }).addTo(map)
 
     L.marker([lat, lng], {
       icon: markerIcon,
-      alt: `Ubicación de ${beachName}`,
+      alt: markerAlt,
     })
       .addTo(map)
       .bindPopup(beachName)
@@ -125,12 +132,12 @@ export function LeafletMap({ coordinates, beachName }: LeafletMapProps) {
       removeLeafletMap(map)
       mapInstance.current = null
     }
-  }, [coordinates, beachName])
+  }, [coordinates, beachName, locale, zoomIn, zoomOut, fullscreen, markerAlt])
 
   return (
     <div
       ref={mapRef}
-      aria-label={`Mapa de ${beachName}`}
+      aria-label={messages.label(beachName)}
       className="z-0 w-full"
       role="region"
       style={{

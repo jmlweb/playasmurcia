@@ -1,5 +1,8 @@
 import { type ChangeEvent, useEffect, useRef, useState } from 'react'
 
+import { useMessages } from '@/i18n/locale-context'
+import { listingMessages } from '@/i18n/messages/listing'
+
 type SearchBarProps = {
   value: string
   onChange: (value: string) => void
@@ -11,9 +14,10 @@ type SearchBarProps = {
 export function SearchBar({
   value,
   onChange,
-  placeholder = 'Buscar playa...',
+  placeholder,
   inputId,
 }: SearchBarProps) {
+  const { searchBar } = useMessages(listingMessages)
   const [localValue, setLocalValue] = useState(value)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -64,17 +68,17 @@ export function SearchBar({
         </svg>
       </div>
       <input
-        aria-label="Buscar playa por nombre"
+        aria-label={searchBar.label}
         className="w-full rounded-full border border-white/30 bg-white py-3.5 pr-11 pl-12 text-base text-gray-900 placeholder-gray-600 shadow-lg transition-shadow focus:shadow-xl focus-visible:ring-2 focus-visible:ring-ocean-400 focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
         id={inputId}
-        placeholder={placeholder}
+        placeholder={placeholder ?? searchBar.placeholder}
         type="search"
         value={localValue}
         onChange={handleChange}
       />
       {localValue && (
         <button
-          aria-label="Limpiar búsqueda"
+          aria-label={searchBar.clear}
           className="absolute inset-y-0 right-0 z-10 flex w-11 cursor-pointer items-center justify-center rounded-full text-gray-500 hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:outline-none focus-visible:ring-inset"
           type="button"
           onClick={handleClear}

@@ -4,14 +4,16 @@ import type { BeachSearchParams, FilterContext } from '@/lib/beach-filters'
 import type { Beach } from '@/types/beach'
 
 import { EmptyState } from '@/components/ui/empty-state'
+import { useLocale } from '@/i18n/locale-context'
+import { listingMessages } from '@/i18n/messages/listing'
 import { type FilterLookups, listActiveFilters } from '@/lib/active-filters'
 import { beachCountLabel, filterBeaches } from '@/lib/beach-filters'
 
 const MaxSuggestions = 4
 
-function joinLabels(labels: string[]): string {
+function joinLabels(labels: string[], and: string): string {
   if (labels.length < 2) return labels.join('')
-  return `${labels.slice(0, -1).join(', ')} y ${labels[labels.length - 1]}`
+  return `${labels.slice(0, -1).join(', ')} ${and} ${labels[labels.length - 1]}`
 }
 
 type EmptyResultsProps = FilterLookups & {
@@ -34,21 +36,27 @@ export function EmptyResults({
   onChange,
 }: EmptyResultsProps) {
   const query = filters.q?.trim()
+  const locale = useLocale()
+  const { activeFilters, emptyResults } = listingMessages[locale]
 
   const suggestions = useMemo(() => {
     const candidates = [
-      ...listActiveFilters(filters, {
-        municipalities,
-        seas,
-        services,
-        activities,
-        tags,
-      }).map(({ key, label, without }) => ({ key, label, next: without })),
+      ...listActiveFilters(
+        filters,
+        {
+          municipalities,
+          seas,
+          services,
+          activities,
+          tags,
+        },
+        locale,
+      ).map(({ key, label, without }) => ({ key, label, next: without })),
       ...(query
         ? [
             {
               key: 'q',
-              label: `la búsqueda «${query}»`,
+              label: emptyResults.searchLabel(query),
               next: { ...filters, q: undefined },
             },
           ]
@@ -57,7 +65,7 @@ export function EmptyResults({
     return candidates
       .map((candidate) => ({
         ...candidate,
-        count: filterBeaches(beaches, candidate.next, context).length,
+        count: filterBeaches(beaches, candidate.next, context, locale).length,
       }))
       .filter(({ count }) => count > 0)
       .sort((a, b) => b.count - a.count)
@@ -72,19 +80,28 @@ export function EmptyResults({
     services,
     activities,
     tags,
+    locale,
+    emptyResults,
   ])
 
   const hasConstraints = suggestions.length > 0 || Boolean(query)
-  const combination = joinLabels([
-    ...listActiveFilters(filters, {
-      municipalities,
-      seas,
-      services,
-      activities,
-      tags,
-    }).map(({ label }) => label),
-    ...(query ? [`«${query}»`] : []),
-  ])
+  const combination = joinLabels(
+    [
+      ...listActiveFilters(
+        filters,
+        {
+          municipalities,
+          seas,
+          services,
+          activities,
+          tags,
+        },
+        locale,
+      ).map(({ label }) => label),
+      ...(query ? [emptyResults.quoted(query)] : []),
+    ],
+    emptyResults.and,
+  )
 
   return (
     <EmptyState
@@ -102,9 +119,9 @@ export function EmptyResults({
                         onChange(next)
                       }}
                     >
-                      Quitar {label}{' '}
+                      {activeFilters.remove(label)}{' '}
                       <span className="ml-1 text-gray-600 tabular-nums">
-                        {beachCountLabel(count)}
+                        {beachCountLabel(count, locale)}
                       </span>
                     </button>
                   </li>
@@ -118,15 +135,15 @@ export function EmptyResults({
                 onChange({})
               }}
             >
-              Limpiar todo
+              {activeFilters.clearAll}
             </button>
           </div>
         ) : undefined
       }
       description={
         combination
-          ? `Ninguna playa reúne a la vez ${combination}.${suggestions.length > 0 ? ' Quita uno para ver resultados.' : ''}`
-          : 'No hay playas que mostrar.'
+          ? emptyResults.description(combination, suggestions.length > 0)
+          : emptyResults.noBeaches
       }
       icon={
         <svg
@@ -144,7 +161,7 @@ export function EmptyResults({
           />
         </svg>
       }
-      title="No hay playas con estos filtros"
+      title={emptyResults.title}
     />
   )
 }

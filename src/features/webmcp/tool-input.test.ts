@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_SEARCH_LIMIT,
   MAX_SEARCH_LIMIT,
+  parseLocaleInput,
   parseSearchInput,
   parseSlugInput,
 } from './tool-input'
@@ -79,6 +80,16 @@ describe('parseSearchInput', () => {
     expect(parseSearchInput({ limit: 999 }).limit).toBe(MAX_SEARCH_LIMIT)
     expect(parseSearchInput({ limit: '7.9' }).limit).toBe(7)
     expect(parseSearchInput({ limit: 'many' }).limit).toBe(DEFAULT_SEARCH_LIMIT)
+  })
+})
+
+describe('parseLocaleInput', () => {
+  it('reads a supported locale and falls back to Spanish', () => {
+    expect(parseLocaleInput({ locale: 'en' })).toBe('en')
+    expect(parseLocaleInput({ locale: 'es' })).toBe('es')
+    expect(parseLocaleInput({ locale: 'fr' })).toBe('es')
+    expect(parseLocaleInput({})).toBe('es')
+    expect(parseLocaleInput(null)).toBe('es')
   })
 })
 

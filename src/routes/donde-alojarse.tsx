@@ -20,8 +20,8 @@ import { layoutMessages } from '@/i18n/messages/layout'
 import { planningMessages } from '@/i18n/messages/planning'
 import { pageLinks, pageUrlMeta } from '@/lib/canonical'
 import { pictureUrl } from '@/lib/images'
-import { lifeguardSeasonSource } from '@/lib/lifeguard-season'
-import { factSources, getMunicipalityFacts } from '@/lib/municipality-facts'
+import { getLifeguardSeasonSource } from '@/lib/lifeguard-season'
+import { getFactSources, getMunicipalityFacts } from '@/lib/municipality-facts'
 import {
   buildBaseProfiles,
   groupBasesByGoodFor,
@@ -31,7 +31,9 @@ import {
 const WHERE_TO_STAY_PATH = '/donde-alojarse'
 
 const fetchBaseCards = createServerFn({ method: 'GET' })
-  .validator((data: { locale: Locale }) => ({ locale: toLocale(data.locale) }))
+  .validator((data: { locale: Locale } | undefined) => ({
+    locale: toLocale(data?.locale),
+  }))
   .handler(async ({ data }): Promise<BaseCardData[]> => {
     const {
       beachToSlug,
@@ -112,6 +114,8 @@ function WhereToStayPage() {
   const bases = Route.useLoaderData()
   const [need, setNeed] = useState<GoodFor>()
   const locale = useLocale()
+  const lifeguardSeasonSource = getLifeguardSeasonSource(locale)
+  const factSources = getFactSources(locale)
   const { nav } = useMessages(layoutMessages)
   const {
     whereToStay: text,

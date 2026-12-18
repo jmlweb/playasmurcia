@@ -25,7 +25,9 @@ import { pictureUrl } from '@/lib/images'
 import appCss from '../styles.css?url'
 
 const fetchNavData = createServerFn({ method: 'GET' })
-  .validator((data: { locale: Locale }) => ({ locale: toLocale(data.locale) }))
+  .validator((data: { locale: Locale } | undefined) => ({
+    locale: toLocale(data?.locale),
+  }))
   .handler(async ({ data }): Promise<NavData> => {
     const { getAllBeaches, getAllMunicipalities } =
       await import('@/lib/db-data/beach-queries')

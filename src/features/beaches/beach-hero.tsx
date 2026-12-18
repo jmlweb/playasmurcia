@@ -4,6 +4,8 @@ import type { BreadcrumbItem } from '@/components/layout/breadcrumb'
 
 import { Breadcrumb } from '@/components/layout/breadcrumb'
 import { ResponsiveImage } from '@/components/ui/responsive-image'
+import { useMessages } from '@/i18n/locale-context'
+import { beachMessages } from '@/i18n/messages/beach'
 import { parseImageFilename } from '@/lib/images'
 import { formatBeachLocation } from '@/lib/zones'
 
@@ -34,6 +36,7 @@ export function BeachHero({
   tags,
 }: BeachHeroProps) {
   const image = picture ? parseImageFilename(picture) : null
+  const { gallery: messages } = useMessages(beachMessages)
   // Without a photo a tall hero is empty space, so it collapses to its content
   const heightClass = image
     ? 'min-h-[min(38svh,300px)] sm:min-h-[min(60svh,560px)]'
@@ -46,7 +49,12 @@ export function BeachHero({
       {image ? (
         <>
           <ResponsiveImage
-            alt={`${name}, ${municipalityName}: fotografía 1 de ${String(pictureCount ?? 1)}`}
+            alt={messages.photoAlt(
+              name,
+              municipalityName,
+              1,
+              pictureCount ?? 1,
+            )}
             baseName={image.baseName}
             className="absolute inset-0 h-full w-full object-cover"
             ext={image.ext}
