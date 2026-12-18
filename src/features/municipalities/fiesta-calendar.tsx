@@ -22,6 +22,18 @@ const monthInitial = (month: number, locale: Locale): string =>
     timeZone: 'UTC',
   }).format(new Date(Date.UTC(2026, month - 1, 1)))
 
+// Stands in for the "when" line of a fiesta that has no editorial copy yet
+const monthNames = (months: number[], locale: Locale): string => {
+  const names = new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+    month: 'long',
+    timeZone: 'UTC',
+  })
+  const joined = months
+    .map((month) => names.format(new Date(Date.UTC(2026, month - 1, 1))))
+    .join(', ')
+  return joined.charAt(0).toUpperCase() + joined.slice(1)
+}
+
 // One hue, darker for a wider declaration; the label carries the level itself
 const levelClass: Record<FiestaLevel, string> = {
   [FiestaLevel.INTERNACIONAL]: 'border-ocean-700 bg-ocean-700 text-white',
@@ -50,7 +62,7 @@ export function FiestaCalendar({
         const copy = Object.hasOwn(copyById, id) ? copyById[id] : undefined
         return (
           <li
-            key={fiesta.name}
+            key={id}
             className="grid gap-x-10 gap-y-3 py-4 md:grid-cols-[minmax(0,1fr)_18rem] md:items-center"
           >
             <div>
@@ -82,11 +94,9 @@ export function FiestaCalendar({
               </span>
             </div>
             <div>
-              {copy && (
-                <span className="mb-1.5 block text-sm font-medium text-gray-900">
-                  {copy.when}
-                </span>
-              )}
+              <span className="mb-1.5 block text-sm font-medium text-gray-900">
+                {copy?.when ?? monthNames(fiesta.months, locale)}
+              </span>
               <span aria-hidden="true" className="grid grid-cols-12 gap-0.5">
                 {MONTHS.map((month) => (
                   <span

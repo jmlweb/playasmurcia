@@ -109,13 +109,16 @@ export function localizeHref(internalHref: string, locale: Locale): string {
 
 /**
  * The one public pathname a page may be served at, when the requested one is
- * another spelling of it (`/en/`, `/en/explore/`, `/en/playas/x`); `null` when
+ * another spelling of it (`/en/`, `/en/explore/`, `/en//explore`, `/en/playas/x`); `null` when
  * it is already canonical. Only English URLs are redirected: Spanish URLs keep
  * the behaviour they had before the English version.
  */
 export function canonicalPublicPath(publicPathname: string): string | null {
   if (!hasEnglishPrefix(publicPathname)) return null
-  const { locale, path } = delocalizePath(publicPathname.replace(/\/+$/, ''))
+  // Repeated slashes anywhere, and any trailing one, are other spellings
+  const { locale, path } = delocalizePath(
+    publicPathname.replace(/\/{2,}/g, '/').replace(/\/$/, ''),
+  )
   const canonical = localizePath(path, locale)
   return canonical === publicPathname ? null : canonical
 }

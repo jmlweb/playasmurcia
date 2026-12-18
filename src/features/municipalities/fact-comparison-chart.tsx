@@ -1,3 +1,5 @@
+import { useId } from 'react'
+
 import type { FactComparisonRow } from '@/lib/municipality-facts'
 
 type FactComparisonChartProps = {
@@ -25,6 +27,7 @@ export function FactComparisonChart({
   format,
   reference,
 }: FactComparisonChartProps) {
+  const labelId = useId()
   // A single bar compares nothing
   if (rows.length < 2) return null
   const max = Math.max(...rows.map((row) => row.value), reference?.value ?? 0)
@@ -32,10 +35,13 @@ export function FactComparisonChart({
 
   return (
     <div className="mt-4">
-      <p className="mb-2 text-xs font-medium tracking-wide text-gray-600 uppercase">
+      <p
+        className="mb-2 text-xs font-medium tracking-wide text-gray-600 uppercase"
+        id={labelId}
+      >
         {label}
       </p>
-      <ol aria-label={label}>
+      <ol aria-labelledby={labelId}>
         {rows.map((row) => {
           const isCurrent = row.ineCode === currentIneCode
           return (

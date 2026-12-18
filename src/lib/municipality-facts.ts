@@ -51,15 +51,12 @@ export type Fiesta = {
   referenceUrl: string
 }
 
-export const fiestaLevelLabels: Record<FiestaLevel, string> = {
-  internacional: 'Interés Turístico Internacional',
-  nacional: 'Interés Turístico Nacional',
-  regional: 'Interés Turístico Regional',
-}
-
-/** The labels above per locale; new code reads these. */
 export const fiestaLevelMessages: Messages<Record<FiestaLevel, string>> = {
-  es: fiestaLevelLabels,
+  es: {
+    internacional: 'Interés Turístico Internacional',
+    nacional: 'Interés Turístico Nacional',
+    regional: 'Interés Turístico Regional',
+  },
   en: {
     internacional: 'International Tourist Interest',
     nacional: 'National Tourist Interest',
