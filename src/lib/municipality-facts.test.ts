@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
+import { LOCALES } from '@/i18n/locale'
+import { fiestaCopy, fiestaCopyId } from '@/i18n/messages/fiestas'
+
 import municipalities from '../../data/municipalities.json'
 import {
   factSources,
@@ -10,6 +13,8 @@ import {
   formatFactPeriod,
   formatPercent,
   formatPopulation,
+  FactMetric,
+  getFactComparison,
   getFactSources,
   getMunicipalityFacts,
   summerHealthPeriod,
@@ -109,6 +114,10 @@ describe('fiestas', () => {
     expect(fiestas).toHaveLength(15)
     for (const fiesta of fiestas) {
       expect(['internacional', 'nacional', 'regional']).toContain(fiesta.level)
+      expect(fiesta.months.length).toBeGreaterThan(0)
+      for (const month of fiesta.months) {
+        expect(Number.isInteger(month) && month >= 1 && month <= 12).toBe(true)
+      }
       expect(fiesta.reference).toMatch(
         /^(BOE|BORM) n\.º \d+, \d{1,2}-\d{2}-\d{4}$/,
       )
@@ -230,5 +239,48 @@ describe('English facts', () => {
     expect(fiestaLevelMessages.en.internacional).toBe(
       'International Tourist Interest',
     )
+  })
+})
+
+describe('getFactComparison', () => {
+  it('orders the municipalities from the highest figure to the lowest', () => {
+    const rows = getFactComparison(FactMetric.POPULATION)
+    expect(rows).toHaveLength(municipalities.length)
+    expect(rows[0]).toEqual({
+      ineCode: '30016',
+      name: 'Cartagena',
+      value: 220704,
+    })
+    expect(rows.map((row) => row.value)).toEqual(
+      rows.map((row) => row.value).sort((a, b) => b - a),
+    )
+  })
+
+  it('leaves out the municipalities that lack the figure', () => {
+    expect(
+      getFactComparison(FactMetric.APPRAISED_VALUE).map((row) => row.name),
+    ).toEqual(['San Javier', 'Mazarrón', 'Cartagena', 'Águilas', 'Lorca'])
+  })
+
+  it('compares tourist dwellings by their share of the housing stock', () => {
+    expect(
+      getFactComparison(FactMetric.TOURIST_HOUSING_SHARE).slice(0, 2),
+    ).toEqual([
+      { ineCode: '30902', name: 'Los Alcázares', value: 2.27 },
+      { ineCode: '30035', name: 'San Javier', value: 2.27 },
+    ])
+  })
+})
+
+describe('fiesta copy', () => {
+  it('describes every fiesta in both languages', () => {
+    const ids = municipalities.flatMap(({ id }) =>
+      getMunicipalityFacts(id).fiestas.map((fiesta) =>
+        fiestaCopyId(id, fiesta.name),
+      ),
+    )
+    for (const locale of LOCALES) {
+      expect(Object.keys(fiestaCopy[locale]).sort()).toEqual(ids.sort())
+    }
   })
 })

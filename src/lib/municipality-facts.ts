@@ -7,6 +7,7 @@ import {
   type Messages,
 } from '@/i18n/locale'
 
+import municipalities from '../../data/municipalities.json'
 import facts from '../../data/municipality-facts.json'
 import factsEn from '../../data/translations/en/municipality-facts.json'
 
@@ -43,6 +44,8 @@ export type Fiesta = {
   name: string
   /** Level on the ITREM list the fiesta appears in */
   level: FiestaLevel
+  /** Months it is usually held in, 1 (January) to 12; dates move every year */
+  months: number[]
   /** Gazette issue that published the declaration */
   reference: string
   referenceUrl: string
@@ -287,6 +290,45 @@ export const getMunicipalityFacts = (
     fiestas: getFiestas(ineCode),
   }
 }
+
+export const FactMetric = {
+  POPULATION: 'population',
+  APPRAISED_VALUE: 'appraisedValue',
+  INCOME: 'income',
+  TOURIST_HOUSING_SHARE: 'touristHousingShare',
+} as const
+export type FactMetric = (typeof FactMetric)[keyof typeof FactMetric]
+
+export type FactComparisonRow = {
+  ineCode: string
+  name: string
+  value: number
+}
+
+const metricValues: Record<FactMetric, Record<string, number>> = {
+  population: populationValues,
+  appraisedValue: appraisedValues,
+  income: incomeValues,
+  touristHousingShare: Object.fromEntries(
+    Object.entries(touristHousingValues).map(([ineCode, housing]) => [
+      ineCode,
+      housing.sharePercent,
+    ]),
+  ),
+}
+
+/**
+ * One figure for every coastal municipality that has it, highest first, so a
+ * page can show where its own municipality stands. Municipalities without
+ * the figure are left out rather than drawn as zero.
+ */
+export const getFactComparison = (metric: FactMetric): FactComparisonRow[] =>
+  municipalities
+    .flatMap(({ id, name }) => {
+      const value = metricValues[metric][id]
+      return value === undefined ? [] : [{ ineCode: id, name, value }]
+    })
+    .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, 'es'))
 
 const THOUSANDS_SEPARATOR: Messages<string> = { es: '.', en: ',' }
 const DECIMAL_SEPARATOR: Messages<string> = { es: ',', en: '.' }

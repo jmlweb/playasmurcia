@@ -359,7 +359,7 @@ Exception: `data/certification-seasons.json` is not migrated. `src/lib/certifica
 
 `data/stay-bases.json` is hand-edited and bundled by `src/lib/stay-bases.ts`. `/donde-alojarse` counts each base's profile from the beaches in the database, so the page does have a loader. `scripts/generate-sitemap.ts` lists both pages. Both pages are linked from the footer and the homepage, not from the navbar.
 
-`data/municipality-facts.json` is bundled the same way by `src/lib/municipality-facts.ts` and rendered by `src/features/municipalities/municipality-facts-panel.tsx`, keyed by INE code. It needs no DB column or migration.
+`data/municipality-facts.json` is bundled the same way by `src/lib/municipality-facts.ts` and rendered by `src/features/municipalities/municipality-facts-panel.tsx`, keyed by INE code. Population, appraised value, income and tourist-dwelling share are each drawn by `fact-comparison-chart.tsx` as ranked bars across the coastal municipalities (`getFactComparison`), with the regional or national average as a marker. Fiestas are drawn by `fiesta-calendar.tsx`: one row per fiesta with its months marked on a January-to-December strip. It needs no DB column or migration.
 
 `data/zones.json` is bundled the same way by `src/lib/zones.ts` for zone names, kinds and order. The per-beach `zone` id itself lives in `beaches.json` and the `beaches.zone` column, so it does need the migration. `data/source/itrem-localities.json` is evidence only: neither bundled nor migrated.
 

@@ -43,16 +43,14 @@ type MunicipalityMessages = {
     populationSource: string
     appraisedValue: (quarter: string) => string
     /** Ends with a space: the source link follows */
-    appraisedNote: (regionalAverage: string) => string
+    appraisedNote: string
     appraisedSource: string
     income: (year: number) => string
-    /** Ends with a space: the source link follows */
-    incomeNote: (nationalAverage: string) => string
     incomeSource: string
     touristHousing: (period: string) => string
     homes: (formatted: string) => string
     /** Ends with a space: the source link follows */
-    housingNote: (beds: string, share: string, nationalShare: string) => string
+    housingNote: (beds: string, share: string) => string
     housingSource: string
     touristOffices: (count: number) => string
     officesVerified: (date: string) => string
@@ -64,6 +62,15 @@ type MunicipalityMessages = {
     summerHealthHeading: (season: number) => string
     /** Ends with a space: the source link follows */
     summerHealthNote: (season: number, endDate: string) => string
+    /** Labels of the bar charts that rank the coastal municipalities */
+    comparison: {
+      population: string
+      appraisedValue: string
+      income: string
+      housingShare: string
+      regionalAverage: string
+      nationalAverage: string
+    }
   }
 }
 
@@ -108,18 +115,16 @@ export const municipalityMessages: Messages<MunicipalityMessages> = {
       populationSource: 'INE, cifras oficiales a 1 de enero',
       appraisedValue: (quarter) =>
         `Valor tasado medio de la vivienda libre (${quarter})`,
-      appraisedNote: (regionalAverage) =>
-        `Media de todo el municipio, no es un precio de venta ni una mediana. Media regional: ${regionalAverage}. Fuente: `,
+      appraisedNote:
+        'Media de todo el municipio, no es un precio de venta ni una mediana. Fuente: ',
       appraisedSource:
         'Ministerio de Transportes y Movilidad Sostenible, vía CREM',
       income: (year) => `Renta neta media por persona (${year})`,
-      incomeNote: (nationalAverage) =>
-        `Media nacional: ${nationalAverage}. Fuente: `,
       incomeSource: 'INE, Atlas de Distribución de Renta de los Hogares',
       touristHousing: (period) => `Viviendas turísticas (${period})`,
       homes: (formatted) => `${formatted} viviendas`,
-      housingNote: (beds, share, nationalShare) =>
-        `${beds} plazas, el ${share} del parque de viviendas (media nacional: ${nationalShare}). Fuente: `,
+      housingNote: (beds, share) =>
+        `${beds} plazas, el ${share} del parque de viviendas. Fuente: `,
       housingSource: 'INE, estadística experimental de viviendas turísticas',
       touristOffices: (count) =>
         count === 1 ? 'Oficina de turismo' : 'Oficinas de turismo',
@@ -132,6 +137,14 @@ export const municipalityMessages: Messages<MunicipalityMessages> = {
         `Urgencias sanitarias en el verano de ${season}`,
       summerHealthNote: (season, endDate) =>
         `Dispositivo de verano de ${season}, previsto hasta el ${endDate}; fuera de esas fechas puede no estar en servicio. En una emergencia, llama al 112. Fuente: `,
+      comparison: {
+        population: 'Población de los municipios costeros',
+        appraisedValue: 'Valor tasado en los municipios costeros',
+        income: 'Renta por persona en los municipios costeros',
+        housingShare: 'Viviendas turísticas sobre el parque de viviendas',
+        regionalAverage: 'Media regional',
+        nationalAverage: 'Media nacional',
+      },
     },
   },
   en: {
@@ -174,18 +187,16 @@ export const municipalityMessages: Messages<MunicipalityMessages> = {
       populationSource: 'INE, official figures at 1 January',
       appraisedValue: (quarter) =>
         `Average appraised value of free-market housing (${quarter})`,
-      appraisedNote: (regionalAverage) =>
-        `Average for the whole municipality; it is not a sale price or a median. Regional average: ${regionalAverage}. Source: `,
+      appraisedNote:
+        'Average for the whole municipality; it is not a sale price or a median. Source: ',
       appraisedSource:
         'Spanish Ministry of Transport and Sustainable Mobility, via CREM',
       income: (year) => `Average net income per person (${year})`,
-      incomeNote: (nationalAverage) =>
-        `National average: ${nationalAverage}. Source: `,
       incomeSource: 'INE, Household Income Distribution Atlas',
       touristHousing: (period) => `Tourist dwellings (${period})`,
       homes: (formatted) => `${formatted} dwellings`,
-      housingNote: (beds, share, nationalShare) =>
-        `${beds} beds, ${share} of the housing stock (national average: ${nationalShare}). Source: `,
+      housingNote: (beds, share) =>
+        `${beds} beds, ${share} of the housing stock. Source: `,
       housingSource: 'INE, experimental statistic on tourist dwellings',
       touristOffices: (count) =>
         count === 1 ? 'Tourist office' : 'Tourist offices',
@@ -198,6 +209,14 @@ export const municipalityMessages: Messages<MunicipalityMessages> = {
         `Emergency healthcare in summer ${season}`,
       summerHealthNote: (season, endDate) =>
         `Summer ${season} plan, due to run until ${endDate}; outside those dates it may not be in service. In an emergency, call 112. Source: `,
+      comparison: {
+        population: 'Population of the coastal municipalities',
+        appraisedValue: 'Appraised value in the coastal municipalities',
+        income: 'Income per person in the coastal municipalities',
+        housingShare: 'Tourist dwellings as a share of the housing stock',
+        regionalAverage: 'Regional average',
+        nationalAverage: 'National average',
+      },
     },
   },
 }

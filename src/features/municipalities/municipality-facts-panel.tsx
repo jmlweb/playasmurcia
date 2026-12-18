@@ -1,16 +1,20 @@
 import { useLocale } from '@/i18n/locale-context'
 import { municipalityMessages } from '@/i18n/messages/municipalities'
 import {
-  fiestaLevelMessages,
+  FactMetric,
   formatEurPerM2,
   formatEuros,
   formatFactDate,
   formatPercent,
   formatPopulation,
+  getFactComparison,
   getFactSources,
   getMunicipalityFacts,
   summerHealthPeriod,
 } from '@/lib/municipality-facts'
+
+import { FactComparisonChart } from './fact-comparison-chart'
+import { FiestaCalendar } from './fiesta-calendar'
 
 type MunicipalityFactsPanelProps = {
   name: string
@@ -59,7 +63,7 @@ export function MunicipalityFactsPanel({
       >
         {messages.heading(name)}
       </h2>
-      <dl className="grid gap-5 sm:grid-cols-2">
+      <dl className="grid gap-x-12 gap-y-10 lg:grid-cols-2">
         {population && (
           <div>
             <dt className="text-sm text-gray-600">
@@ -68,7 +72,15 @@ export function MunicipalityFactsPanel({
             <dd className="text-2xl font-semibold text-gray-900">
               {messages.inhabitants(formatPopulation(population.value, locale))}
             </dd>
-            <dd className="mt-1 text-xs text-gray-600">
+            <dd>
+              <FactComparisonChart
+                currentIneCode={ineCode}
+                format={(value) => formatPopulation(value, locale)}
+                label={messages.comparison.population}
+                rows={getFactComparison(FactMetric.POPULATION)}
+              />
+            </dd>
+            <dd className="mt-3 text-xs text-gray-600">
               {messages.source}
               <a
                 className={linkClass}
@@ -89,10 +101,20 @@ export function MunicipalityFactsPanel({
             <dd className="text-2xl font-semibold text-gray-900">
               {formatEurPerM2(appraisedValue.eurPerM2, locale)}
             </dd>
-            <dd className="mt-1 text-xs text-gray-600">
-              {messages.appraisedNote(
-                formatEurPerM2(factSources.regionalAppraisedValue, locale),
-              )}
+            <dd>
+              <FactComparisonChart
+                currentIneCode={ineCode}
+                format={(value) => formatEurPerM2(value, locale)}
+                label={messages.comparison.appraisedValue}
+                reference={{
+                  label: messages.comparison.regionalAverage,
+                  value: factSources.regionalAppraisedValue,
+                }}
+                rows={getFactComparison(FactMetric.APPRAISED_VALUE)}
+              />
+            </dd>
+            <dd className="mt-3 text-xs text-gray-600">
+              {messages.appraisedNote}
               <a
                 className={linkClass}
                 href={factSources.appraisedValue.url}
@@ -112,10 +134,20 @@ export function MunicipalityFactsPanel({
             <dd className="text-2xl font-semibold text-gray-900">
               {formatEuros(income.eurPerPerson, locale)}
             </dd>
-            <dd className="mt-1 text-xs text-gray-600">
-              {messages.incomeNote(
-                formatEuros(factSources.income.nationalAverage, locale),
-              )}
+            <dd>
+              <FactComparisonChart
+                currentIneCode={ineCode}
+                format={(value) => formatEuros(value, locale)}
+                label={messages.comparison.income}
+                reference={{
+                  label: messages.comparison.nationalAverage,
+                  value: factSources.income.nationalAverage,
+                }}
+                rows={getFactComparison(FactMetric.INCOME)}
+              />
+            </dd>
+            <dd className="mt-3 text-xs text-gray-600">
+              {messages.source}
               <a
                 className={linkClass}
                 href={factSources.income.url}
@@ -136,14 +168,22 @@ export function MunicipalityFactsPanel({
             <dd className="text-2xl font-semibold text-gray-900">
               {messages.homes(formatPopulation(touristHousing.homes, locale))}
             </dd>
-            <dd className="mt-1 text-xs text-gray-600">
+            <dd>
+              <FactComparisonChart
+                currentIneCode={ineCode}
+                format={(value) => formatPercent(value, locale)}
+                label={messages.comparison.housingShare}
+                reference={{
+                  label: messages.comparison.nationalAverage,
+                  value: factSources.touristHousing.nationalSharePercent,
+                }}
+                rows={getFactComparison(FactMetric.TOURIST_HOUSING_SHARE)}
+              />
+            </dd>
+            <dd className="mt-3 text-xs text-gray-600">
               {messages.housingNote(
                 formatPopulation(touristHousing.beds, locale),
                 formatPercent(touristHousing.sharePercent, locale),
-                formatPercent(
-                  factSources.touristHousing.nationalSharePercent,
-                  locale,
-                ),
               )}
               <a
                 className={linkClass}
@@ -190,31 +230,12 @@ export function MunicipalityFactsPanel({
           <h3 className="mb-2 text-base font-medium text-gray-900">
             {messages.fiestasHeading}
           </h3>
-          <ul className="space-y-2 text-sm text-gray-700">
-            {fiestas.map((fiesta) => (
-              <li key={fiesta.name}>
-                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="font-medium text-gray-900">
-                    {fiesta.name}
-                  </span>
-                  <span className="rounded-full border border-ocean-200 bg-ocean-50 px-2 py-0.5 text-xs font-medium text-ocean-800">
-                    {fiestaLevelMessages[locale][fiesta.level]}
-                  </span>
-                </span>
-                <span className="block text-xs text-gray-600">
-                  {messages.declaration}
-                  <a
-                    className={linkClass}
-                    href={fiesta.referenceUrl}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    {fiesta.reference}
-                  </a>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <FiestaCalendar
+            fiestas={fiestas}
+            ineCode={ineCode}
+            linkClass={linkClass}
+            locale={locale}
+          />
           <p className="mt-2 text-xs text-gray-600">
             {messages.source}
             <a
