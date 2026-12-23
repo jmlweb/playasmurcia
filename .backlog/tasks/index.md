@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 0 |
+| Pending | 2 |
 | Active | 0 |
 | Blocked | 2 |
 | Complete | 210 |
@@ -18,6 +18,8 @@
 | ID | Title | Priority | Tags | Created |
 |----|-------|----------|------|---------|
 | TSK-172 | Fix: Search flushSync exception unverified on real phones | P4 | bug, navbar, needs-device | 2026-11-06 |
+| TSK-216 | Fix: Ask keyword rules read negated wishes as the opposite filter | P3 | bug, ask | 2026-12-23 |
+| TSK-217 | Fix: Ask keyword rules turn beach names starting with Cala into a coves filter | P4 | bug, ask | 2026-12-23 |
 
 ## Recently Completed
 
