@@ -4,10 +4,10 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 2 |
+| Pending | 1 |
 | Active | 0 |
 | Blocked | 2 |
-| Complete | 210 |
+| Complete | 211 |
 
 ## Active Tasks
 
@@ -18,13 +18,13 @@
 | ID | Title | Priority | Tags | Created |
 |----|-------|----------|------|---------|
 | TSK-172 | Fix: Search flushSync exception unverified on real phones | P4 | bug, navbar, needs-device | 2026-11-06 |
-| TSK-216 | Fix: Ask keyword rules read negated wishes as the opposite filter | P3 | bug, ask | 2026-12-23 |
 | TSK-217 | Fix: Ask keyword rules turn beach names starting with Cala into a coves filter | P4 | bug, ask | 2026-12-23 |
 
 ## Recently Completed
 
 | ID | Title | Completed |
 |----|-------|-----------|
+| TSK-216 | Fix: Ask keyword rules read negated wishes as the opposite filter | 2026-12-26 |
 | TSK-215 | English version of the site under /en/ | 2026-12-18 |
 | TSK-209 | Give each guide and collection page its own hero photo | 2026-12-17 |
 | TSK-210 | Add the guides to the navigation bar | 2026-12-17 |
@@ -34,4 +34,3 @@
 | TSK-214 | Show the beaches in the GR-92 closing band | 2026-12-17 |
 | TSK-188 | Lifeguard season per beach from the COPLA 2025 BORM annex | 2026-12-16 |
 | TSK-190 | Monthly sea temperature normals from Copernicus Marine | 2026-12-16 |
-| TSK-205 | Fix: COPLA segment match picks a stale closure over a fresh red flag | 2026-12-16 |

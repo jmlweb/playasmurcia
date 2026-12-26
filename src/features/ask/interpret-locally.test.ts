@@ -125,3 +125,70 @@ describe('interpretLocally with an English question', () => {
     })
   })
 })
+
+describe('interpretLocally with a negated wish', () => {
+  // Kept out of the shared catalog: "naturist" would add a tag to other cases
+  const catalog = {
+    ...testCatalog,
+    services: [
+      ...testCatalog.services,
+      { id: 'parking', name: 'Parking', icon: '' },
+    ],
+    tags: [
+      ...testCatalog.tags,
+      { id: 'rocosa', name: 'Rocosa' },
+      { id: 'nudista', name: 'Nudista' },
+    ],
+  }
+
+  it.each([
+    'playa poco concurrida',
+    'playa no concurrida',
+    'playa no muy concurrida',
+    'una playa que no esté concurrida',
+    'la playa menos concurrida',
+    'less crowded beach',
+    'not very busy',
+    'not a busy beach',
+  ])('reads "%s" as a beach with few people', (question) => {
+    expect(interpretLocally(question, catalog)).toEqual({ occupancy: 'low' })
+  })
+
+  it.each([
+    'playa sin rocas',
+    'playa sin parking',
+    'playa no nudista',
+    'sin rocas ni parking',
+    'beach without any rocks',
+    'no parking',
+    'not a nudist beach',
+    'playa no tranquila',
+  ])('filters nothing for "%s"', (question) => {
+    expect(interpretLocally(question, catalog)).toEqual({})
+  })
+
+  it('keeps the wishes around the negated one', () => {
+    expect(
+      interpretLocally('cala con parking, sin rocas y tranquila', catalog),
+    ).toEqual({ services: ['Parking'], tags: ['Calas'], occupancy: 'low' })
+    expect(
+      interpretLocally('lively cove with parking, no rocks', catalog),
+    ).toEqual({ services: ['Parking'], tags: ['Calas'], occupancy: 'high' })
+  })
+
+  it('does not read a phrase such as "al menos" as a negation', () => {
+    expect(interpretLocally('más o menos animada', catalog)).toEqual({
+      occupancy: 'high',
+    })
+    expect(interpretLocally('why not a quiet cove', catalog)).toEqual({
+      tags: ['Calas'],
+      occupancy: 'low',
+    })
+    expect(interpretLocally('al menos parking', catalog)).toEqual({
+      services: ['Parking'],
+    })
+    expect(interpretLocally('más o menos tranquila', catalog)).toEqual({
+      occupancy: 'low',
+    })
+  })
+})

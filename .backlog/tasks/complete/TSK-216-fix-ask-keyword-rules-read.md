@@ -1,12 +1,14 @@
 ---
 id: TSK-216
 title: Fix: Ask keyword rules read negated wishes as the opposite filter
-status: pending
+status: complete
 priority: P3
 tags: [bug, ask]
 created: 2026-12-23
 source: report/RPT-091
 depends-on: []
+started: 2026-12-26
+completed: 2026-12-26
 ---
 
 # Fix: Ask keyword rules read negated wishes as the opposite filter
@@ -55,15 +57,22 @@ Source report: `.backlog/reports/complete/RPT-091-ask-keyword-rules-read-negated
 
 ## Acceptance Criteria
 
-- [ ] interpretLocally gives occupancy low, never high, for "playa poco concurrida", "playa no concurrida", "less crowded beach" and "not very busy"
-- [ ] interpretLocally leaves out the negated tag or service for "playa sin rocas", "playa sin parking" and "playa no nudista"
-- [ ] Unnegated wishes keep their current filters: existing interpret-locally tests pass unchanged
-- [ ] Regression tests in src/features/ask/interpret-locally.test.ts cover the Spanish and English cases above
+- [x] interpretLocally gives occupancy low, never high, for "playa poco concurrida", "playa no concurrida", "less crowded beach" and "not very busy"
+- [x] interpretLocally leaves out the negated tag or service for "playa sin rocas", "playa sin parking" and "playa no nudista"
+- [x] Unnegated wishes keep their current filters: existing interpret-locally tests pass unchanged
+- [x] Regression tests in src/features/ask/interpret-locally.test.ts cover the Spanish and English cases above
 
 ## Notes
 
 ## Learnings
 
+- LRN-065: Dropping a negated ask filter can turn the question into an empty name search
 ## Progress Log
 
 - [2026-12-23] Created
+- [2026-12-26] Started
+- [2026-12-26] criterion 1 — evidence: task reproduction script with the real catalog → all four crowd questions give {"occupancy":"low"} (2026-12-26)
+- [2026-12-26] criterion 2 — evidence: task reproduction script with the real catalog → the three negated tag/service questions give {} (2026-12-26)
+- [2026-12-26] criterion 3 — evidence: pnpm test → 1267 passed, 3 skipped, plus 3 passed in test:tz; git diff shows no existing test line changed (2026-12-26)
+- [2026-12-26] criterion 4 — evidence: pnpm exec vitest run src/features/ask/interpret-locally.test.ts → 17 new cases failed before the fix, all pass after it (2026-12-26)
+- [2026-12-26] Completed
