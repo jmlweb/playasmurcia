@@ -199,6 +199,7 @@ So weather is **not** limited to beaches with `aemetId`; those codes only gate t
 - A place inside a municipality resolves to that municipality (Bolnuevo → Mazarrón, Cabo de Palos → Cartagena). La Manga spans Cartagena and San Javier, so it sets none
 - `query` (the explorer's name search) is only for a named beach. If it leaves no result and other filters exist, it is dropped
 - The keyword rules answer instead of the model when the model is unavailable, fails, is rate-limited, returns no filter or returns filters that match no beach. With no known word, a text of up to three words becomes a name search and a longer one filters nothing
+- The keyword rules leave out a negated wish ("sin rocas", "no parking"), because no filter can express the opposite. Crowds are the exception: "no concurrida", "poco concurrida" and "less crowded" set `occupancy: low`. A text with a negation never becomes a name search
 - `/explorar?ask=…` shows the question back above the chips. Changing any filter removes it, because it no longer describes the selection
 - Listing state on `/explorar` also includes `ask`
 

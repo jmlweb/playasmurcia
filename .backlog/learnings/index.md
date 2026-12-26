@@ -68,3 +68,4 @@
 | LRN-062 | NODE_ENV=production in the shell breaks local seeding and React tests | testing, database, environment | active | 2026-12-08 |
 | LRN-063 | Local verification needs NODE_ENV unset and a seeded local.db | testing, ci, environment | active | 2026-12-14 |
 | LRN-064 | new Date(y, m, d) silently rolls invalid dd/MM/yyyy into a real date | dates, validation, copla | active | 2026-12-14 |
+| LRN-065 | Dropping a negated ask filter can turn the question into an empty name search | ask, bug | active | 2026-12-26 |
