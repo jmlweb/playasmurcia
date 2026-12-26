@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 2 |
+| Pending | 4 |
 | Active | 0 |
 | Blocked | 2 |
 | Complete | 210 |
@@ -20,6 +20,8 @@
 | TSK-172 | Fix: Search flushSync exception unverified on real phones | P4 | bug, navbar, needs-device | 2026-11-06 |
 | TSK-216 | Fix: Ask keyword rules read negated wishes as the opposite filter | P3 | bug, ask | 2026-12-23 |
 | TSK-217 | Fix: Ask keyword rules turn beach names starting with Cala into a coves filter | P4 | bug, ask | 2026-12-23 |
+| TSK-218 | Fix: validate-beaches.js accepts missing NOT NULL fields and unknown enum values | P3 | bug, data, validation | 2026-12-26 |
+| TSK-219 | Fix: WebMCP get_beach_weather answers in Spanish on English pages | P4 | bug, webmcp, i18n | 2026-12-26 |
 
 ## Recently Completed
 
