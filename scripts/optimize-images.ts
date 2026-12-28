@@ -66,38 +66,38 @@ async function main() {
     const img = sharp(srcPath)
 
     await Promise.all([
-      img.clone().webp({ quality: WEBP_QUALITY }).toFile(outputs[0]),
-      img.clone().avif({ quality: AVIF_QUALITY }).toFile(outputs[1]),
+      img.clone().webp({ quality: WEBP_QUALITY }).toFile(outputs[0]!),
+      img.clone().avif({ quality: AVIF_QUALITY }).toFile(outputs[1]!),
       img
         .clone()
         .resize(FULL_WIDTH)
         .webp({ quality: WEBP_QUALITY })
-        .toFile(outputs[2]),
+        .toFile(outputs[2]!),
       img
         .clone()
         .resize(FULL_WIDTH)
         .avif({ quality: AVIF_QUALITY })
-        .toFile(outputs[3]),
+        .toFile(outputs[3]!),
       img
         .clone()
         .resize(MEDIUM_WIDTH)
         .webp({ quality: WEBP_QUALITY })
-        .toFile(outputs[4]),
+        .toFile(outputs[4]!),
       img
         .clone()
         .resize(MEDIUM_WIDTH)
         .avif({ quality: AVIF_QUALITY })
-        .toFile(outputs[5]),
+        .toFile(outputs[5]!),
       img
         .clone()
         .resize(THUMB_WIDTH)
         .webp({ quality: WEBP_QUALITY })
-        .toFile(outputs[6]),
+        .toFile(outputs[6]!),
       img
         .clone()
         .resize(THUMB_WIDTH)
         .avif({ quality: AVIF_QUALITY })
-        .toFile(outputs[7]),
+        .toFile(outputs[7]!),
     ])
 
     created++

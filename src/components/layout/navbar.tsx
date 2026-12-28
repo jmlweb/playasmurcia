@@ -193,7 +193,7 @@ function CollectionsPopoverItems({ navData }: { navData: NavData }) {
               <Link
                 aria-current={active ? 'page' : undefined}
                 className={popoverItemClass(active)}
-                params={{ slug: c.href.split('/').pop()! }}
+                params={{ slug: c.slug }}
                 to="/colecciones/$slug"
               >
                 {c.label}
@@ -298,7 +298,7 @@ function CollectionsMobileItems({
             key={c.href}
             aria-current={active ? 'page' : undefined}
             className={mobileItemClass(active)}
-            params={{ slug: c.href.split('/').pop()! }}
+            params={{ slug: c.slug }}
             to="/colecciones/$slug"
             onClick={onNavigate}
           >

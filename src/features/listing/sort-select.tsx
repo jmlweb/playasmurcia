@@ -78,7 +78,7 @@ export function SortSelect({
     if (!open || focusedIndex < 0 || !listRef.current) return
     const items =
       listRef.current.querySelectorAll<HTMLElement>('[role="option"]')
-    items[focusedIndex].focus()
+    items[focusedIndex]?.focus()
   }, [open, focusedIndex])
 
   function handleListKeyDown(e: React.KeyboardEvent) {
@@ -101,8 +101,9 @@ export function SortSelect({
       setFocusedIndex(options.length - 1)
     } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
-      if (focusedIndex >= 0) {
-        onChange(options[focusedIndex].value)
+      const focusedOption = options[focusedIndex]
+      if (focusedOption) {
+        onChange(focusedOption.value)
         setOpen(false)
         triggerRef.current?.focus()
       }

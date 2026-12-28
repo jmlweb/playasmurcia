@@ -17,7 +17,9 @@ export function ActivitiesGrid({
   const resolvedActivities = listedActivityIndices(
     activityIndices,
     allActivities,
-  ).map((index) => allActivities[index])
+  )
+    .map((index) => allActivities[index])
+    .filter((activity) => activity !== undefined)
   const { activities: messages } = useMessages(beachMessages)
 
   if (resolvedActivities.length === 0) {

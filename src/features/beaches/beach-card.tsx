@@ -40,7 +40,9 @@ export function BeachCard({
   const { baseName, ext } = parseImageFilename(
     firstPicture ?? 'default-beach.png',
   )
-  const allTags = (beach.tags ?? []).map((i) => tags[i]).filter(Boolean)
+  const allTags = (beach.tags ?? [])
+    .map((i) => tags[i])
+    .filter((tag) => tag !== undefined)
   const overlayTags = allTags.slice(0, 2)
   const bodyTags = allTags.slice(2, 4)
   const facts = beachFactLine(beach)

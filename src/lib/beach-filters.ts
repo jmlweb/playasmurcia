@@ -186,9 +186,9 @@ function matchesName(name: string, query: string, locale: Locale): boolean {
     .split(' ')
     .every((word) =>
       name.includes(
-        Object.hasOwn(ENGLISH_NAME_WORDS, word)
+        (Object.hasOwn(ENGLISH_NAME_WORDS, word)
           ? ENGLISH_NAME_WORDS[word]
-          : word,
+          : undefined) ?? word,
       ),
     )
 }
@@ -266,7 +266,7 @@ export function filterBeaches(
   if (params.tags && params.tags.length > 0) {
     const required = params.tags
     result = result.filter(
-      (beach) => beach.tags && required.every((t) => beach.tags!.includes(t)),
+      ({ tags }) => tags && required.every((t) => tags.includes(t)),
     )
   }
 

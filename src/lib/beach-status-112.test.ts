@@ -610,7 +610,7 @@ describe('aliased feed names', () => {
       municipality: number
     }[]
     const known = new Set(
-      beaches.map((b) => `${municipalities[b.municipality].name}|${b.name}`),
+      beaches.map((b) => `${municipalities[b.municipality]!.name}|${b.name}`),
     )
 
     const aliased = Object.entries(COPLA_FEED_ALIASES).flatMap(
@@ -859,7 +859,9 @@ describe('hung 112 feed', () => {
 
     expect(mockFetch).toHaveBeenCalledWith(
       expect.any(String),
-      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+      expect.objectContaining({
+        signal: expect.any(AbortSignal) as AbortSignal,
+      }),
     )
   })
 

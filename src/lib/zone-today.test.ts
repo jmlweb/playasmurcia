@@ -106,6 +106,6 @@ describe('buildZoneToday in English', () => {
       'Other beaches',
     ])
     // The anchor is an id shared with the section headings, not copy
-    expect(today.rows[1].anchorId).toBe('zona-otras')
+    expect(today.rows[1]!.anchorId).toBe('zona-otras')
   })
 })

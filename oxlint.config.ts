@@ -48,7 +48,11 @@ export default defineConfig({
           },
         ],
         'typescript/only-throw-error': 'off',
-        'typescript/prefer-nullish-coalescing': 'warn',
+        // `||` on strings and booleans is how empty values fall through
+        'typescript/prefer-nullish-coalescing': [
+          'warn',
+          { ignorePrimitives: { boolean: true, string: true } },
+        ],
         'typescript/restrict-template-expressions': [
           'error',
           { allowNumber: true },
@@ -59,6 +63,8 @@ export default defineConfig({
       files: ['**/*.{test,spec}.{ts,tsx}'],
       rules: {
         'typescript/no-explicit-any': 'off',
+        // A wrong assertion fails the test, which is what it is for
+        'typescript/no-non-null-assertion': 'off',
         'typescript/require-await': 'off',
         'eslint/no-console': 'off',
         '@eslint-react/no-missing-component-display-name': 'off',

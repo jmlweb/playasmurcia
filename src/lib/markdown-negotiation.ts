@@ -10,7 +10,7 @@ const mediaTypeQuality = (accept: string, mediaType: string): number => {
   const entry = accept
     .split(',')
     .map((part) => part.trim().toLowerCase().split(';'))
-    .find(([type]) => type.trim() === mediaType)
+    .find(([type]) => type?.trim() === mediaType)
   if (!entry) return 0
   const qualityParam = entry
     .slice(1)

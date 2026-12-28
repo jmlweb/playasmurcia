@@ -45,7 +45,7 @@ function main(): void {
     const withRes = rest.map((p) => ({ file: p, shortSide: shortSideOf(p) }))
     withRes.sort((a, b) => b.shortSide - a.shortSide)
 
-    const sorted = [cover, ...withRes.map((w) => w.file)]
+    const sorted = [cover!, ...withRes.map((w) => w.file)]
     const changed = sorted.some((f, i) => f !== pics[i])
     if (!changed) continue
 

@@ -36,8 +36,9 @@ const localizeReserve = (
   reserve: MarineReserve,
   locale: Locale,
 ): MarineReserve => {
-  if (locale === DEFAULT_LOCALE || !Object.hasOwn(valuesEn, id)) return reserve
-  const { summary, integralZone, diving, sourceLabels, note } = valuesEn[id]
+  const copy = Object.hasOwn(valuesEn, id) ? valuesEn[id] : undefined
+  if (locale === DEFAULT_LOCALE || !copy) return reserve
+  const { summary, integralZone, diving, sourceLabels, note } = copy
   return {
     ...reserve,
     summary,

@@ -164,7 +164,7 @@ describe('fetchBatchCardWeather cache per coordinate', () => {
 
     const calls = vi.mocked(global.fetch).mock.calls
     expect(calls).toHaveLength(2)
-    expect(latitudesRequested(calls[1])).toEqual(['40.03'])
+    expect(latitudesRequested(calls[1]!)).toEqual(['40.03'])
     expect(second.get('TEST_OVERLAP_Q')?.temp).toBe(21)
     expect(second.get('TEST_OVERLAP_R')?.temp).toBe(22)
   })
@@ -223,7 +223,7 @@ describe('fetchBatchCardWeather cache per coordinate', () => {
 
     const calls = vi.mocked(global.fetch).mock.calls
     expect(calls).toHaveLength(1)
-    expect(latitudesRequested(calls[0])).toHaveLength(40)
+    expect(latitudesRequested(calls[0]!)).toHaveLength(40)
     expect(result.size).toBe(40)
   })
 
@@ -451,6 +451,28 @@ describe('fetchOpenMeteoForecast', () => {
     const result = await fetchOpenMeteoForecast(38.11, -0.65)
 
     expect(result?.days.map((d) => d.fecha)).toEqual([Date.UTC(2026, 1, 28)])
+  })
+
+  it('drops a day whose readings are missing instead of showing zeros', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        daily: {
+          time: ['2026-10-27', '2026-10-28'],
+          weather_code: [0, 3],
+          temperature_2m_max: [24.2],
+          temperature_2m_min: [15.1, 14.6],
+          wind_speed_10m_max: [10.4, 12.9],
+          wind_direction_10m_dominant: [90, 180],
+          uv_index_max: [5.2, 4.1],
+          precipitation_probability_max: [0, 30],
+        },
+      }),
+    })
+
+    const result = await fetchOpenMeteoForecast(37.52, -1.31)
+
+    expect(result?.days.map((d) => d.tMaxima)).toEqual([24])
   })
 
   it('keeps each daily date on its Madrid calendar day', async () => {

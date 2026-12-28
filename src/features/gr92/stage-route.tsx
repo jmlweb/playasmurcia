@@ -21,14 +21,15 @@ type StageRouteProps = {
 
 // Teal depth, not traffic-light hues: difficulty is a neutral attribute.
 // Unknown wording falls back to the middle step.
+const middleTone = { fill: 'bg-ocean-500', text: 'text-white' }
 const difficultyTone: Record<string, { fill: string; text: string }> = {
   baja: { fill: 'bg-ocean-200', text: 'text-ocean-950' },
-  'baja-media': { fill: 'bg-ocean-500', text: 'text-white' },
+  'baja-media': middleTone,
   alta: { fill: 'bg-ocean-800', text: 'text-white' },
 }
 
 const toneOf = (difficulty: string) =>
-  difficultyTone[difficulty.toLowerCase()] ?? difficultyTone['baja-media']
+  difficultyTone[difficulty.toLowerCase()] ?? middleTone
 
 const capitalize = (text: string): string =>
   text.charAt(0).toUpperCase() + text.slice(1)
@@ -90,7 +91,7 @@ export function StageRoute({ stages, beaches }: StageRouteProps) {
         {stages.map((stage) => {
           const points = splitStageRoute(stage.route)
           const start = points[0]
-          const end = points[points.length - 1]
+          const end = points.at(-1)
           const via = points.slice(1, -1)
           const stageBeaches = beaches.filter(
             (beach) => beach.stage === stage.number,
@@ -116,7 +117,7 @@ export function StageRoute({ stages, beaches }: StageRouteProps) {
                 </span>
               </p>
               <p className="mt-3 text-base font-medium text-gray-900">
-                <Point point={start} />
+                {start && <Point point={start} />}
               </p>
               {via.map((point, index) => (
                 // A stage could pass the same point twice
@@ -129,7 +130,7 @@ export function StageRoute({ stages, beaches }: StageRouteProps) {
               ))}
               <p className="text-base font-medium text-gray-900">
                 <span className="font-normal text-gray-600">{text.to} </span>
-                <Point point={end} />
+                {end && <Point point={end} />}
               </p>
               {stageBeaches.length > 0 && (
                 <p className="mt-3 text-sm text-gray-700">

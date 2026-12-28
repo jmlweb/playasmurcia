@@ -265,7 +265,7 @@ export function findTranslationIssues(): TranslationIssue[] {
         if (!Object.hasOwn(entries, id)) {
           return [{ file: name, id, problem: 'missing' }]
         }
-        return entries[id].sourceHash === hashSource(sourceTexts)
+        return entries[id]!.sourceHash === hashSource(sourceTexts)
           ? []
           : [{ file: name, id, problem: 'outdated' }]
       },
@@ -292,7 +292,7 @@ export function writeSourceHashes(): void {
       Object.entries(entries).map(([id, entry]) => [
         id,
         Object.hasOwn(texts, id)
-          ? { ...entry, sourceHash: hashSource(texts[id]) }
+          ? { ...entry, sourceHash: hashSource(texts[id]!) }
           : entry,
       ]),
     )

@@ -30,8 +30,8 @@ describe('StageRoute', () => {
     const strip = screen.getByRole('list', { name: /Etapas a escala/ })
     const segments = within(strip).getAllByRole('listitem')
     expect(segments).toHaveLength(9)
-    expect(segments[2].style.flexGrow).toBe('37.9')
-    expect(segments[2].textContent).toBe(
+    expect(segments[2]!.style.flexGrow).toBe('37.9')
+    expect(segments[2]!.textContent).toBe(
       'Etapa 3: 37,9 km, dificultad baja-media',
     )
   })
@@ -75,7 +75,7 @@ describe('StageRoute in English', () => {
     )
 
     const strip = screen.getByRole('list', { name: /Stages to scale/ })
-    expect(within(strip).getAllByRole('listitem')[2].textContent).toBe(
+    expect(within(strip).getAllByRole('listitem')[2]!.textContent).toBe(
       'Stage 3: 37.9 km, low to medium difficulty',
     )
     expect(screen.getByText('High difficulty')).toBeTruthy()

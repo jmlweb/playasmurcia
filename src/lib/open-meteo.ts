@@ -39,12 +39,12 @@ export const WmoDescriptions: Record<
 
 export const UNKNOWN_SKY_DESCRIPTION = 'Desconocido'
 
-function wmoToDescription(code: number): string {
-  return WmoDescriptions[code]?.description ?? UNKNOWN_SKY_DESCRIPTION
+function wmoToDescription(code: number | undefined): string {
+  return WmoDescriptions[code ?? NaN]?.description ?? UNKNOWN_SKY_DESCRIPTION
 }
 
-function wmoToIcon(code: number): string {
-  return WmoDescriptions[code]?.icon ?? 'unknown'
+function wmoToIcon(code: number | undefined): string {
+  return WmoDescriptions[code ?? NaN]?.icon ?? 'unknown'
 }
 
 // ---------------------------------------------------------------------------
@@ -54,7 +54,7 @@ function wmoToIcon(code: number): string {
 function degreesToDirection(deg: number): string {
   const directions = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO']
   const index = Math.round(deg / 45) % 8
-  return directions[index]
+  return directions[index] ?? ''
 }
 
 // ---------------------------------------------------------------------------
@@ -126,8 +126,8 @@ type OpenMeteoResponse = {
     wind_direction_10m: number
     uv_index: number
   }
-  daily: {
-    time: string[]
+  daily?: {
+    time?: string[]
     weather_code: number[]
     temperature_2m_max: number[]
     temperature_2m_min: number[]
@@ -164,7 +164,7 @@ type MultiCurrentResponse = {
 export function parseOpenMeteoDate(dateStr: string): number | undefined {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateStr)
   if (!match) return undefined
-  const [year, month, day] = match.slice(1).map(Number)
+  const [year = NaN, month = NaN, day = NaN] = match.slice(1).map(Number)
   const fecha = Date.UTC(year, month - 1, day)
   const date = new Date(fecha)
   const isSameDay =
@@ -218,19 +218,32 @@ export async function fetchOpenMeteoForecast(
     const forecast: OpenMeteoForecast = {
       days: daily.time.flatMap((dateStr, i) => {
         const fecha = parseOpenMeteoDate(dateStr)
-        if (fecha === undefined) return []
+        const max = daily.temperature_2m_max[i]
+        const min = daily.temperature_2m_min[i]
+        const wind = daily.wind_speed_10m_max[i]
+        const windDegrees = daily.wind_direction_10m_dominant[i]
+        const uv = daily.uv_index_max[i]
+        // A series shorter than the dates drops the day: a 0 would pass for data
+        if (
+          fecha === undefined ||
+          max === undefined ||
+          min === undefined ||
+          wind === undefined ||
+          windDegrees === undefined ||
+          uv === undefined
+        ) {
+          return []
+        }
         return [
           {
             fecha,
             skyDescription: wmoToDescription(daily.weather_code[i]),
             skyIcon: wmoToIcon(daily.weather_code[i]),
-            tMaxima: Math.round(daily.temperature_2m_max[i]),
-            tMinima: Math.round(daily.temperature_2m_min[i]),
-            windSpeed: Math.round(daily.wind_speed_10m_max[i]),
-            windDirection: degreesToDirection(
-              daily.wind_direction_10m_dominant[i],
-            ),
-            uvIndex: Math.round(daily.uv_index_max[i]),
+            tMaxima: Math.round(max),
+            tMinima: Math.round(min),
+            windSpeed: Math.round(wind),
+            windDirection: degreesToDirection(windDegrees),
+            uvIndex: Math.round(uv),
             precipitationProbability:
               daily.precipitation_probability_max[i] ?? 0,
           },
@@ -295,7 +308,9 @@ async function fetchCardWeatherChunk(
     if (!res.ok) return null
 
     // Multiple locations return an array, a single location returns an object
-    const rawData = await res.json()
+    const rawData = (await res.json()) as
+      | MultiCurrentResponse
+      | MultiCurrentResponse[]
     return Array.isArray(rawData) ? rawData : [rawData]
   } catch {
     // Silent failure — cards just won't show weather
@@ -333,7 +348,7 @@ async function fetchMissingCardWeather(
   )
 
   outcomes.forEach((responses, chunkIndex) => {
-    chunks[chunkIndex].forEach((coord, i) => {
+    chunks[chunkIndex]?.forEach((coord, i) => {
       const current = responses?.[i]?.current
       if (current) {
         fetched.set(`${coord.lat},${coord.lng}`, toCardWeather(current))

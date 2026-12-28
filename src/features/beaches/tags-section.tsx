@@ -14,7 +14,9 @@ export function TagsSection({
   allTags,
   variant = 'light',
 }: TagsSectionProps) {
-  const resolvedTags = tagIndices.map((i) => allTags[i]).filter(Boolean)
+  const resolvedTags = tagIndices
+    .map((i) => allTags[i])
+    .filter((tag) => tag !== undefined)
   const { tags: messages } = useMessages(beachMessages)
 
   if (resolvedTags.length === 0) {

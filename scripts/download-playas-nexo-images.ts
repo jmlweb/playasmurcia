@@ -113,7 +113,7 @@ async function main() {
     for (;;) {
       const j = i++
       if (j >= tasks.length) break
-      await tasks[j]()
+      await tasks[j]!()
     }
   }
   await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()))

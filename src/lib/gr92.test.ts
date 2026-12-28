@@ -87,7 +87,7 @@ describe('English GR-92 copy', () => {
   it('keeps the points and place names of every stage', () => {
     english.stages.forEach((stage, index) => {
       const points = splitStageRoute(stage.route)
-      const spanish = splitStageRoute(gr92.stages[index].route)
+      const spanish = splitStageRoute(gr92.stages[index]!.route)
       expect(points.length, String(stage.number)).toBe(spanish.length)
       expect(stage.route, String(stage.number)).not.toContain(' y ')
       expect(points.at(-1)?.locality).toBe(

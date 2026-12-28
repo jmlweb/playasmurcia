@@ -16,7 +16,7 @@ describe('climate normals data', () => {
       expect(station.minTemperature, station.id).toHaveLength(12)
       expect(station.rainDays, station.id).toHaveLength(12)
       station.maxTemperature.forEach((max, month) => {
-        expect(max, station.id).toBeGreaterThan(station.minTemperature[month])
+        expect(max, station.id).toBeGreaterThan(station.minTemperature[month]!)
         expect(max, station.id).toBeLessThan(40)
       })
       station.rainDays.forEach((days) => {

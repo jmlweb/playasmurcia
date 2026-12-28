@@ -1,4 +1,4 @@
-import type { Beach, Certification } from '@/types/beach'
+import type { Beach, Certification, WaterQualitySource } from '@/types/beach'
 
 import { getDisplayLength } from '@/lib/beach-dimensions'
 
@@ -71,7 +71,7 @@ export function mapBeachFromDB(dbBeach: {
     activities: dbBeach.activities.map((a) => a.activityId - 1), // Convert to 0-based index
     description: dbBeach.description,
     access: dbBeach.access,
-    nearby: JSON.parse(dbBeach.nearby),
+    nearby: JSON.parse(dbBeach.nearby) as string[],
     orientation: dbBeach.orientation,
     ...(dbBeach.shoreBearing != null && {
       shoreBearing: dbBeach.shoreBearing,
@@ -87,7 +87,7 @@ export function mapBeachFromDB(dbBeach: {
       metaDescription: dbBeach.metaDescription,
     }),
     ...(dbBeach.seoKeywords && {
-      seoKeywords: JSON.parse(dbBeach.seoKeywords),
+      seoKeywords: JSON.parse(dbBeach.seoKeywords) as string[],
     }),
     ...(dbBeach.certifications && {
       certifications: JSON.parse(dbBeach.certifications) as Certification[],
@@ -108,7 +108,9 @@ export function mapBeachFromDB(dbBeach: {
     ...(dbBeach.address && { address: dbBeach.address }),
     ...(dbBeach.postalCode && { postalCode: dbBeach.postalCode }),
     ...(dbBeach.waves && { waves: dbBeach.waves }),
-    ...(dbBeach.pictures && { pictures: JSON.parse(dbBeach.pictures) }),
+    ...(dbBeach.pictures && {
+      pictures: JSON.parse(dbBeach.pictures) as string[],
+    }),
     ...(dbBeach.pictureQualityScore != null && {
       pictureQualityScore: dbBeach.pictureQualityScore as 0 | 1 | 2 | 3,
     }),
@@ -134,7 +136,9 @@ export function mapBeachFromDB(dbBeach: {
         | 'poor',
     }),
     ...(dbBeach.waterQualitySource && {
-      waterQualitySource: JSON.parse(dbBeach.waterQualitySource),
+      waterQualitySource: JSON.parse(
+        dbBeach.waterQualitySource,
+      ) as WaterQualitySource,
     }),
     ...(dbBeach.tags.length > 0 && {
       tags: dbBeach.tags.map((t) => t.tagId - 1), // Convert to 0-based index

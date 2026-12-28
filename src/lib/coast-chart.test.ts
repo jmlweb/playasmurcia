@@ -63,8 +63,8 @@ describe('buildCoastChart', () => {
   it('puts west on the left and north on top, inside the chart', () => {
     const chart = buildCoastChart(beaches, municipalities)
     const [west, , northEast] = chart?.beaches ?? []
-    expect(west.x).toBeLessThan(northEast.x)
-    expect(northEast.y).toBeLessThan(west.y)
+    expect(west!.x).toBeLessThan(northEast!.x)
+    expect(northEast!.y).toBeLessThan(west!.y)
     for (const point of chart?.beaches ?? []) {
       expect(point.x).toBeGreaterThan(0)
       expect(point.x).toBeLessThan(chart?.width ?? 0)
@@ -93,7 +93,7 @@ describe('buildCoastChart', () => {
       name: 'Águilas',
       beachCount: 2,
     })
-    expect(chart?.municipalities[0]?.x).toBeCloseTo((a.x + b.x) / 2, 0)
+    expect(chart?.municipalities[0]?.x).toBeCloseTo((a!.x + b!.x) / 2, 0)
   })
 
   it('draws the graticule every quarter degree inside the extent', () => {

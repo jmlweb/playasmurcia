@@ -9,7 +9,7 @@ const normalize = (text: string): string =>
   text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 const firstNameWord = (name: string): string =>
-  normalize(name).replace(NAME_PREFIX, '').split(/[ (]/)[0]
+  normalize(name).replace(NAME_PREFIX, '').split(/[ (]/)[0] ?? ''
 
 const truncateAtWord = (text: string, maxLength: number): string => {
   const cut = text.slice(0, maxLength - 1)

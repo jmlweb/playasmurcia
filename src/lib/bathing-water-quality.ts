@@ -53,16 +53,26 @@ export const matchBathingWater = (
 ): BathingWaterMatch | undefined => {
   const nearest = points
     .filter((point) => point.id.startsWith(MURCIA_BATHING_WATER_PREFIX))
-    .filter((point) => toWaterQualityClass(point.qualityStatus))
-    .map((point) => ({ point, distance: distanceMeters(coordinates, point) }))
+    .flatMap((point) => {
+      const waterQuality = toWaterQualityClass(point.qualityStatus)
+      return waterQuality
+        ? [
+            {
+              point,
+              waterQuality,
+              distance: distanceMeters(coordinates, point),
+            },
+          ]
+        : []
+    })
     .filter(({ distance }) => distance <= MAX_SAMPLING_POINT_DISTANCE_M)
     .sort((a, b) => a.distance - b.distance)[0]
 
   if (!nearest) return undefined
 
-  const { point, distance } = nearest
+  const { point, waterQuality, distance } = nearest
   return {
-    waterQuality: toWaterQualityClass(point.qualityStatus)!,
+    waterQuality,
     waterQualitySource: {
       season,
       samplingPointId: point.id,

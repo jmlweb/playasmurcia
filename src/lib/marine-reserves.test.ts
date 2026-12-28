@@ -22,7 +22,7 @@ describe('getMarineReserveForZone', () => {
       spanish?.sources.map((source) => source.url),
     )
     english?.sources.forEach((source, index) => {
-      expect(source.label).not.toBe(spanish?.sources[index].label)
+      expect(source.label).not.toBe(spanish?.sources[index]!.label)
     })
   })
 })

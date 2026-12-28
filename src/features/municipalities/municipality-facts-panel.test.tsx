@@ -93,7 +93,7 @@ describe('MunicipalityFactsPanel', () => {
       'En torno al 3 de febreroEFMAMJJASOND',
     ])
     expect(
-      [...items[0].querySelectorAll('.bg-ocean-600')].map(
+      [...items[0]!.querySelectorAll('.bg-ocean-600')].map(
         (cell) => cell.textContent,
       ),
     ).toEqual(['J', 'J'])

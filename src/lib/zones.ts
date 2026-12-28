@@ -35,10 +35,11 @@ export const getZone = (id: string | undefined): Zone | undefined =>
 // null means the label names no zone (missing, or just the municipality)
 export const zoneFromItremLabel = (label: string | null): string | null => {
   if (label === null) return null
-  if (!(label in itremLabels)) {
+  const zone = itremLabels[label]
+  if (zone === undefined) {
     throw new Error(`ITREM label not curated in data/zones.json: "${label}"`)
   }
-  return itremLabels[label]
+  return zone
 }
 
 // Hand review wins over the ITREM label, which mixes localities and areas

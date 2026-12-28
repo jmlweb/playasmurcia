@@ -4,6 +4,7 @@ import type { MonthRow } from '@/lib/when-to-go'
 import { useLocale, useMessages } from '@/i18n/locale-context'
 import { planningMessages } from '@/i18n/messages/planning'
 import { formatOneDecimal, formatTemperatureRange } from '@/lib/climate-normals'
+import { required } from '@/lib/required'
 import { formatMonth } from '@/lib/when-to-go'
 
 type MonthTableProps = {
@@ -19,7 +20,7 @@ const cellClass = 'px-3 py-3 text-sm whitespace-nowrap text-gray-800'
 export function MonthTable({ rows, stations }: MonthTableProps) {
   // Rain comes from the first station and sunshine from the first that
   // records it: the headers say which, so neither reads as coast-wide
-  const [rainStation] = stations
+  const rainStation = required(stations[0], 'climate station')
   const sunStation = stations.find((station) => station.sunHours)
   const hasSunHours = rows.some((row) => row.sunHours !== undefined)
   const locale = useLocale()
@@ -70,7 +71,10 @@ export function MonthTable({ rows, stations }: MonthTableProps) {
                 {formatMonth(row.month, locale)}
               </th>
               {row.air.map(({ max, min }, index) => (
-                <td key={stations[index].id} className={cellClass}>
+                <td
+                  key={required(stations[index], 'climate station').id}
+                  className={cellClass}
+                >
                   {formatTemperatureRange(max, min, locale)}
                 </td>
               ))}

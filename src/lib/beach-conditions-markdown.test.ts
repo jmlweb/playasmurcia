@@ -136,7 +136,7 @@ describe('formatBeachConditions in English', () => {
         forecast: {
           ...forecast,
           waves: { height: 0.34, direction: 'NO', exposure: 'expuesta' },
-          days: [{ ...forecast.days[0], wavesDescription: 'Débil' }],
+          days: [{ ...forecast.days[0]!, wavesDescription: 'Débil' }],
         },
         status: inSeason,
       },

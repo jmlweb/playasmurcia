@@ -1,8 +1,11 @@
+import { cleanup, render } from '@testing-library/react'
 import L from 'leaflet'
+import { createElement } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   getMapboxAttribution,
+  LeafletMap,
   mapboxAttribution,
   markerIcon,
   removeLeafletMap,
@@ -61,6 +64,27 @@ describe('removeLeafletMap', () => {
     removeLeafletMap(map)
 
     expect(() => L.map(container)).not.toThrow()
+  })
+})
+
+describe('LeafletMap', () => {
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+  })
+
+  it('stops resizing a replaced map when fullscreen changes', () => {
+    const invalidateSize = vi.spyOn(L.Map.prototype, 'invalidateSize')
+    const coordinates: [number, number] = [37.7, -1]
+    const { getByRole, rerender } = render(
+      createElement(LeafletMap, { beachName: 'Calblanque', coordinates }),
+    )
+    rerender(createElement(LeafletMap, { beachName: 'Percheles', coordinates }))
+    invalidateSize.mockClear()
+
+    getByRole('region').dispatchEvent(new Event('fullscreenchange'))
+
+    expect(invalidateSize).toHaveBeenCalledTimes(1)
   })
 })
 

@@ -13,7 +13,7 @@ export function canonicalUrl(
   path: string,
   locale: Locale = DEFAULT_LOCALE,
 ): string {
-  const pathname = path.split(/[?#]/)[0]
+  const [pathname = ''] = path.split(/[?#]/)
   const trimmed = pathname.length > 1 ? pathname.replace(/\/+$/, '') : '/'
   const normalized = localizePath(
     trimmed.startsWith('/') ? trimmed : `/${trimmed}`,

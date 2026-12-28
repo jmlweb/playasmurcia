@@ -54,6 +54,7 @@ import {
 } from '@/lib/explorer-search'
 import { haversineKm } from '@/lib/geo'
 import { pictureUrl } from '@/lib/images'
+import { required } from '@/lib/required'
 import { beachToSlug } from '@/lib/slugs'
 
 const fetchExplorerData = createServerFn({ method: 'GET' })
@@ -521,7 +522,10 @@ function ExplorerPage() {
                             : undefined
                         }
                         flag={flagData[beach.code]}
-                        municipality={municipalities[beach.municipality]}
+                        municipality={required(
+                          municipalities[beach.municipality],
+                          `municipality of beach ${beach.code}`,
+                        )}
                         slug={slug}
                         tags={tags}
                         weather={weatherData[beach.code]}

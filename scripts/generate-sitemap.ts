@@ -73,7 +73,7 @@ async function generateSitemap() {
       priority: '0.8',
     })),
   ]
-  const urls = pages.flatMap((page) => urlEntries(page, today))
+  const urls = pages.flatMap((page) => urlEntries(page, today!))
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">

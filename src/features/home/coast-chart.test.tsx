@@ -90,8 +90,8 @@ describe('CoastChart', () => {
       />,
     )
     const [a, b] = container.querySelectorAll('.coast-dot')
-    expect(a.classList.contains('stroke-ocean-200')).toBe(true)
-    expect(b.classList.contains('stroke-ocean-600')).toBe(true)
+    expect(a!.classList.contains('stroke-ocean-200')).toBe(true)
+    expect(b!.classList.contains('stroke-ocean-600')).toBe(true)
   })
 
   it('recedes the beaches outside the active sea', () => {
@@ -103,8 +103,8 @@ describe('CoastChart', () => {
       />,
     )
     const [a, b] = container.querySelectorAll('.coast-dot')
-    expect(a.classList.contains('stroke-ocean-200')).toBe(true)
-    expect(b.classList.contains('stroke-ocean-600')).toBe(true)
+    expect(a!.classList.contains('stroke-ocean-200')).toBe(true)
+    expect(b!.classList.contains('stroke-ocean-600')).toBe(true)
   })
 
   it("colours the dots by today's flag and greys the beaches without one", () => {
@@ -116,8 +116,8 @@ describe('CoastChart', () => {
       />,
     )
     const [a, b] = container.querySelectorAll('.coast-dot')
-    expect(a.classList.contains('stroke-red-500')).toBe(true)
-    expect(b.classList.contains('stroke-gray-400')).toBe(true)
+    expect(a!.classList.contains('stroke-red-500')).toBe(true)
+    expect(b!.classList.contains('stroke-gray-400')).toBe(true)
     expect(screen.getByRole('figure').textContent).toContain('bandera de hoy')
   })
 

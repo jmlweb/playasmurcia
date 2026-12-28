@@ -64,7 +64,7 @@ export function useScrollReveal<T extends HTMLElement = HTMLElement>(
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        if (entry?.isIntersecting) {
           clearTimeout(timer)
           el.classList.add('revealed')
           observer.unobserve(el)

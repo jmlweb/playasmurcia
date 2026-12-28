@@ -21,6 +21,7 @@ import {
   gr92Municipalities,
 } from '@/lib/gr92'
 import { pictureUrl } from '@/lib/images'
+import { required } from '@/lib/required'
 
 const fetchGr92Beaches = createServerFn({ method: 'GET' }).handler(async () => {
   const { beachToSlug, getAllBeaches, getMunicipalityMap } =
@@ -39,7 +40,7 @@ const fetchGr92Beaches = createServerFn({ method: 'GET' }).handler(async () => {
             code,
             name: beach.name,
             slug: beachToSlug(beach),
-            stage: gr92BeachStage[code],
+            stage: required(gr92BeachStage[code], `GR-92 stage of ${code}`),
             municipality: municipalityMap.get(beach.municipality)?.name ?? '',
             picture: beach.pictures?.[0],
           },

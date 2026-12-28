@@ -70,7 +70,7 @@ function parseSheet(html: string, code: string): AccessibilitySheet | undefined 
   if (!year) return undefined
   const fields = new Map<string, string>()
   for (const m of block.matchAll(FIELD_PATTERN)) {
-    fields.set(clean(m[1]).toLowerCase(), clean(m[2]))
+    fields.set(clean(m[1]!).toLowerCase(), clean(m[2]!))
   }
   const get = (label: string) =>
     [...fields.entries()].find(([k]) => k.startsWith(label))?.[1]

@@ -34,7 +34,7 @@ describe('English translations', () => {
           [/\*\*/g, /\n\n/g, /\n- /g, /\]\(/g].some(
             (marker) =>
               count(beach[field], marker) !==
-              count(english[beach.code][field], marker),
+              count(english[beach.code]![field], marker),
           ),
         )
         .map((field) => `${beach.code}.${field}`),

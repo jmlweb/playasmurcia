@@ -72,9 +72,9 @@ export const formatRegionalFigure = (
   figure: string,
   locale: Locale = DEFAULT_LOCALE,
 ): string =>
-  locale !== DEFAULT_LOCALE && Object.hasOwn(REGIONAL_FIGURES_EN, figure)
+  (locale !== DEFAULT_LOCALE && Object.hasOwn(REGIONAL_FIGURES_EN, figure)
     ? REGIONAL_FIGURES_EN[figure]
-    : figure
+    : undefined) ?? figure
 
 export const isMarineSite = (site: NaturaSite): boolean =>
   MarineSiteCodes.has(site.code)

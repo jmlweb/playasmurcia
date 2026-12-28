@@ -31,10 +31,10 @@ describe('listActiveFilters', () => {
       'Aseos',
       'Nudista',
     ])
-    expect(result[0].without.municipality).toEqual([1])
-    expect(result[2].without.services).toEqual([])
-    expect(result[3].without.nudist).toBeUndefined()
-    expect(result[3].without.municipality).toEqual([0, 1])
+    expect(result[0]!.without.municipality).toEqual([1])
+    expect(result[2]!.without.services).toEqual([])
+    expect(result[3]!.without.nudist).toBeUndefined()
+    expect(result[3]!.without.municipality).toEqual([0, 1])
   })
 
   it('includes the today and certification filters', () => {

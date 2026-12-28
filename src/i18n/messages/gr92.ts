@@ -51,7 +51,10 @@ const DIFFICULTY_EN: Readonly<Record<string, string>> = {
 
 const difficultyEn = (difficulty: string): string => {
   const key = difficulty.toLowerCase()
-  return Object.hasOwn(DIFFICULTY_EN, key) ? DIFFICULTY_EN[key] : difficulty
+  const known = Object.hasOwn(DIFFICULTY_EN, key)
+    ? DIFFICULTY_EN[key]
+    : undefined
+  return known ?? difficulty
 }
 
 export const gr92Messages: Messages<Gr92Messages> = {

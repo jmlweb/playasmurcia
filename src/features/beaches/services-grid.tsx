@@ -15,7 +15,7 @@ export function ServicesGrid({
 }: ServicesGridProps) {
   const resolvedServices = serviceIndices
     .map((i) => allServices[i])
-    .filter(Boolean)
+    .filter((service) => service !== undefined)
   const { services: messages } = useMessages(beachMessages)
 
   if (resolvedServices.length === 0) {

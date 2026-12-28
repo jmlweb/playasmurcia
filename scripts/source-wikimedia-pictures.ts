@@ -298,7 +298,7 @@ function selectBeaches(beaches: Array<Beach>): Array<Beach> {
   const args = process.argv.slice(2)
   const idx = args.indexOf("--codes")
   if (idx !== -1 && args[idx + 1]) {
-    const wanted = new Set(args[idx + 1].split(","))
+    const wanted = new Set(args[idx + 1]!.split(","))
     return beaches.filter((b) => wanted.has(b.code))
   }
   return beaches.filter((b) => !b.pictures || b.pictures.length === 0)
@@ -401,7 +401,7 @@ async function runSearch(): Promise<void> {
     // Download candidates
     const downloaded: Array<Candidate> = []
     for (let idx = 0; idx < allCandidates.length; idx++) {
-      const c = allCandidates[idx]
+      const c = allCandidates[idx]!
       const ext = c.url.match(/\.(jpe?g|png|webp)(?:[?#]|$)/i)?.[1]?.toLowerCase() ?? "jpg"
       const filename = `${c.source}-${beach.code}-${idx + 1}.${ext}`
       const destPath = join(beachDir, filename)
@@ -433,7 +433,7 @@ async function runSearch(): Promise<void> {
     for (;;) {
       const j = i++
       if (j >= tasks.length) break
-      await tasks[j]()
+      await tasks[j]!()
     }
   }
   await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()))
@@ -503,7 +503,7 @@ async function runReview(picks: Record<string, string> | null): Promise<void> {
     console.log(`    ${candidates.length} candidate(s):\n`)
 
     for (let i = 0; i < candidates.length; i++) {
-      const c = candidates[i]
+      const c = candidates[i]!
       const filePath = join(CANDIDATES_DIR, beach.code, c.filename)
       let fileSize = "?"
       try {
@@ -538,7 +538,7 @@ async function runReview(picks: Record<string, string> | null): Promise<void> {
       continue
     }
 
-    const chosen = candidates[pick - 1]
+    const chosen = candidates[pick - 1]!
     const srcPath = join(CANDIDATES_DIR, beach.code, chosen.filename)
     const ext = chosen.filename.match(/\.(jpe?g|png|webp)$/i)?.[0] ?? ".jpg"
     const destFilename = `${chosen.source}-${beach.code}${ext}`

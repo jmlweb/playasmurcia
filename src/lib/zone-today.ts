@@ -56,7 +56,10 @@ export function buildZoneToday<T extends { code: string }>(
   locale: Locale = DEFAULT_LOCALE,
 ): ZoneToday {
   const pick = <V>(source: Readonly<Record<string, V>>, beaches: T[]): V[] =>
-    beaches.flatMap(({ code }) => (code in source ? [source[code]] : []))
+    beaches.flatMap(({ code }) => {
+      const value = source[code]
+      return value === undefined ? [] : [value]
+    })
 
   const rows = groups.map(({ zone, beaches }) => {
     const summary = summarizeSeaWeather(pick(weather, beaches))

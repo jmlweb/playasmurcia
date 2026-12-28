@@ -45,8 +45,8 @@ describe('db-data module', () => {
       expect(beach).toHaveProperty('description')
       expect(beach).toHaveProperty('services')
       expect(beach).toHaveProperty('activities')
-      expect(Array.isArray(beach.coordinates)).toBe(true)
-      expect(beach.coordinates).toHaveLength(2)
+      expect(Array.isArray(beach!.coordinates)).toBe(true)
+      expect(beach!.coordinates).toHaveLength(2)
     })
   })
 
@@ -196,7 +196,7 @@ describe('db-data module', () => {
 
     it('slug lookup is consistent with beachToSlug', async () => {
       const beaches = await getAllBeaches()
-      const testBeach = beaches[0]
+      const testBeach = beaches[0]!
       const slug = beachToSlug(testBeach)
       const foundBeach = await getBeachBySlug(slug)
 
@@ -320,7 +320,7 @@ describe('db-data module', () => {
 
     it('slug lookup is consistent with municipalityToSlug', async () => {
       const municipalities = await getAllMunicipalities()
-      const testMunicipality = municipalities[0]
+      const testMunicipality = municipalities[0]!
       const slug = municipalityToSlug(testMunicipality)
       const result = await getMunicipalityBySlug(slug)
       expect(result).toBeDefined()
@@ -386,8 +386,8 @@ describe('db-data module', () => {
       expect(dbBeach?.nudist).toBe(jsonBeach?.nudist)
       expect(dbBeach?.dogFriendly).toBe(jsonBeach?.dogFriendly)
       expect(dbBeach?.lifeguard).toBe(jsonBeach?.lifeguard)
-      expect(dbBeach?.coordinates[0]).toBeCloseTo(jsonBeach!.coordinates[0], 4)
-      expect(dbBeach?.coordinates[1]).toBeCloseTo(jsonBeach!.coordinates[1], 4)
+      expect(dbBeach?.coordinates[0]).toBeCloseTo(jsonBeach!.coordinates[0]!, 4)
+      expect(dbBeach?.coordinates[1]).toBeCloseTo(jsonBeach!.coordinates[1]!, 4)
     })
 
     it('stores the zone of every beach, and none for unresolved ones', async () => {
@@ -413,8 +413,8 @@ describe('db-data module', () => {
 
       expect(dbMunicipalities.length).toBe(jsonMunicipalities.length)
       for (let i = 0; i < jsonMunicipalities.length; i++) {
-        expect(dbMunicipalities[i].name).toBe(jsonMunicipalities[i].name)
-        expect(dbMunicipalities[i].id).toBe(jsonMunicipalities[i].id)
+        expect(dbMunicipalities[i]!.name).toBe(jsonMunicipalities[i]!.name)
+        expect(dbMunicipalities[i]!.id).toBe(jsonMunicipalities[i]!.id)
       }
     })
 
@@ -424,9 +424,9 @@ describe('db-data module', () => {
 
       expect(dbServices.length).toBe(jsonServices.length)
       for (let i = 0; i < jsonServices.length; i++) {
-        expect(dbServices[i].id).toBe(jsonServices[i].id)
-        expect(dbServices[i].name).toBe(jsonServices[i].name)
-        expect(dbServices[i].icon).toBe(jsonServices[i].icon)
+        expect(dbServices[i]!.id).toBe(jsonServices[i]!.id)
+        expect(dbServices[i]!.name).toBe(jsonServices[i]!.name)
+        expect(dbServices[i]!.icon).toBe(jsonServices[i]!.icon)
       }
     })
   })

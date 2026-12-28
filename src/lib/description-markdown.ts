@@ -43,7 +43,7 @@ const parseInline = (text: string): InlineSegment[] => {
   return matches
     .flatMap((match, i): InlineSegment[] => {
       const before = plain(text.slice(ends[i], match.index))
-      const [, bold, label, href] = match
+      const [, bold, label = '', href = ''] = match
       if (bold !== undefined) return [before, { text: bold, bold: true }]
       return [
         before,

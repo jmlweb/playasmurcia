@@ -16,6 +16,7 @@ export type NavMunicipalityWithBlueFlag = NavMunicipality & {
 
 export type NavCharacteristic = {
   label: string
+  slug: string
   href: string
   count: number
 }
@@ -90,7 +91,7 @@ export function buildCharacteristicCounts(
     const collection = getCollectionBySlug(slug)
     const count = collection ? beaches.filter(collection.filterFn).length : 0
     return count > 0
-      ? [{ label: label[locale], href: `/colecciones/${slug}`, count }]
+      ? [{ label: label[locale], slug, href: `/colecciones/${slug}`, count }]
       : []
   })
 }

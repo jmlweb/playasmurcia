@@ -70,7 +70,7 @@ export function BeachConditions({
           {waveHeight !== undefined && (
             <li>{messages.wavesToday(formatWaveHeight(waveHeight, locale))}</li>
           )}
-          {flagBadge && (
+          {flag && flagBadge && (
             <li className="flex items-center gap-1.5">
               <span
                 aria-hidden="true"

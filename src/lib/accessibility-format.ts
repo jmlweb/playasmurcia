@@ -106,7 +106,15 @@ export const formatAccessibilitySeason = (
   const raw = decodeEntities(season).trim()
   const match = SEASON_PATTERN.exec(raw)
   if (!match) return { text: raw }
-  const [, fromDay, fromMonth, fromYear, toDay, toMonth, toYear] = match
+  const [
+    ,
+    fromDay = '',
+    fromMonth = '',
+    fromYear = '',
+    toDay = '',
+    toMonth = '',
+    toYear = '',
+  ] = match
   const toLongDay = locale === 'en' ? longDayEn : longDay
   const from = toLongDay(fromDay, fromMonth)
   const to = toLongDay(toDay, toMonth)
@@ -187,8 +195,7 @@ export const formatAccessibilityHours = (
     .map((sentence) => capitalize(sentence.trim()))
     .filter(
       (sentence, index, all) =>
-        sentence.length > 0 &&
-        !(index > 0 && all[index - 1].endsWith(sentence)),
+        sentence.length > 0 && !all[index - 1]?.endsWith(sentence),
     )
     .join('. ')
 }

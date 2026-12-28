@@ -45,14 +45,14 @@ type LeafletMapProps = {
 
 export function LeafletMap({ coordinates, beachName }: LeafletMapProps) {
   const mapRef = useRef<HTMLDivElement>(null)
-  const mapInstance = useRef<L.Map | null>(null)
+  const mapInstanceRef = useRef<L.Map | null>(null)
   const locale = useLocale()
   const { map: messages } = useMessages(beachMessages)
   const { zoomIn, zoomOut, fullscreen } = messages
   const markerAlt = messages.markerAlt(beachName)
 
   useEffect(() => {
-    if (!mapRef.current || mapInstance.current) return
+    if (!mapRef.current || mapInstanceRef.current) return
 
     const [lat, lng] = coordinates
     const map = L.map(mapRef.current, {
@@ -100,9 +100,11 @@ export function LeafletMap({ coordinates, beachName }: LeafletMapProps) {
 
     map.addControl(new FullscreenControl())
 
-    map.getContainer().addEventListener('fullscreenchange', () => {
+    const container = map.getContainer()
+    const handleFullscreenChange = () => {
       map.invalidateSize()
-    })
+    }
+    container.addEventListener('fullscreenchange', handleFullscreenChange)
 
     L.tileLayer(mapboxUrl, {
       attribution: getMapboxAttribution(locale),
@@ -126,11 +128,14 @@ export function LeafletMap({ coordinates, beachName }: LeafletMapProps) {
         link.setAttribute('tabindex', '-1')
       })
 
-    mapInstance.current = map
+    mapInstanceRef.current = map
 
     return () => {
+      // React keeps the container for the next map, so this listener would
+      // outlive its own map and resize it after removal
+      container.removeEventListener('fullscreenchange', handleFullscreenChange)
       removeLeafletMap(map)
-      mapInstance.current = null
+      mapInstanceRef.current = null
     }
   }, [coordinates, beachName, locale, zoomIn, zoomOut, fullscreen, markerAlt])
 

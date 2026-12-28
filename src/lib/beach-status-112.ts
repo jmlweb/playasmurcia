@@ -44,7 +44,7 @@ type CoplaEntry = {
 
 function extractTagValue(xml: string, tag: string): string {
   const match = new RegExp(`<${tag}>([^<]*)</${tag}>`, 'i').exec(xml)
-  return match ? match[1].trim() : ''
+  return match?.[1]?.trim() ?? ''
 }
 
 function parseCoplaXml(xml: string): CoplaEntry[] {
@@ -53,7 +53,7 @@ function parseCoplaXml(xml: string): CoplaEntry[] {
   const blockRegex = /<banderas>([\s\S]*?)<\/banderas>/gi
   let match: RegExpExecArray | null
   while ((match = blockRegex.exec(xml)) !== null) {
-    const block = match[1]
+    const block = match[1] ?? ''
     entries.push({
       id: extractTagValue(block, 'id'),
       dia: extractTagValue(block, 'dia'),
@@ -240,7 +240,7 @@ const MS_PER_DAY = 1000 * 60 * 60 * 24
 function parseDia(dia: string): Date | null {
   const match = DIA_PATTERN.exec(dia.trim())
   if (!match) return null
-  const [, day, month, year] = match.map(Number)
+  const [, day = NaN, month = NaN, year = NaN] = match.map(Number)
   const date = new Date(year, month - 1, day)
   const isRealCalendarDay =
     date.getFullYear() === year &&

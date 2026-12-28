@@ -479,6 +479,7 @@ function BeachGallery({
 
   const mosaicButton = (index: number) => {
     const img = parsedPictures[index]
+    if (!img) return null
     return (
       <button
         aria-label={messages.viewLarge(img.alt)}
@@ -527,9 +528,9 @@ function BeachGallery({
         </div>
         {stacked.length > 0 && (
           <div className="grid min-w-0 grid-cols-2 gap-2 sm:min-h-0 sm:grid-cols-1 sm:grid-rows-2 sm:gap-3">
-            {stacked.map((_, i) => (
+            {stacked.map((picture, i) => (
               <div
-                key={parsedPictures[i + 2].baseName}
+                key={picture.baseName}
                 className="aspect-[4/3] sm:aspect-auto sm:h-full sm:min-h-0"
               >
                 {mosaicButton(i + 2)}
@@ -571,13 +572,14 @@ function Lightbox({
 }) {
   const image = currentIndex !== null ? images[currentIndex] : null
   const { gallery: messages } = useMessages(beachMessages)
-  const swipeStartX = useRef<number | null>(null)
+  const swipeStartXRef = useRef<number | null>(null)
 
   const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
-    const startX = swipeStartX.current
-    swipeStartX.current = null
-    if (startX === null) return
-    const distance = e.changedTouches[0].clientX - startX
+    const startX = swipeStartXRef.current
+    swipeStartXRef.current = null
+    const endX = e.changedTouches[0]?.clientX
+    if (startX === null || endX === undefined) return
+    const distance = endX - startX
     if (Math.abs(distance) < SWIPE_THRESHOLD_PX) return
     if (distance > 0) onPrev()
     else onNext()
@@ -602,7 +604,7 @@ function Lightbox({
           }}
           onTouchEnd={handleTouchEnd}
           onTouchStart={(e) => {
-            swipeStartX.current = e.touches[0].clientX
+            swipeStartXRef.current = e.touches[0]?.clientX ?? null
           }}
         >
           {/* Close */}

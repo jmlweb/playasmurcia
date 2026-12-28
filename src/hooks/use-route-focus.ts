@@ -13,14 +13,14 @@ export function useRouteFocus() {
   })
   const pathname = resolvedLocation?.pathname
   const hash = resolvedLocation?.hash
-  const hasNavigated = useRef(false)
-  const previousPathname = useRef(pathname)
+  const hasNavigatedRef = useRef(false)
+  const previousPathnameRef = useRef(pathname)
 
   useEffect(() => {
-    const isSamePath = previousPathname.current === pathname
-    previousPathname.current = pathname
-    if (!hasNavigated.current) {
-      hasNavigated.current = true
+    const isSamePath = previousPathnameRef.current === pathname
+    previousPathnameRef.current = pathname
+    if (!hasNavigatedRef.current) {
+      hasNavigatedRef.current = true
       if (!hash) return
     }
 

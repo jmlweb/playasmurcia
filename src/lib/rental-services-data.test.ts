@@ -12,7 +12,7 @@ const UMBRELLAS = serviceIndex('umbrellas')
 const LA_REYA_CODE = '648'
 
 const beachText = (beach: (typeof beaches)[number]) =>
-  `${beach.description} ${beach.access ?? ''}`
+  `${beach.description} ${beach.access}`
 
 // JSON inference types beaches with no services as never[], so widen before includes
 const servicesOf = (beach: (typeof beaches)[number]): readonly number[] =>

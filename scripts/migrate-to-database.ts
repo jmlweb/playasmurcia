@@ -141,7 +141,7 @@ async function main() {
     console.log('\n📍 Inserting municipalities...')
     const municipalityIdMap = new Map<number, number>()
     for (let i = 0; i < municipalitiesData.length; i++) {
-      const mun = municipalitiesData[i]
+      const mun = municipalitiesData[i]!
       const result = await db
         .insert(schema.municipalities)
         .values({
@@ -150,15 +150,15 @@ async function main() {
         })
         .returning({ id: schema.municipalities.id })
 
-      municipalityIdMap.set(i, result[0].id)
-      console.log(`  ✓ ${mun.name} (index ${i} → id ${result[0].id})`)
+      municipalityIdMap.set(i, result[0]!.id)
+      console.log(`  ✓ ${mun.name} (index ${i} → id ${result[0]!.id})`)
     }
 
     // Insert seas
     console.log('\n🌊 Inserting seas...')
     const seaIdMap = new Map<number, number>()
     for (let i = 0; i < seasData.length; i++) {
-      const sea = seasData[i]
+      const sea = seasData[i]!
       const result = await db
         .insert(schema.seas)
         .values({
@@ -167,15 +167,15 @@ async function main() {
         })
         .returning({ id: schema.seas.id })
 
-      seaIdMap.set(i, result[0].id)
-      console.log(`  ✓ ${sea.name} (index ${i} → id ${result[0].id})`)
+      seaIdMap.set(i, result[0]!.id)
+      console.log(`  ✓ ${sea.name} (index ${i} → id ${result[0]!.id})`)
     }
 
     // Insert services
     console.log('\n🛟 Inserting services...')
     const serviceIdMap = new Map<number, number>()
     for (let i = 0; i < servicesData.length; i++) {
-      const service = servicesData[i]
+      const service = servicesData[i]!
       const result = await db
         .insert(schema.services)
         .values({
@@ -185,15 +185,15 @@ async function main() {
         })
         .returning({ id: schema.services.id })
 
-      serviceIdMap.set(i, result[0].id)
-      console.log(`  ✓ ${service.name} (index ${i} → id ${result[0].id})`)
+      serviceIdMap.set(i, result[0]!.id)
+      console.log(`  ✓ ${service.name} (index ${i} → id ${result[0]!.id})`)
     }
 
     // Insert activities
     console.log('\n🏄 Inserting activities...')
     const activityIdMap = new Map<number, number>()
     for (let i = 0; i < activitiesData.length; i++) {
-      const activity = activitiesData[i]
+      const activity = activitiesData[i]!
       const result = await db
         .insert(schema.activities)
         .values({
@@ -203,15 +203,15 @@ async function main() {
         })
         .returning({ id: schema.activities.id })
 
-      activityIdMap.set(i, result[0].id)
-      console.log(`  ✓ ${activity.name} (index ${i} → id ${result[0].id})`)
+      activityIdMap.set(i, result[0]!.id)
+      console.log(`  ✓ ${activity.name} (index ${i} → id ${result[0]!.id})`)
     }
 
     // Insert tags
     console.log('\n🏷️  Inserting tags...')
     const tagIdMap = new Map<number, number>()
     for (let i = 0; i < tagsData.length; i++) {
-      const tag = tagsData[i]
+      const tag = tagsData[i]!
       const result = await db
         .insert(schema.tags)
         .values({
@@ -220,8 +220,8 @@ async function main() {
         })
         .returning({ id: schema.tags.id })
 
-      tagIdMap.set(i, result[0].id)
-      console.log(`  ✓ ${tag.name} (index ${i} → id ${result[0].id})`)
+      tagIdMap.set(i, result[0]!.id)
+      console.log(`  ✓ ${tag.name} (index ${i} → id ${result[0]!.id})`)
     }
 
     // Insert beaches
@@ -295,7 +295,7 @@ async function main() {
         })
         .returning({ id: schema.beaches.id })
 
-      beachIdMap.set(beach.code, result[0].id)
+      beachIdMap.set(beach.code, result[0]!.id)
       console.log(`  ✓ ${beach.name} (${beach.code})`)
     }
 

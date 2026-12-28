@@ -69,7 +69,7 @@ const MONTH_NAMES_EN = [
 const MONTH = `(${MONTH_NAMES.join('|')})`
 
 const monthEn = (name: string): string =>
-  MONTH_NAMES_EN[MONTH_NAMES.indexOf(name.toLowerCase())]
+  MONTH_NAMES_EN[MONTH_NAMES.indexOf(name.toLowerCase())] ?? name
 
 // The annex words its dates with a handful of patterns, so they are rewritten
 // by rule instead of translated one by one. Order matters: ranges go before
@@ -141,9 +141,10 @@ export const lifeguardMonths = (dates: string): number[] => {
   const named = MONTH_NAMES.flatMap((name, index) =>
     text.includes(name) ? [index] : [],
   )
+  const [first] = named
+  const last = named.at(-1)
+  if (first === undefined || last === undefined) return named
   if (named.length < 2 || !/\bal\b/.test(text)) return named
-  const first = named[0]
-  const last = named[named.length - 1]
   return Array.from({ length: last - first + 1 }, (_, i) => first + i)
 }
 

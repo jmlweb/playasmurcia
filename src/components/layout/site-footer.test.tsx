@@ -38,7 +38,12 @@ const municipalities = [
 ]
 
 const characteristics = [
-  { label: 'Mar Menor', href: '/colecciones/mar-menor', count: 43 },
+  {
+    label: 'Mar Menor',
+    slug: 'mar-menor',
+    href: '/colecciones/mar-menor',
+    count: 43,
+  },
 ]
 
 const renderFooter = (overrides = {}) =>

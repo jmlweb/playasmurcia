@@ -84,14 +84,14 @@ async function readStopTimes(
     const row = Object.fromEntries(
       columns.map((column, i) => [column, fields[i] ?? '']),
     )
-    if (!tripIds.has(row.trip_id)) continue
-    byTrip.set(row.trip_id, [
-      ...(byTrip.get(row.trip_id) ?? []),
+    if (!tripIds.has(row.trip_id!)) continue
+    byTrip.set(row.trip_id!, [
+      ...(byTrip.get(row.trip_id!) ?? []),
       {
-        stopId: row.stop_id,
+        stopId: row.stop_id!,
         sequence: Number(row.stop_sequence),
-        arrival: row.arrival_time,
-        departure: row.departure_time,
+        arrival: row.arrival_time!,
+        departure: row.departure_time!,
       },
     ])
   }
@@ -123,10 +123,10 @@ function haversineMeters(
 ): number {
   const rad = (deg: number) => (deg * Math.PI) / 180
   const a =
-    Math.sin(rad(lat2 - lat1) / 2) ** 2 +
-    Math.cos(rad(lat1)) *
-      Math.cos(rad(lat2)) *
-      Math.sin(rad(lon2 - lon1) / 2) ** 2
+    Math.sin(rad(lat2! - lat1!) / 2) ** 2 +
+    Math.cos(rad(lat1!)) *
+      Math.cos(rad(lat2!)) *
+      Math.sin(rad(lon2! - lon1!) / 2) ** 2
   return 2 * 6_371_000 * Math.asin(Math.sqrt(a))
 }
 
@@ -140,7 +140,7 @@ async function main() {
         ({ route_id }) =>
           route_id === ROUTE_OUTBOUND || route_id === ROUTE_INBOUND,
       )
-      .map((trip) => [trip.trip_id, trip]),
+      .map((trip) => [trip.trip_id!, trip]),
   )
   const calendar = new Map(
     readTable(join(dir, 'calendar.txt')).map((service) => [
@@ -181,9 +181,9 @@ async function main() {
     const trip = trips.get(tripId)
     const service = trip && calendar.get(trip.service_id)
     if (!trip || !service) continue
-    const end = parseDate(service.end_date)
+    const end = parseDate(service.end_date!)
     for (
-      let day = parseDate(service.start_date);
+      let day = parseDate(service.start_date!);
       day <= end;
       day = new Date(day.getTime() + 86_400_000)
     ) {
@@ -216,7 +216,7 @@ async function main() {
     readFileSync(join(ROOT, 'data/train-access.json'), 'utf-8'),
   )
   const stations = [...stops.values()].filter(({ stop_name }) =>
-    MAR_MENOR_STATIONS.includes(stop_name),
+    MAR_MENOR_STATIONS.includes(stop_name!),
   )
   console.log('Beach to nearest Mar Menor station (straight line):')
   for (const code of Object.keys(trainAccess.beaches)) {

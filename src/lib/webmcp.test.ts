@@ -48,14 +48,16 @@ describe('registerWebMcpTools', () => {
     expect(registerTool).toHaveBeenCalledTimes(2)
     expect(registerTool).toHaveBeenCalledWith(
       tools[0],
-      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+      expect.objectContaining({
+        signal: expect.any(AbortSignal) as AbortSignal,
+      }),
     )
   })
 
   it('aborts the signal on cleanup', () => {
     const registerTool = vi.fn<ModelContextLike['registerTool']>()
     const cleanup = registerWebMcpTools({ registerTool }, [tool('a')])
-    const signal = registerTool.mock.calls[0][1]?.signal
+    const signal = registerTool.mock.calls[0]![1]?.signal
     if (!signal) throw new Error('no signal passed')
 
     expect(signal.aborted).toBe(false)

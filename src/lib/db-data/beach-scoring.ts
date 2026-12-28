@@ -34,8 +34,10 @@ export function computeRecommendationScore(beach: {
     : 0.5
 
   // Blue flag: boolean
-  const certs = beach.certifications ? JSON.parse(beach.certifications) : []
-  const blueFlagScore = (certs as string[]).includes('blue-flag') ? 1 : 0
+  const certs = beach.certifications
+    ? (JSON.parse(beach.certifications) as string[])
+    : []
+  const blueFlagScore = certs.includes('blue-flag') ? 1 : 0
 
   // Child-safe: boolean
   const childSafeScore = beach.childSafe ? 1 : 0

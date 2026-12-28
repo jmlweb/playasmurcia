@@ -15,7 +15,7 @@ function cacheKey(namespace: string, key: string): string {
 }
 
 function isEdgeCacheAvailable(): boolean {
-  // oxlint-disable-next-line typescript/prefer-optional-chain -- `caches?.` would throw a ReferenceError where the global is undeclared
+  // oxlint-disable-next-line typescript/prefer-optional-chain, typescript/no-unnecessary-condition -- `caches?.` would throw a ReferenceError where the global is undeclared, and `default` exists only in Workers
   return typeof caches !== 'undefined' && caches.default !== undefined
 }
 

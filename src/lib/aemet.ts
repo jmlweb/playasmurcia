@@ -51,8 +51,8 @@ type AemetRawDay = {
 
 type AemetRawPrediction = {
   elaborado: string
-  prediccion: {
-    dia: AemetRawDay[]
+  prediccion?: {
+    dia?: AemetRawDay[]
   }
 }
 

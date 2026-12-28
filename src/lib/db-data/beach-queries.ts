@@ -308,8 +308,8 @@ export async function getMunicipalityBySlug(
 ): Promise<{ municipality: Municipality; index: number } | undefined> {
   const municipalities = await getAllMunicipalities()
   const index = municipalities.findIndex((m) => municipalityToSlug(m) === slug)
-  if (index === -1) return undefined
-  return { municipality: municipalities[index], index }
+  const municipality = municipalities[index]
+  return municipality && { municipality, index }
 }
 
 /**

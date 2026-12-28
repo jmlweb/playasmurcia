@@ -10,6 +10,7 @@ import { BeachCard } from '@/features/beaches/beach-card'
 import { useMessages } from '@/i18n/locale-context'
 import { commonMessages } from '@/i18n/messages/common'
 import { homeMessages } from '@/i18n/messages/home'
+import { required } from '@/lib/required'
 
 import { FeaturedBeachCard } from './featured-beach-card'
 
@@ -61,7 +62,10 @@ export function FeaturedSection({
             beach={lead}
             flag={flagData[lead.code]}
             isFlagPending={isFlagPending}
-            municipality={municipalities[lead.municipality]}
+            municipality={required(
+              municipalities[lead.municipality],
+              `municipality of beach ${lead.code}`,
+            )}
             slug={slugMap.get(lead.code) ?? lead.code}
             weather={weatherData[lead.code]}
           />
@@ -71,7 +75,10 @@ export function FeaturedSection({
             key={beach.code}
             beach={beach}
             flag={flagData[beach.code]}
-            municipality={municipalities[beach.municipality]}
+            municipality={required(
+              municipalities[beach.municipality],
+              `municipality of beach ${beach.code}`,
+            )}
             slug={slugMap.get(beach.code) ?? beach.code}
             tags={tags}
             weather={weatherData[beach.code]}

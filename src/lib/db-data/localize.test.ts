@@ -65,13 +65,13 @@ describe('localizeBeach', () => {
 describe('catalog names', () => {
   it('translates names by id and leaves Spanish untouched', () => {
     const [first] = tags
-    expect(localizeTags([first], 'en')[0].name).toBe('Fine sand')
-    expect(localizeTags([first], 'es')[0].name).toBe('Arena fina')
+    expect(localizeTags([first!], 'en')[0]!.name).toBe('Fine sand')
+    expect(localizeTags([first!], 'es')[0]!.name).toBe('Arena fina')
     expect(localizeSeas(seas, 'en').map((sea) => sea.name)).toEqual([
       'Mediterranean Sea',
       'Mar Menor',
     ])
-    expect(localizeServices(services, 'en')[3].name).toBe('Foot showers')
+    expect(localizeServices(services, 'en')[3]!.name).toBe('Foot showers')
   })
 
   it('has an English name for every catalog row and soil type in the data', () => {

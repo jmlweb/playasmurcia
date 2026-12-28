@@ -87,18 +87,21 @@ export function formatDayLabel(
   timestamp: number,
   locale: Locale = DEFAULT_LOCALE,
 ): string {
-  return weatherMessages[locale].forecast.dayNames[
-    getForecastWeekday(timestamp)
-  ]
+  return (
+    weatherMessages[locale].forecast.dayNames[getForecastWeekday(timestamp)] ??
+    ''
+  )
 }
 
 export function formatFullDayName(
   timestamp: number,
   locale: Locale = DEFAULT_LOCALE,
 ): string {
-  return weatherMessages[locale].forecast.fullDayNames[
-    getForecastWeekday(timestamp)
-  ]
+  return (
+    weatherMessages[locale].forecast.fullDayNames[
+      getForecastWeekday(timestamp)
+    ] ?? ''
+  )
 }
 
 export function isWeekend(timestamp: number): boolean {

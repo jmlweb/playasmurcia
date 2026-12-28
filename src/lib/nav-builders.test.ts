@@ -94,8 +94,8 @@ describe('nav-builders', () => {
   describe('buildMunicipalityNavWithBlueFlag', () => {
     it('includes blue flag counts', () => {
       const result = buildMunicipalityNavWithBlueFlag(beaches, municipalities)
-      expect(result[0].blueFlagCount).toBe(1)
-      expect(result[1].blueFlagCount).toBe(1)
+      expect(result[0]!.blueFlagCount).toBe(1)
+      expect(result[1]!.blueFlagCount).toBe(1)
     })
   })
 

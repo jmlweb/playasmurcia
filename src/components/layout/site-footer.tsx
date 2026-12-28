@@ -18,6 +18,7 @@ type FooterMunicipality = {
 
 type FooterCharacteristic = {
   label: string
+  slug: string
   href: string
   count: number
 }
@@ -249,7 +250,7 @@ export function SiteFooter({
                   activeOptions={{ exact: true, includeSearch: false }}
                   aria-label={countedName(c.label, c.count)}
                   className={rowClass}
-                  params={{ slug: c.href.split('/').pop()! }}
+                  params={{ slug: c.slug }}
                   to="/colecciones/$slug"
                 >
                   <span className="min-w-0">{c.label}</span>

@@ -7,6 +7,7 @@ import {
   type Locale,
   type Messages,
 } from '@/i18n/locale'
+import { required } from '@/lib/required'
 
 export type MonthRow = {
   /** 0 = January */
@@ -81,23 +82,26 @@ export const formatMonth = (
   locale: Locale = DEFAULT_LOCALE,
 ): string => monthName[locale].format(new Date(Date.UTC(2020, monthIndex, 1)))
 
+const valueOf = (values: readonly number[], month: number): number =>
+  required(values[month], `value for month ${month}`)
+
 export const buildMonthRows = (
   climate: ClimateNormals,
   sea: SeaTemperatureNormals,
   lifeguardedByMonth: number[],
 ): MonthRow[] => {
-  const [reference] = climate.stations
+  const reference = required(climate.stations[0], 'climate station')
   const sunStation = climate.stations.find((station) => station.sunHours)
   return Array.from({ length: 12 }, (_, month) => ({
     month,
     air: climate.stations.map((station) => ({
-      max: station.maxTemperature[month],
-      min: station.minTemperature[month],
+      max: valueOf(station.maxTemperature, month),
+      min: valueOf(station.minTemperature, month),
     })),
-    rainDays: reference.rainDays[month],
+    rainDays: valueOf(reference.rainDays, month),
     sunHours: sunStation?.sunHours?.[month],
-    seaTemperature: sea.months[month],
-    lifeguardedBeaches: lifeguardedByMonth[month],
+    seaTemperature: valueOf(sea.months, month),
+    lifeguardedBeaches: valueOf(lifeguardedByMonth, month),
   }))
 }
 
@@ -124,7 +128,9 @@ export const summarizeSeason = (
   season: Season,
   rows: MonthRow[],
 ): SeasonSummary => {
-  const months = season.months.map((month) => rows[month])
+  const months = season.months.map((month) =>
+    required(rows[month], `row for month ${month}`),
+  )
   const sun = months.flatMap(({ sunHours }) =>
     sunHours === undefined ? [] : [sunHours],
   )

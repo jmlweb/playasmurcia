@@ -83,9 +83,9 @@ describe('CI beach data validation', () => {
         readFileSync(beachesPath, 'utf-8'),
       ) as EditableBeach[]
       const [missingBearing, unpairedBold, headingInAccess] = beaches
-      delete missingBearing.shoreBearing
-      unpairedBold.description = `${unpairedBold.description} **sin cerrar`
-      headingInAccess.access = `${headingInAccess.access ?? ''}\n\n# Heading`
+      delete missingBearing!.shoreBearing
+      unpairedBold!.description = `${unpairedBold!.description} **sin cerrar`
+      headingInAccess!.access = `${headingInAccess!.access ?? ''}\n\n# Heading`
       writeFileSync(beachesPath, `${JSON.stringify(beaches, null, 2)}\n`)
 
       const result = runValidator(dir)
@@ -113,12 +113,12 @@ describe('CI beach data validation', () => {
       // JSON.stringify omits undefined, so the second beach loses its services array
       writeBeaches(dir, ([first, second, ...rest]) => [
         {
-          ...first,
-          services: [...(first.services as number[]), 99],
-          tags: [...(first.tags as number[]), 42],
-          activities: [...(first.activities as number[]), -1],
+          ...first!,
+          services: [...(first!.services as number[]), 99],
+          tags: [...(first!.tags as number[]), 42],
+          activities: [...(first!.activities as number[]), -1],
         },
-        { ...second, services: undefined },
+        { ...second!, services: undefined },
         ...rest,
       ])
 
@@ -134,9 +134,9 @@ describe('CI beach data validation', () => {
     it('fails when a relation field is not an array of integer indices', () => {
       const dir = copyDataTo()
       writeBeaches(dir, ([first, second, third, ...rest]) => [
-        { ...first, activities: '1' },
-        { ...second, tags: null },
-        { ...third, services: [1.5, '2'] },
+        { ...first!, activities: '1' },
+        { ...second!, tags: null },
+        { ...third!, services: [1.5, '2'] },
         ...rest,
       ])
 
@@ -153,7 +153,7 @@ describe('CI beach data validation', () => {
     it('fails when a municipality or sea is not an integer index', () => {
       const dir = copyDataTo()
       writeBeaches(dir, ([first, ...rest]) => [
-        { ...first, sea: 0.5 },
+        { ...first!, sea: 0.5 },
         ...rest.map((beach) =>
           beach.code === '528'
             ? { ...beach, municipality: String(beach.municipality) }

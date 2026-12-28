@@ -267,7 +267,7 @@ export function ServiceIcon({
   emoji,
   className = 'h-4 w-4',
 }: IconProps & { id?: string; emoji: string }) {
-  const Comp = (id && serviceIconMap[id]) || serviceIconMap[emoji]
+  const Comp = (id ? serviceIconMap[id] : undefined) ?? serviceIconMap[emoji]
   if (Comp) return <Comp className={className} />
   return <span aria-hidden="true">{emoji}</span>
 }

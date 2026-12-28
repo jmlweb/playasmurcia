@@ -98,13 +98,13 @@ describe('filterBeaches', () => {
   it('filters by text search (case insensitive)', () => {
     const result = filterBeaches(beaches, { q: 'cala' })
     expect(result).toHaveLength(1)
-    expect(result[0].name).toBe('Cala Abierta')
+    expect(result[0]!.name).toBe('Cala Abierta')
   })
 
   it('filters by text search (accent insensitive)', () => {
     const result = filterBeaches(beaches, { q: 'salinas' })
     expect(result).toHaveLength(1)
-    expect(result[0].name).toBe('Las Salinas')
+    expect(result[0]!.name).toBe('Las Salinas')
   })
 
   it('filters by municipality', () => {
@@ -129,19 +129,19 @@ describe('filterBeaches', () => {
   it('filters by services (all must match)', () => {
     const result = filterBeaches(beaches, { services: [0, 1] })
     expect(result).toHaveLength(1)
-    expect(result[0].name).toBe('Cala Abierta')
+    expect(result[0]!.name).toBe('Cala Abierta')
   })
 
   it('filters by activities (all must match)', () => {
     const result = filterBeaches(beaches, { activities: [0, 1] })
     expect(result).toHaveLength(1)
-    expect(result[0].name).toBe('Playa de Bolnuevo')
+    expect(result[0]!.name).toBe('Playa de Bolnuevo')
   })
 
   it('filters by tags (all must match)', () => {
     const result = filterBeaches(beaches, { tags: [2, 3] })
     expect(result).toHaveLength(1)
-    expect(result[0].name).toBe('Las Salinas')
+    expect(result[0]!.name).toBe('Las Salinas')
   })
 
   it('returns empty array when no beaches match', () => {
@@ -157,7 +157,7 @@ describe('filterBeaches', () => {
   it('excludes beaches without tags when filtering by tag', () => {
     const result = filterBeaches(beaches, { tags: [0] })
     expect(result).toHaveLength(1)
-    expect(result[0].name).toBe('Cala Abierta')
+    expect(result[0]!.name).toBe('Cala Abierta')
   })
 
   it('ignores empty filter arrays', () => {
@@ -178,7 +178,7 @@ describe('filterBeaches search text', () => {
   })
 
   it('keeps ñ and n interchangeable so a keyboard without ñ still finds names', () => {
-    const withTilde = [{ ...beaches[0], name: 'Peñas Blancas' }]
+    const withTilde = [{ ...beaches[0]!, name: 'Peñas Blancas' }]
     expect(filterBeaches(withTilde, { q: 'penas' })).toHaveLength(1)
   })
 })
@@ -210,14 +210,14 @@ describe('dropUnknownFilterIds', () => {
 describe('sortBeaches', () => {
   it('sorts by name A-Z by default', () => {
     const result = sortBeaches(beaches, 'name')
-    expect(result[0].name).toBe('Cala Abierta')
-    expect(result[1].name).toBe('Calblanque')
+    expect(result[0]!.name).toBe('Cala Abierta')
+    expect(result[1]!.name).toBe('Calblanque')
   })
 
   it('sorts by municipality index', () => {
     const result = sortBeaches(beaches, 'municipality')
-    expect(result[0].municipality).toBeLessThanOrEqual(result[1].municipality)
-    expect(result[1].municipality).toBeLessThanOrEqual(result[2].municipality)
+    expect(result[0]!.municipality).toBeLessThanOrEqual(result[1]!.municipality)
+    expect(result[1]!.municipality).toBeLessThanOrEqual(result[2]!.municipality)
   })
 
   it('sorts by municipality name when names are available', () => {
@@ -226,7 +226,7 @@ describe('sortBeaches', () => {
       beaches,
       'municipality',
       undefined,
-      (id) => names[id],
+      (id) => names[id] ?? '',
     )
     expect([
       ...new Set(result.map((beach) => names[beach.municipality])),
@@ -235,21 +235,21 @@ describe('sortBeaches', () => {
 
   it('sorts by length descending (longest first)', () => {
     const result = sortBeaches(beaches, 'length')
-    expect(result[0].length).toBe(2000)
-    expect(result[1].length).toBe(1200)
+    expect(result[0]!.length).toBe(2000)
+    expect(result[1]!.length).toBe(1200)
   })
 
   it('places beaches without length at end', () => {
     const withNoLength = [...beaches, makeBeach({ name: 'Sin Longitud' })]
     const result = sortBeaches(withNoLength, 'length')
-    expect(result[result.length - 1].name).toBe('Sin Longitud')
+    expect(result[result.length - 1]!.name).toBe('Sin Longitud')
   })
 
   it('sorts by occupancy (low < medium < high)', () => {
     const result = sortBeaches(beaches, 'occupancy')
     const withOccupancy = result.filter((b) => b.occupancyLevel)
-    expect(withOccupancy[0].occupancyLevel).toBe('low')
-    expect(withOccupancy[withOccupancy.length - 1].occupancyLevel).toBe('high')
+    expect(withOccupancy[0]!.occupancyLevel).toBe('low')
+    expect(withOccupancy[withOccupancy.length - 1]!.occupancyLevel).toBe('high')
   })
 
   it('does not mutate original array', () => {
@@ -263,8 +263,8 @@ describe('applyFiltersAndSort', () => {
   it('filters and sorts in one step', () => {
     const result = applyFiltersAndSort(beaches, { sea: [0], sort: 'length' })
     expect(result.every((b) => b.sea === 0)).toBe(true)
-    expect(result[0].length).toBeGreaterThanOrEqual(
-      result[result.length - 1].length ?? 0,
+    expect(result[0]!.length).toBeGreaterThanOrEqual(
+      result[result.length - 1]!.length ?? 0,
     )
   })
 })
@@ -350,13 +350,13 @@ describe('sortBeaches by proximity', () => {
   it('falls back to recommended order without an origin', () => {
     const top = makeBeach({ name: 'Top', recommendationScore: 9 })
     const result = sortBeaches([near, top], 'cercania')
-    expect(result[0].name).toBe('Top')
+    expect(result[0]!.name).toBe('Top')
   })
 
   it('does not mutate the input', () => {
     const input = [far, near]
     sortBeaches(input, 'cercania', [37.6, -0.97])
-    expect(input[0].name).toBe('Lejos')
+    expect(input[0]!.name).toBe('Lejos')
   })
 })
 
@@ -419,7 +419,7 @@ describe('photoFirst', () => {
   })
 
   it('keeps the incoming order inside each group and does not mutate', () => {
-    const input = [ranked[3], ranked[0], ranked[1], ranked[2]]
+    const input = [ranked[3]!, ranked[0]!, ranked[1]!, ranked[2]!]
     const copy = [...input]
     expect(photoFirst(input).map((b) => b.name)).toEqual([
       'Con foto peor',

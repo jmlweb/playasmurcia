@@ -40,7 +40,7 @@ describe('YearChart', () => {
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4)
     const sea = chart(/Agua del Mediterráneo/)
     const [bars] = within(sea).getAllByRole('list')
-    expect(within(bars).getAllByRole('listitem')).toHaveLength(12)
+    expect(within(bars!).getAllByRole('listitem')).toHaveLength(12)
     expect(within(sea).getByText('26,3')).toBeTruthy()
   })
 
@@ -55,7 +55,7 @@ describe('YearChart', () => {
     render(<YearChart bathingMonths={[7]} rows={rows} stations={stations} />)
 
     const [bars] = within(chart(/Agua del Mediterráneo/)).getAllByRole('list')
-    const heights = within(bars)
+    const heights = within(bars!)
       .getAllByRole('listitem')
       .map((item) => (item.lastElementChild as HTMLElement).style.height)
     expect(heights[7]).toBe('5rem')
@@ -64,7 +64,7 @@ describe('YearChart', () => {
     const [lifeguards] = within(chart(/Playas con socorrista/)).getAllByRole(
       'list',
     )
-    const january = within(lifeguards).getAllByRole('listitem')[0]
+    const january = within(lifeguards!).getAllByRole('listitem')[0]!
       .lastElementChild as HTMLElement
     expect(january.style.height).toBe('0rem')
     expect(january.style.minHeight).toBe('2px')
@@ -74,9 +74,9 @@ describe('YearChart', () => {
     render(<YearChart bathingMonths={[7]} rows={rows} stations={stations} />)
 
     const [bars] = within(chart(/Agua del Mediterráneo/)).getAllByRole('list')
-    const items = within(bars).getAllByRole('listitem')
-    expect(items[7].lastElementChild?.className).toContain('bg-ocean-600')
-    expect(items[6].lastElementChild?.className).toContain('bg-ocean-300')
+    const items = within(bars!).getAllByRole('listitem')
+    expect(items[7]!.lastElementChild?.className).toContain('bg-ocean-600')
+    expect(items[6]!.lastElementChild?.className).toContain('bg-ocean-300')
   })
 })
 

@@ -35,13 +35,13 @@ async function analyzeBrightness(path: string) {
   const histogram = new Uint32Array(256)
 
   for (let i = 0; i < data.length; i++) {
-    histogram[data[i]]++
+    histogram[data[i]!]!++
   }
 
   let cumulative = 0
   let low = 0
   for (let i = 0; i < 256; i++) {
-    cumulative += histogram[i]
+    cumulative += histogram[i]!
     if (cumulative >= totalPixels * LOW_PERCENTILE) {
       low = i
       break
@@ -51,7 +51,7 @@ async function analyzeBrightness(path: string) {
   cumulative = 0
   let high = 255
   for (let i = 255; i >= 0; i--) {
-    cumulative += histogram[i]
+    cumulative += histogram[i]!
     if (cumulative >= totalPixels * (1 - HIGH_PERCENTILE)) {
       high = i
       break

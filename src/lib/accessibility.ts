@@ -72,9 +72,8 @@ export const getAccessibilitySheet = (
   locale: Locale = DEFAULT_LOCALE,
 ): AccessibilitySheet | undefined => {
   const sheet = Object.hasOwn(sheets, code) ? sheets[code] : undefined
-  if (!sheet || locale === DEFAULT_LOCALE || !Object.hasOwn(sheetsEn, code)) {
-    return sheet
-  }
-  const { category, hours } = sheetsEn[code]
+  const sheetEn = Object.hasOwn(sheetsEn, code) ? sheetsEn[code] : undefined
+  if (!sheet || locale === DEFAULT_LOCALE || !sheetEn) return sheet
+  const { category, hours } = sheetEn
   return { ...sheet, category, ...(hours !== undefined && { hours }) }
 }

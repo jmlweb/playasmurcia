@@ -39,14 +39,14 @@ function parseMetres(raw: string | undefined): { value?: number; range?: [number
   const range = /^(\d+(?:[.,]\d+)?)\s*[-–a]\s*(\d+(?:[.,]\d+)?)\s*(m|km)?/.exec(text)
   if (range) {
     const factor = range[3] === 'km' ? 1000 : 1
-    const lo = toNumber(range[1]) * factor
-    const hi = toNumber(range[2]) * factor
+    const lo = toNumber(range[1]!) * factor
+    const hi = toNumber(range[2]!) * factor
     return lo < hi ? { range: [lo, hi] } : {}
   }
   const single = /^(\d+(?:[.,]\d+)?)\s*(m|km|metros)?\b/.exec(text)
   if (!single) return {}
   const factor = single[2] === 'km' ? 1000 : 1
-  const value = toNumber(single[1]) * factor
+  const value = toNumber(single[1]!) * factor
   return Number.isFinite(value) && value > 0 ? { value: Math.round(value) } : {}
 }
 

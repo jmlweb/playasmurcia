@@ -36,7 +36,7 @@ function matchesPattern(pathname: string, pattern: string): boolean {
 describe('public/sitemap.xml', () => {
   const sitemap = readFileSync(resolve(root, 'public/sitemap.xml'), 'utf-8')
   const publicPathnames = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
-    ([, loc]) => new URL(loc).pathname,
+    ([, loc]) => new URL(loc!).pathname,
   )
   // Routes are declared with Spanish paths; English URLs map back to them
   const pathnames = publicPathnames.map(

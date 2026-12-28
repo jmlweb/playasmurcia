@@ -86,7 +86,7 @@ export function getMadridDayUtcMidnight(now: number = Date.now()): number {
   const day = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Madrid',
   }).format(now)
-  const [year, month, date] = day.split('-').map(Number)
+  const [year = NaN, month = NaN, date = NaN] = day.split('-').map(Number)
   return Date.UTC(year, month - 1, date)
 }
 

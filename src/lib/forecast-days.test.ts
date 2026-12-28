@@ -70,8 +70,8 @@ describe('mergeForecastDays', () => {
       [{ ...aemet, skyDescription: '' }],
       [openMeteo],
     )
-    expect(day.skyDescription).toBe('Cubierto')
-    expect(day.skyIcon).toBe('cloudy')
+    expect(day!.skyDescription).toBe('Cubierto')
+    expect(day!.skyIcon).toBe('cloudy')
   })
 
   it('appends the days AEMET does not cover', () => {

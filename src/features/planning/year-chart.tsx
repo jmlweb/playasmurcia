@@ -6,6 +6,7 @@ import type { MonthRow } from '@/lib/when-to-go'
 import { useLocale, useMessages } from '@/i18n/locale-context'
 import { planningMessages } from '@/i18n/messages/planning'
 import { formatOneDecimal } from '@/lib/climate-normals'
+import { required } from '@/lib/required'
 import { formatMonth } from '@/lib/when-to-go'
 
 type YearChartProps = {
@@ -30,7 +31,7 @@ const BAR_MAX_REM = 5
  * zero, so their heights compare honestly; the exact figures are in the table.
  */
 export function YearChart({ rows, stations, bathingMonths }: YearChartProps) {
-  const [reference] = stations
+  const reference = required(stations[0], 'climate station')
   const locale = useLocale()
   const { metrics: labels, yearChart } = useMessages(planningMessages)
   const oneDecimal = (value: number) => formatOneDecimal(value, locale)
@@ -39,7 +40,7 @@ export function YearChart({ rows, stations, bathingMonths }: YearChartProps) {
       id: 'aire',
       label: yearChart.maxAt(reference.name),
       unit: '°C',
-      pick: (row) => row.air[0].max,
+      pick: (row) => required(row.air[0], 'air temperature').max,
       format: (value) => String(Math.round(value)),
     },
     {

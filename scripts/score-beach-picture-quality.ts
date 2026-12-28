@@ -37,8 +37,8 @@ function parseArgs(): { dryRun: boolean; jsonOut: string | undefined } {
   const dryRun = argv.includes("--dry-run")
   const j = argv.indexOf("--json-out")
   const jsonOut =
-    j !== -1 && argv[j + 1] && !argv[j + 1].startsWith("-")
-      ? resolve(argv[j + 1])
+    j !== -1 && argv[j + 1] && !argv[j + 1]!.startsWith("-")
+      ? resolve(argv[j + 1]!)
       : undefined
   return { dryRun, jsonOut }
 }

@@ -325,7 +325,7 @@ describe('fetchAemetForecast', () => {
       .mockResolvedValueOnce(mockDataResponse())
     const result = await fetchAemetForecast('TEST_ID_DATE', 'key123')
     // 2026-11-04 is a Wednesday
-    expect(new Date(result?.dias[0].fecha ?? 0).getUTCDay()).toBe(3)
+    expect(new Date(result?.dias[0]!.fecha ?? 0).getUTCDay()).toBe(3)
   })
 
   it('returns cached value on second call without fetching again', async () => {

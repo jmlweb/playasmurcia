@@ -65,7 +65,7 @@ describe('ZoneTodayStrip', () => {
       <ZoneTodayStrip
         expectsFlags={false}
         municipalityName="Águilas"
-        today={{ ...today, rows: [today.rows[1]], weatherTime: undefined }}
+        today={{ ...today, rows: [today.rows[1]!], weatherTime: undefined }}
       />,
     )
 

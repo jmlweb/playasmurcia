@@ -389,7 +389,7 @@ function FilterContent({
     [beaches, filters, context, locale],
   )
   // An unchecked option that leaves every current result filters nothing
-  const isRedundant = (checked: boolean, count: number) =>
+  const isRedundant = (checked: boolean, count: number | undefined) =>
     !checked && resultTotal > 0 && count === resultTotal
   const visibleServices = services
     .map((item, index) => ({ item, index }))
@@ -602,7 +602,7 @@ function FilterContent({
               <CheckboxItem
                 key={item.id}
                 checked={(filters.services ?? []).includes(index)}
-                count={counts.indexed.services[index]}
+                count={counts.indexed.services[index] ?? 0}
                 label={item.name}
                 onChange={() => {
                   toggleArrayFilter('services', index, filters.services)
@@ -621,7 +621,7 @@ function FilterContent({
               <CheckboxItem
                 key={item.id}
                 checked={(filters.activities ?? []).includes(index)}
-                count={counts.indexed.activities[index]}
+                count={counts.indexed.activities[index] ?? 0}
                 label={item.name}
                 onChange={() => {
                   toggleArrayFilter('activities', index, filters.activities)
@@ -640,7 +640,7 @@ function FilterContent({
               <CheckboxItem
                 key={item.id}
                 checked={(filters.tags ?? []).includes(index)}
-                count={counts.indexed.tags[index]}
+                count={counts.indexed.tags[index] ?? 0}
                 label={item.name}
                 onChange={() => {
                   toggleArrayFilter('tags', index, filters.tags)
@@ -804,10 +804,10 @@ export function FilterPanel(
 
       const focusableElements = getFocusable(panelRef.current)
 
-      if (focusableElements.length === 0) return
-
-      const firstEl = focusableElements[0]
+      const [firstEl] = focusableElements
       const lastEl = focusableElements[focusableElements.length - 1]
+
+      if (!firstEl || !lastEl) return
 
       if (e.shiftKey) {
         if (document.activeElement === firstEl) {

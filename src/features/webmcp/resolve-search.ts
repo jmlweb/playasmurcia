@@ -55,9 +55,8 @@ function englishName(
   englishNames: EnglishNames,
 ): string | undefined {
   const key = item.id ?? item.name
-  return Object.hasOwn(englishNames, key)
-    ? normalizeText(englishNames[key])
-    : undefined
+  const name = Object.hasOwn(englishNames, key) ? englishNames[key] : undefined
+  return name === undefined ? undefined : normalizeText(name)
 }
 
 /**
@@ -183,7 +182,7 @@ export type BeachSummary = {
 }
 
 const names = (items: readonly { name: string }[], indexes: number[]) =>
-  indexes.map((index) => items[index]?.name).filter((name) => !!name)
+  indexes.flatMap((index) => items[index]?.name || [])
 
 /**
  * Compact, agent-friendly view of a beach with ids resolved to names. Names

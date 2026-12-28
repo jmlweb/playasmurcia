@@ -16,8 +16,8 @@ function parseArgs() {
   let scroll = false
 
   for (let i = 0; i < args.length; i++) {
-    const arg = args[i]
-    if (arg === '--out' && args[i + 1]) out = args[++i]
+    const arg = args[i]!
+    if (arg === '--out' && args[i + 1]) out = args[++i]!
     else if (arg === '--width' && args[i + 1]) width = Number(args[++i])
     else if (arg === '--height' && args[i + 1]) height = Number(args[++i])
     else if (arg === '--full-page') fullPage = true

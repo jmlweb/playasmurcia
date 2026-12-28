@@ -185,8 +185,8 @@ describe('splitSummary', () => {
 describe('coverBeach', () => {
   it('prefers the best photo, then the best rated beach', () => {
     const [base] = stayBases
-    const [zone] = base.zones
-    const profile = buildBaseProfile(base, [
+    const [zone] = base!.zones
+    const profile = buildBaseProfile(base!, [
       beach({ code: '1', zone, recommendationScore: 9 }),
       beach({
         code: '2',
@@ -207,7 +207,7 @@ describe('coverBeach', () => {
   })
 
   it('prefers the beach pinned by hand over a better photo', () => {
-    const base = { ...stayBases[0], coverBeachCode: '2' }
+    const base = { ...stayBases[0]!, coverBeachCode: '2' }
     const [zone] = base.zones
     const profile = buildBaseProfile(base, [
       beach({
@@ -228,7 +228,7 @@ describe('coverBeach', () => {
 
   it('is undefined when no beach of the base has a photo', () => {
     const [base] = stayBases
-    expect(buildBaseProfile(base, []).coverBeach).toBeUndefined()
+    expect(buildBaseProfile(base!, []).coverBeach).toBeUndefined()
   })
 })
 
@@ -238,7 +238,7 @@ describe('English stay bases', () => {
     expect(english.map(({ id }) => id)).toEqual(stayBases.map(({ id }) => id))
     english.forEach((base, index) => {
       const { name: _name, summary: _summary, ...rest } = base
-      const { name, summary, ...spanishRest } = stayBases[index]
+      const { name, summary, ...spanishRest } = stayBases[index]!
       expect(rest, base.id).toEqual(spanishRest)
       expect(base.summary, base.id).not.toBe(summary)
       // Each summary keeps its sentences, so the card splits it the same way
@@ -288,8 +288,8 @@ describe('English stay bases', () => {
       'Peace and quiet',
       'Lively beach',
     ])
-    expect(buildBaseProfiles([], 'en')[0].base.summary).toBe(
-      getStayBases('en')[0].summary,
+    expect(buildBaseProfiles([], 'en')[0]!.base.summary).toBe(
+      getStayBases('en')[0]!.summary,
     )
   })
 })

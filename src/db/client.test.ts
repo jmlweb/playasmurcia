@@ -40,7 +40,7 @@ describe('database request scope', () => {
   })
 
   it('gives concurrent scopes separate clients that survive awaits', async () => {
-    const useScope = async () => {
+    const readScope = async () => {
       const before = getDb()
       await nextTask()
       expect(getDb()).toBe(before)
@@ -48,8 +48,8 @@ describe('database request scope', () => {
     }
 
     const [first, second] = await Promise.all([
-      runWithDbScope(useScope),
-      runWithDbScope(useScope),
+      runWithDbScope(readScope),
+      runWithDbScope(readScope),
     ])
 
     expect(first).not.toBe(second)

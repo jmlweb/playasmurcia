@@ -70,16 +70,16 @@ describe('buildMonthRows', () => {
   })
 
   it('takes rain from the first station and sun from the first that has it', () => {
-    expect(rows[11].rainDays).toBe(6)
-    expect(rows[0].sunHours).toBe(5)
+    expect(rows[11]!.rainDays).toBe(6)
+    expect(rows[0]!.sunHours).toBe(5)
   })
 
   it('leaves sunshine undefined when no station records it', () => {
     const noSun = {
       ...climate,
-      stations: [climate.stations[0]],
+      stations: [climate.stations[0]!],
     }
-    expect(buildMonthRows(noSun, sea, lifeguards)[0].sunHours).toBeUndefined()
+    expect(buildMonthRows(noSun, sea, lifeguards)[0]!.sunHours).toBeUndefined()
   })
 })
 
@@ -91,7 +91,7 @@ describe('summarizeSeason', () => {
   })
 
   it('ranges across stations and months, winter wrapping the year', () => {
-    const winter = seasons[3]
+    const winter = seasons[3]!
     expect(winter.id).toBe('invierno')
     const summary = summarizeSeason(winter, rows)
     expect(summary.maxTemperature).toEqual({ low: 10, high: 23 })
@@ -102,7 +102,7 @@ describe('summarizeSeason', () => {
   })
 
   it('reports the busiest lifeguard month of the season', () => {
-    const autumn = seasons[2]
+    const autumn = seasons[2]!
     expect(autumn.id).toBe('otono')
     expect(summarizeSeason(autumn, rows).lifeguardedBeaches).toBe(8)
   })
@@ -125,7 +125,7 @@ describe('getSeasons', () => {
       'Otoño',
       'Invierno',
     ])
-    expect(seasons[3].monthsLabel).toBe('diciembre a febrero')
+    expect(seasons[3]!.monthsLabel).toBe('diciembre a febrero')
   })
 
   it('names the seasons and their months in English, with the same months', () => {
@@ -136,7 +136,7 @@ describe('getSeasons', () => {
       'Autumn',
       'Winter',
     ])
-    expect(english[3].monthsLabel).toBe('December to February')
+    expect(english[3]!.monthsLabel).toBe('December to February')
     expect(english.map(({ id, months }) => ({ id, months }))).toEqual(
       seasons.map(({ id, months }) => ({ id, months })),
     )

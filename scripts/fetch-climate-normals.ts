@@ -103,7 +103,7 @@ for (const station of STATIONS) {
 }
 
 const periods = results.map(({ description }) => readPeriod(description))
-const period = periods[0]
+const period = periods[0]!
 if (periods.some((p) => p.from !== period.from || p.to !== period.to)) {
   throw new AemetError('Stations report different reference periods')
 }

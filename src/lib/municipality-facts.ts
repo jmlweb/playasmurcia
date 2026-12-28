@@ -162,7 +162,7 @@ export const formatFactPeriod = (
   const quarter = /^(\d)\.º trimestre de (\d{4})$/.exec(period)
   if (quarter) return `Q${quarter[1]} ${quarter[2]}`
   const month = /^(\p{L}+) de (\d{4})$/u.exec(period)
-  const monthIndex = month ? SPANISH_MONTHS.indexOf(month[1]) : -1
+  const monthIndex = SPANISH_MONTHS.indexOf(month?.[1] ?? '')
   return month && monthIndex >= 0
     ? monthAndYear.format(new Date(Date.UTC(Number(month[2]), monthIndex, 1)))
     : period

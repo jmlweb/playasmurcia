@@ -334,11 +334,11 @@ async function main() {
     console.log('\n=== Pass 1: Auditing tags ===\n')
     for (let i = 0; i < beaches.length; i++) {
       const beach = beaches[i]
-      process.stderr.write(`  [${i + 1}/${beaches.length}] ${beach.name}...`)
+      process.stderr.write(`  [${i + 1}/${beaches.length}] ${beach!.name}...`)
 
       try {
         const suggested = await auditTags(
-          beach,
+          beach!,
           municipalities,
           services,
           activities,
@@ -347,9 +347,9 @@ async function main() {
 
         if (suggested.length > 0) {
           tagSuggestions.push({
-            name: beach.name,
-            code: beach.code,
-            current: beach.tags ?? [],
+            name: beach!.name,
+            code: beach!.code,
+            current: beach!.tags ?? [],
             suggested,
           })
           process.stderr.write(

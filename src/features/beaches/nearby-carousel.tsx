@@ -171,6 +171,8 @@ export function NearbyCarousel({ currentBeach, items }: NearbyCarouselProps) {
         className={`scrollbar-hide flex snap-x snap-mandatory scroll-pl-4 gap-4 overflow-x-auto pb-3 ${hasDesktopOverflow ? FADE_ALWAYS : FADE_MOBILE_ONLY}`}
       >
         {items.map(({ beach, municipality, slug }) => {
+          const beachWeather = weather[beach.code]
+          const beachFlag = flags[beach.code]
           const firstPicture = beach.pictures?.[0]
           const hasPicture = Boolean(firstPicture)
           const { baseName, ext } = parseImageFilename(
@@ -217,17 +219,17 @@ export function NearbyCarousel({ currentBeach, items }: NearbyCarouselProps) {
                     </svg>
                   </div>
                 )}
-                {weather[beach.code] && (
+                {beachWeather && (
                   <WeatherPill
                     className="absolute top-2 left-2"
                     showWindGlyph={false}
-                    weather={weather[beach.code]}
+                    weather={beachWeather}
                   />
                 )}
-                {flags[beach.code] && (
+                {beachFlag && (
                   <FlagPill
                     className="absolute bottom-2 left-2"
-                    flag={flags[beach.code]}
+                    flag={beachFlag}
                   />
                 )}
               </div>

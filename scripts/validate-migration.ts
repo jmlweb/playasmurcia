@@ -88,12 +88,12 @@ async function validateRecordCounts(jsonBeaches: Array<BeachJSON>): Promise<void
   // Count beaches
   const [beachCount] = await db.select({ count: sql<number>`count(*)` }).from(beaches)
   const expectedBeachCount = jsonBeaches.length
-  const beachCountMatch = beachCount.count === expectedBeachCount
+  const beachCountMatch = beachCount!.count === expectedBeachCount
   addResult(
     "Counts",
     beachCountMatch,
-    `Beaches: ${beachCount.count}/${expectedBeachCount}`,
-    { actual: beachCount.count, expected: expectedBeachCount },
+    `Beaches: ${beachCount!.count}/${expectedBeachCount}`,
+    { actual: beachCount!.count, expected: expectedBeachCount },
   )
 
   // Count municipalities (unique in JSON)
@@ -101,59 +101,59 @@ async function validateRecordCounts(jsonBeaches: Array<BeachJSON>): Promise<void
   const [municipalityCount] = await db
     .select({ count: sql<number>`count(*)` })
     .from(municipalities)
-  const municipalityCountMatch = municipalityCount.count === uniqueMunicipalities.size
+  const municipalityCountMatch = municipalityCount!.count === uniqueMunicipalities.size
   addResult(
     "Counts",
     municipalityCountMatch,
-    `Municipalities: ${municipalityCount.count}/${uniqueMunicipalities.size}`,
-    { actual: municipalityCount.count, expected: uniqueMunicipalities.size },
+    `Municipalities: ${municipalityCount!.count}/${uniqueMunicipalities.size}`,
+    { actual: municipalityCount!.count, expected: uniqueMunicipalities.size },
   )
 
   // Count seas (unique in JSON)
   const uniqueSeas = new Set(jsonBeaches.map((b) => b.sea))
   const [seaCount] = await db.select({ count: sql<number>`count(*)` }).from(seas)
-  const seaCountMatch = seaCount.count === uniqueSeas.size
+  const seaCountMatch = seaCount!.count === uniqueSeas.size
   addResult(
     "Counts",
     seaCountMatch,
-    `Seas: ${seaCount.count}/${uniqueSeas.size}`,
-    { actual: seaCount.count, expected: uniqueSeas.size },
+    `Seas: ${seaCount!.count}/${uniqueSeas.size}`,
+    { actual: seaCount!.count, expected: uniqueSeas.size },
   )
 
   // Count services
   const allServices = new Set<number>()
   jsonBeaches.forEach((b) => b.services.forEach((s) => allServices.add(s)))
   const [serviceCount] = await db.select({ count: sql<number>`count(*)` }).from(services)
-  const serviceCountMatch = serviceCount.count >= allServices.size
+  const serviceCountMatch = serviceCount!.count >= allServices.size
   addResult(
     "Counts",
     serviceCountMatch,
-    `Services: ${serviceCount.count} (min ${allServices.size})`,
-    { actual: serviceCount.count, minExpected: allServices.size },
+    `Services: ${serviceCount!.count} (min ${allServices.size})`,
+    { actual: serviceCount!.count, minExpected: allServices.size },
   )
 
   // Count activities
   const allActivities = new Set<number>()
   jsonBeaches.forEach((b) => b.activities.forEach((a) => allActivities.add(a)))
   const [activityCount] = await db.select({ count: sql<number>`count(*)` }).from(activities)
-  const activityCountMatch = activityCount.count >= allActivities.size
+  const activityCountMatch = activityCount!.count >= allActivities.size
   addResult(
     "Counts",
     activityCountMatch,
-    `Activities: ${activityCount.count} (min ${allActivities.size})`,
-    { actual: activityCount.count, minExpected: allActivities.size },
+    `Activities: ${activityCount!.count} (min ${allActivities.size})`,
+    { actual: activityCount!.count, minExpected: allActivities.size },
   )
 
   // Count tags
   const allTags = new Set<number>()
   jsonBeaches.forEach((b) => b.tags.forEach((t) => allTags.add(t)))
   const [tagCount] = await db.select({ count: sql<number>`count(*)` }).from(tags)
-  const tagCountMatch = tagCount.count >= allTags.size
+  const tagCountMatch = tagCount!.count >= allTags.size
   addResult(
     "Counts",
     tagCountMatch,
-    `Tags: ${tagCount.count} (min ${allTags.size})`,
-    { actual: tagCount.count, minExpected: allTags.size },
+    `Tags: ${tagCount!.count} (min ${allTags.size})`,
+    { actual: tagCount!.count, minExpected: allTags.size },
   )
 
   // Count junction table records
@@ -161,34 +161,34 @@ async function validateRecordCounts(jsonBeaches: Array<BeachJSON>): Promise<void
   const [beachServiceCount] = await db
     .select({ count: sql<number>`count(*)` })
     .from(beachServices)
-  const beachServiceCountMatch = beachServiceCount.count === totalBeachServices
+  const beachServiceCountMatch = beachServiceCount!.count === totalBeachServices
   addResult(
     "Counts",
     beachServiceCountMatch,
-    `Beach-Services: ${beachServiceCount.count}/${totalBeachServices}`,
-    { actual: beachServiceCount.count, expected: totalBeachServices },
+    `Beach-Services: ${beachServiceCount!.count}/${totalBeachServices}`,
+    { actual: beachServiceCount!.count, expected: totalBeachServices },
   )
 
   const totalBeachActivities = jsonBeaches.reduce((sum, b) => sum + b.activities.length, 0)
   const [beachActivityCount] = await db
     .select({ count: sql<number>`count(*)` })
     .from(beachActivities)
-  const beachActivityCountMatch = beachActivityCount.count === totalBeachActivities
+  const beachActivityCountMatch = beachActivityCount!.count === totalBeachActivities
   addResult(
     "Counts",
     beachActivityCountMatch,
-    `Beach-Activities: ${beachActivityCount.count}/${totalBeachActivities}`,
-    { actual: beachActivityCount.count, expected: totalBeachActivities },
+    `Beach-Activities: ${beachActivityCount!.count}/${totalBeachActivities}`,
+    { actual: beachActivityCount!.count, expected: totalBeachActivities },
   )
 
   const totalBeachTags = jsonBeaches.reduce((sum, b) => sum + b.tags.length, 0)
   const [beachTagCount] = await db.select({ count: sql<number>`count(*)` }).from(beachTags)
-  const beachTagCountMatch = beachTagCount.count === totalBeachTags
+  const beachTagCountMatch = beachTagCount!.count === totalBeachTags
   addResult(
     "Counts",
     beachTagCountMatch,
-    `Beach-Tags: ${beachTagCount.count}/${totalBeachTags}`,
-    { actual: beachTagCount.count, expected: totalBeachTags },
+    `Beach-Tags: ${beachTagCount!.count}/${totalBeachTags}`,
+    { actual: beachTagCount!.count, expected: totalBeachTags },
   )
 }
 

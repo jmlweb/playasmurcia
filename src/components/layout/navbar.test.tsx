@@ -44,8 +44,18 @@ vi.mock('@tanstack/react-router', () => ({
 const navData = {
   municipalities: [{ name: 'Cartagena', slug: 'cartagena', beachCount: 69 }],
   characteristics: [
-    { label: 'Mar Menor', href: '/colecciones/mar-menor', count: 43 },
-    { label: 'Nudista', href: '/colecciones/nudista', count: 1 },
+    {
+      label: 'Mar Menor',
+      slug: 'mar-menor',
+      href: '/colecciones/mar-menor',
+      count: 43,
+    },
+    {
+      label: 'Nudista',
+      slug: 'nudista',
+      href: '/colecciones/nudista',
+      count: 1,
+    },
   ],
 }
 
@@ -371,7 +381,7 @@ describe('Navbar', () => {
       const notPrevented = fireEvent.click(
         within(screen.getByRole('navigation')).getAllByRole('link', {
           name: 'Hoy',
-        })[0],
+        })[0]!,
       )
       expect(scrollIntoView).toHaveBeenCalled()
       expect(notPrevented).toBe(false)

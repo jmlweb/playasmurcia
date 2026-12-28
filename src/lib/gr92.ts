@@ -41,7 +41,7 @@ type Gr92Copy = {
 const copyEn: Readonly<Record<string, Gr92Copy>> = trailEn
 
 const pickCopy = (id: string): Gr92Copy =>
-  Object.hasOwn(copyEn, id) ? copyEn[id] : {}
+  (Object.hasOwn(copyEn, id) ? copyEn[id] : undefined) ?? {}
 
 const gr92En: Gr92 = {
   ...gr92,
@@ -115,9 +115,7 @@ export type Gr92Point = {
 export const splitStageRoute = (route: string): Gr92Point[] =>
   route.split(' – ').map((point) => {
     const match = /^(.*?)\s*\(([^)]*)\)$/.exec(point)
-    return match
-      ? { name: match[1], locality: match[2] }
-      : { name: point, locality: undefined }
+    return { name: match?.[1] ?? point, locality: match?.[2] }
   })
 
 /** Municipalities the trail crosses, north to south, as the guide lists them. */
