@@ -4,3 +4,12 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - jsdom@31.3.0
   - whatwg-url@17.3.2
+permissions:
+  '@tanstack/devtools-vite':
+    skills: true
+  '@tanstack/react-router':
+    skills: true
+  '@tanstack/react-start':
+    skills: true
+  '@tanstack/router-plugin':
+    skills: true
