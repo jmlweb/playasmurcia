@@ -37,7 +37,7 @@ type Gr92Messages = {
 const joinList = (items: readonly string[], and: string): string =>
   items.length < 2
     ? items.join('')
-    : `${items.slice(0, -1).join(', ')} ${and} ${items[items.length - 1]}`
+    : `${items.slice(0, -1).join(', ')} ${and} ${items.at(-1) ?? ''}`
 
 // Keyed by the guide's Spanish wording in lower case; an unknown value is
 // shown as the guide wrote it rather than dropped

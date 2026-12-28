@@ -13,7 +13,7 @@ const MaxSuggestions = 4
 
 function joinLabels(labels: string[], and: string): string {
   if (labels.length < 2) return labels.join('')
-  return `${labels.slice(0, -1).join(', ')} ${and} ${labels[labels.length - 1]}`
+  return `${labels.slice(0, -1).join(', ')} ${and} ${labels.at(-1) ?? ''}`
 }
 
 type EmptyResultsProps = FilterLookups & {

@@ -154,6 +154,7 @@ export function WeatherIcon({
           </g>
         </svg>
       )
+    case 'unknown':
     default:
       return (
         <svg

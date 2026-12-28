@@ -19,7 +19,7 @@ const linkClass =
 const joinNames = (items: string[], and: string) =>
   items.length <= 1
     ? (items[0] ?? '')
-    : `${items.slice(0, -1).join(', ')} ${and} ${items[items.length - 1]}`
+    : `${items.slice(0, -1).join(', ')} ${and} ${items.at(-1) ?? ''}`
 
 /** Regional protected spaces and Natura 2000 sites the beach sits in, with the sea apart */
 export function ProtectedAreasNotice({ areas }: ProtectedAreasNoticeProps) {

@@ -159,8 +159,9 @@ export const formatFactPeriod = (
   locale: Locale = DEFAULT_LOCALE,
 ): string => {
   if (locale === DEFAULT_LOCALE) return period
-  const quarter = /^(\d)\.º trimestre de (\d{4})$/.exec(period)
-  if (quarter) return `Q${quarter[1]} ${quarter[2]}`
+  const [, quarter, quarterYear] =
+    /^(\d)\.º trimestre de (\d{4})$/.exec(period) ?? []
+  if (quarter && quarterYear) return `Q${quarter} ${quarterYear}`
   const month = /^(\p{L}+) de (\d{4})$/u.exec(period)
   const monthIndex = SPANISH_MONTHS.indexOf(month?.[1] ?? '')
   return month && monthIndex >= 0

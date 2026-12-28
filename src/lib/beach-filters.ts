@@ -367,6 +367,7 @@ export function sortBeaches(
         const bOrder = b.occupancyLevel ? OccupancyOrder[b.occupancyLevel] : -1
         return aOrder - bOrder
       })
+    case undefined:
     default:
       return copy.sort((a, b) => b.recommendationScore - a.recommendationScore)
   }

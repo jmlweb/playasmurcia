@@ -34,7 +34,6 @@ export default defineConfig({
         'typescript/no-non-null-assertion': 'warn',
         'typescript/no-redundant-type-constituents': 'warn',
         'typescript/no-unnecessary-condition': 'warn',
-        'typescript/no-unnecessary-type-parameters': 'off',
         'typescript/no-unsafe-assignment': 'warn',
         'typescript/no-unsafe-call': 'warn',
         'typescript/no-unsafe-member-access': 'warn',
@@ -47,16 +46,18 @@ export default defineConfig({
             varsIgnorePattern: '^_',
           },
         ],
-        'typescript/only-throw-error': 'off',
         // `||` on strings and booleans is how empty values fall through
         'typescript/prefer-nullish-coalescing': [
           'warn',
           { ignorePrimitives: { boolean: true, string: true } },
         ],
-        'typescript/restrict-template-expressions': [
-          'error',
-          { allowNumber: true },
-        ],
+      },
+    },
+    {
+      files: ['src/routes/**/*.{ts,tsx}'],
+      rules: {
+        // TanStack Router's redirect() and notFound() are thrown and are not Errors
+        'typescript/only-throw-error': 'off',
       },
     },
     {
