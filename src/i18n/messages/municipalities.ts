@@ -14,7 +14,6 @@ type MunicipalityMessages = {
     metaDescription: string
     heroAlt: string
     breadcrumb: string
-    eyebrow: string
     title: string
     lead: (municipalityCount: number) => string
   }
@@ -88,7 +87,6 @@ export const municipalityMessages: Messages<MunicipalityMessages> = {
         'Descubre las playas de cada municipio costero de la Región de Murcia: Cartagena, Mazarrón, San Javier, Águilas y más.',
       heroAlt: 'Costa de la Región de Murcia',
       breadcrumb: 'Municipios',
-      eyebrow: 'Costa Cálida',
       title: 'Municipios con playas',
       lead: (municipalityCount) =>
         `Los ${municipalityCount} municipios costeros, por orden alfabético.`,
@@ -160,7 +158,6 @@ export const municipalityMessages: Messages<MunicipalityMessages> = {
         'Find the beaches of each coastal municipality in the Region of Murcia, Spain: Cartagena, Mazarrón, San Javier, Águilas and more.',
       heroAlt: 'Coast of the Region of Murcia',
       breadcrumb: 'Municipalities',
-      eyebrow: 'Costa Cálida',
       title: 'Municipalities with beaches',
       lead: (municipalityCount) =>
         `The ${municipalityCount} coastal municipalities, in alphabetical order.`,

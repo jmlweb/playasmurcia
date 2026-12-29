@@ -45,18 +45,11 @@ export function FeaturedSection({
       ref={ref}
       className="reveal mx-auto max-w-7xl px-4 pb-12 sm:px-6 sm:pb-16 lg:px-8 lg:pb-20"
     >
-      <div className="mb-8">
-        <div>
-          <p className="overline-accent mb-2 text-sm font-semibold tracking-wider text-ocean-600 uppercase">
-            {messages.eyebrow}
-          </p>
-          <h2 className="text-3xl font-normal tracking-tight text-gray-900 sm:text-4xl">
-            {messages.title}
-          </h2>
-        </div>
-      </div>
+      <h2 className="mb-6 text-3xl font-normal tracking-tight text-gray-900 sm:text-4xl">
+        {messages.title}
+      </h2>
 
-      <div className="grid gap-6 pb-4 sm:grid-cols-2 lg:grid-cols-3 xl:gap-8">
+      <div className="grid gap-3 pb-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:gap-8">
         {lead && (
           <FeaturedBeachCard
             beach={lead}

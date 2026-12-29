@@ -68,7 +68,7 @@ export function FeaturedBeachCard({
             {featured.mustSee}
           </p>
         )}
-        <h3 className="text-2xl font-semibold tracking-tight text-white sm:text-[28px] sm:leading-9">
+        <h3 className="text-2xl font-semibold tracking-tight text-white">
           {beach.name}
         </h3>
         <p className="mt-1 text-sm text-white/90">{municipality.name}</p>

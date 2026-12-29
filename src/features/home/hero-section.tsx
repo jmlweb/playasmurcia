@@ -21,21 +21,18 @@ export function HeroSection({ totalBeaches }: { totalBeaches: number }) {
       optimizedName="hero"
       size="home"
     >
-      <p className="animate-fade-up mb-3 text-xs font-semibold tracking-widest text-white uppercase sm:text-sm">
-        {hero.eyebrow}
-      </p>
-      <h1 className="animate-fade-up mb-3 text-4xl font-normal tracking-tight text-balance text-white [animation-delay:75ms] sm:text-5xl lg:text-6xl">
+      <h1 className="animate-fade-up mb-3 text-4xl font-normal tracking-tight text-balance text-white sm:text-5xl lg:text-6xl">
         {hero.title}
       </h1>
-      <p className="animate-fade-up mb-5 max-w-2xl text-lg leading-relaxed text-ocean-100 [animation-delay:150ms] sm:mb-6 sm:text-xl">
+      <p className="animate-fade-up mb-5 max-w-2xl text-lg leading-relaxed text-ocean-100 [animation-delay:75ms] sm:mb-6 sm:text-xl">
         <b>{totalBeaches}</b>
         {hero.leadAfterCount}
       </p>
-      <div className="animate-fade-up mb-2 [animation-delay:225ms] sm:mb-4">
+      <div className="animate-fade-up mb-2 [animation-delay:150ms] sm:mb-4">
         <AskBar />
       </div>
       {/* Text links, not buttons: the ask bar is the hero's one primary action */}
-      <div className="animate-fade-up flex flex-wrap items-center gap-x-6 [animation-delay:300ms]">
+      <div className="animate-fade-up flex flex-wrap items-center gap-x-6 [animation-delay:225ms]">
         <Link
           className="inline-flex min-h-11 items-center gap-1.5 rounded text-sm font-semibold text-white underline decoration-white/50 underline-offset-4 transition-colors hover:decoration-white focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none sm:min-h-0 sm:text-base"
           to="/explorar"

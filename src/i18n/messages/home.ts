@@ -9,14 +9,12 @@ type HomeMessages = {
   }
   hero: {
     imageAlt: string
-    eyebrow: string
     title: string
     /** Follows the beach count, which is printed in bold */
     leadAfterCount: string
     seeCollections: string
   }
   municipalities: {
-    eyebrow: string
     title: string
   }
   chart: {
@@ -25,12 +23,10 @@ type HomeMessages = {
     flagsNote: string
   }
   featured: {
-    eyebrow: string
     title: string
     mustSee: string
   }
   planning: {
-    eyebrow: string
     title: string
     whenToGo: HomeGuide
     whereToStay: HomeGuide
@@ -47,13 +43,12 @@ export const homeMessages: Messages<HomeMessages> = {
     },
     hero: {
       imageAlt: 'Vista aérea de la costa de Murcia',
-      eyebrow: 'Costa Cálida · Región de Murcia',
       title: 'Playas de la Región de Murcia',
-      leadAfterCount: ' playas entre el Mediterráneo y el Mar Menor.',
+      leadAfterCount:
+        ' playas de la Costa Cálida, entre el Mediterráneo y el Mar Menor.',
       seeCollections: 'Ver colecciones',
     },
     municipalities: {
-      eyebrow: 'Explora por zona',
       title: 'Municipios costeros',
     },
     chart: {
@@ -63,12 +58,10 @@ export const homeMessages: Messages<HomeMessages> = {
         ' Cada playa lleva el color de su bandera de hoy; el recuento por mar está en «Hoy en la costa».',
     },
     featured: {
-      eyebrow: 'Selección destacada',
       title: 'Por dónde empezar',
       mustSee: 'Imprescindible',
     },
     planning: {
-      eyebrow: 'Antes de venir',
       title: 'Planifica tu viaje',
       whenToGo: {
         title: 'Cuándo ir',
@@ -95,13 +88,12 @@ export const homeMessages: Messages<HomeMessages> = {
     },
     hero: {
       imageAlt: 'Aerial view of the Murcia coast',
-      eyebrow: 'Costa Cálida · Region of Murcia',
       title: 'Beaches of the Region of Murcia',
-      leadAfterCount: ' beaches between the Mediterranean and the Mar Menor.',
+      leadAfterCount:
+        ' beaches on the Costa Cálida, between the Mediterranean and the Mar Menor.',
       seeCollections: 'See collections',
     },
     municipalities: {
-      eyebrow: 'Explore by area',
       title: 'Coastal municipalities',
     },
     chart: {
@@ -111,12 +103,10 @@ export const homeMessages: Messages<HomeMessages> = {
         ' Each beach takes the colour of its flag today; the count by sea is in “Today on the coast”.',
     },
     featured: {
-      eyebrow: 'Our selection',
       title: 'Where to start',
       mustSee: 'Must-see',
     },
     planning: {
-      eyebrow: 'Before you come',
       title: 'Plan your trip',
       whenToGo: {
         title: 'When to go',

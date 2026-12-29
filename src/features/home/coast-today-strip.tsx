@@ -142,7 +142,7 @@ export function CoastTodayStrip({
       id="hoy"
     >
       <h3
-        className="font-sans text-xs font-semibold tracking-wider text-gray-600 uppercase"
+        className="overline-accent font-sans text-sm font-semibold tracking-wider text-ocean-600 uppercase"
         id="coast-today-heading"
       >
         {messages.coastHeading}

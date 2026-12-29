@@ -63,13 +63,10 @@ function MunicipiosPage() {
         breadcrumb={[{ label: home, href: '/' }, { label: index.breadcrumb }]}
         optimizedName="hero-municipios"
       >
-        <p className="mb-3 text-sm font-semibold tracking-widest text-white uppercase">
-          {index.eyebrow}
-        </p>
         <h1 className="mb-4 text-4xl font-normal tracking-tight text-white sm:text-5xl">
           {index.title}
         </h1>
-        <p className="max-w-xl text-lg text-ocean-100">
+        <p className="max-w-4xl text-lg text-pretty text-ocean-100">
           {index.lead(municipalities.length)}
         </p>
       </PageHero>

@@ -8,7 +8,6 @@ type CollectionMessages = {
     metaDescription: string
     heroAlt: string
     breadcrumb: string
-    eyebrow: string
     title: string
     lead: string
     bySea: string
@@ -51,7 +50,6 @@ export const collectionMessages: Messages<CollectionMessages> = {
         'Explora nuestras colecciones temáticas de playas: familiares, nudistas, con chiringuito, bandera azul y más.',
       heroAlt: 'Playas de la Región de Murcia',
       breadcrumb: 'Colecciones',
-      eyebrow: 'Costa Cálida',
       title: 'Colecciones de playas',
       lead: 'Las playas agrupadas por mar y por tema.',
       bySea: 'Playas por mar',
@@ -90,7 +88,6 @@ export const collectionMessages: Messages<CollectionMessages> = {
         'Browse our themed collections of beaches in the Region of Murcia, Spain: family beaches, nudist beaches, beaches with a beach bar, Blue Flag beaches and more.',
       heroAlt: 'Beaches of the Region of Murcia',
       breadcrumb: 'Collections',
-      eyebrow: 'Costa Cálida',
       title: 'Beach collections',
       lead: 'The beaches grouped by sea and by theme.',
       bySea: 'Beaches by sea',
