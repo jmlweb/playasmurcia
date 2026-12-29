@@ -39,7 +39,7 @@ Present the page list to the user and ask for confirmation before proceeding.
 For each page in the list, sequentially:
 
 1. **Read the source** — route file + every component it imports
-2. **Read `docs/ui-guidelines.md`, `DESIGN.md` and `PRODUCT.md`** (first iteration only, then reference as needed). Report any contradiction between them as a cross-cutting finding
+2. **Read `docs/ui-guidelines.md`, `DESIGN.md`, `.impeccable/design-full.md` and `PRODUCT.md`** (first iteration only, then reference as needed). Report any contradiction between them as a cross-cutting finding
 3. **Read `src/styles.css`** for theme tokens (first iteration only)
 4. **Fetch the rendered page** from localhost:3000 to see the actual HTML output
 5. **Take Playwright screenshots** via `scripts/screenshot.ts` (see _Screenshots: Playwright only_ above). Required commands per page:

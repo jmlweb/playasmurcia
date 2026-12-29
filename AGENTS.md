@@ -25,7 +25,7 @@ Project documentation is in `docs/`:
 - [Business Rules](./docs/business-rules.md) — Data processing logic
 - [Development](./docs/development.md) — Commands and workflow
 - [UI Guidelines](./docs/ui-guidelines.md) — How to implement the design: classes, components, accessibility
-- [PRODUCT.md](./PRODUCT.md) and [DESIGN.md](./DESIGN.md) — Product and design-system context that the `/impeccable` skill and its design hook read. `DESIGN.md` owns the visual rules and wins over the UI guidelines when they disagree. When a UI change alters a visual rule, update `DESIGN.md`, then refresh `.impeccable/design.json` with `/impeccable document`
+- [PRODUCT.md](./PRODUCT.md) and [DESIGN.md](./DESIGN.md) — Product and design-system context that the `/impeccable` skill and its design hook read. `DESIGN.md` holds the design tokens and a short map; the full rules and their reasons are in [`.impeccable/design-full.md`](./.impeccable/design-full.md). Together they own the visual rules and win over the UI guidelines when they disagree. When a UI change alters a visual rule, update `.impeccable/design-full.md` and any token or map line in `DESIGN.md` it changes, then refresh `.impeccable/design.json` with `/impeccable document`
 - **Reports & UI reviews** — See [Reports, UI reviews, and audits (mandatory for agents)](#reports-ui-reviews-and-audits-mandatory-for-agents) in this file (`.backlog/reports/`).
 
 ## Project state
@@ -171,7 +171,7 @@ Before marking any task as done, verify each applies and update accordingly:
 - [ ] Project structure changed? → update `docs/architecture.md` (directory tree)
 - [ ] New routes/pages? → update `docs/architecture.md` (routing)
 - [ ] New commands? → update `docs/development.md`
-- [ ] Visual rule, token or component look changed? → update `DESIGN.md` and refresh `.impeccable/design.json`; class or component usage changed → update `docs/ui-guidelines.md`
+- [ ] Visual rule, token or component look changed? → update `.impeccable/design-full.md` and `DESIGN.md`, and refresh `.impeccable/design.json`; class or component usage changed → update `docs/ui-guidelines.md`
 - [ ] Report / UI review layout changed? → update this file — [Reports, UI reviews, and audits](#reports-ui-reviews-and-audits-mandatory-for-agents)
 - [ ] Spanish copy with an English version changed, or new interface text? → update `data/translations/en/` or `src/i18n/messages/` in both languages
 - [ ] User-facing copy or editorial JSON text changed? → verify diacritics and spelling per [Spelling and orthography](#spelling-and-orthography-all-languages)

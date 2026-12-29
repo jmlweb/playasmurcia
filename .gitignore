@@ -57,6 +57,7 @@ drizzle/
 .impeccable/*
 !.impeccable/config.json
 !.impeccable/design.json
+!.impeccable/design-full.md
 !.impeccable/live/
 .impeccable/live/*
 !.impeccable/live/config.json

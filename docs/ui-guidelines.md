@@ -1,8 +1,8 @@
 # UI Design Guidelines
 
-How to build the interface with this project's classes and components. [`DESIGN.md`](../DESIGN.md) owns the visual rules and tokens, and [`PRODUCT.md`](../PRODUCT.md) owns the product context. If this file contradicts `DESIGN.md` on a visual rule, `DESIGN.md` wins: fix this file.
+How to build the interface with this project's classes and components. [`DESIGN.md`](../DESIGN.md) owns the visual rules and tokens (a short map; the full text is in [`.impeccable/design-full.md`](../.impeccable/design-full.md)), and [`PRODUCT.md`](../PRODUCT.md) owns the product context. If this file contradicts `DESIGN.md` on a visual rule, `DESIGN.md` wins: fix this file.
 
-Colors, typography, layout, cards, heroes, motion and the look of each component are in `DESIGN.md` only. Do not repeat them here.
+Colors, typography, layout, cards, heroes, motion and the look of each component are in `DESIGN.md` and `.impeccable/design-full.md` only. Do not repeat them here.
 
 ## Theme and fonts
 

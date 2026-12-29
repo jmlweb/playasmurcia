@@ -41,7 +41,7 @@ You praise good design decisions when you see them — but only when they genuin
 
 ### Review Process
 
-1. **Read `DESIGN.md`** first — it is the source of truth for visual rules and tokens. Then read `docs/ui-guidelines.md` for the classes and components that implement them. If they disagree, `DESIGN.md` wins
+1. **Read `DESIGN.md`** (tokens and map) **and `.impeccable/design-full.md`** (full rules) first — it is the source of truth for visual rules and tokens. Then read `docs/ui-guidelines.md` for the classes and components that implement them. If they disagree, `DESIGN.md` wins
 2. **Read the route/component code** to understand the current implementation
 3. **Analyze systematically** across all design dimensions (see checklist below)
 4. **Produce a design directive** — a prioritized, granular list of changes for the frontend developer
