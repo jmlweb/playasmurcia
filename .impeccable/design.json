@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T15:03:22Z",
+  "generatedAt": "2026-12-29T15:06:55Z",
   "title": "Design System: Playas de Murcia",
   "extensions": {
     "colorMeta": {
@@ -528,7 +528,7 @@
   ],
   "narrative": {
     "northStar": "The Harbour Pilot Book",
-    "overview": "A pilot book is what a sailor trusts before entering a harbour: calm, exact, written from observation. Playas de Murcia works the same way. The mood is calm, sunlit and reliable. Photographs carry the warmth of the coast, and the interface stays quiet around them so that facts read as facts.\n\nThe system pairs one serif voice, used for page and section headings, with a plain sans for everything a person needs to scan. Deep teal frames the page at the top and bottom, warm sand holds the content, and the beach photo is the only saturated thing in view. Density is moderate: generous around sections, tight and tabular inside data.\n\nThis is a reference, not a brochure. It rejects tourism-board gloss with slogans over stock sunsets, the ad-shaped urgency of booking and listing portals, and the dated template of a blurred glass panel centered over a hero photo.",
+    "overview": "A pilot book is what a sailor trusts before entering a harbour: calm, exact, written from observation. Playas de Murcia works the same way. The mood is calm, sunlit and reliable. Photographs carry the warmth of the coast, and the interface stays quiet around them so that facts read as facts.\n\nThe system pairs one serif voice, used for page and section headings, with a plain sans for everything a person needs to scan. Deep teal frames the page at the top and bottom, warm sand holds the content, and the beach photo is the only saturated thing in view. Density is moderate: generous around sections, tight and tabular inside data.\n\nThis is a reference, not a brochure. It rejects tourism-board gloss with slogans over stock sunsets and the ad-shaped urgency of booking and listing portals.",
     "keyCharacteristics": [
       "Deep teal chrome around warm sand content.",
       "Real photographs as the main source of color.",
@@ -582,7 +582,6 @@
       "Do let photographs supply the color and keep surrounding UI in teal, sand and neutral.",
       "Do keep small secondary text at Slate Ink at 13px or Fog at 14px, so it clears 4.5:1.",
       "Do use `focus-visible` rings on every interactive element.",
-      "Do show a no-photo beach with the intentional night-water gradient, so a sparse record looks considered.",
       "Do pin card CTAs with `mt-auto` so they align across a row.",
       "Do put SVG icons on `currentColor` at 20px or 24px for all functional UI.",
       "Do select cover photos with `pictureQualityScore` 3 for heroes, featured slots and collection or municipality covers. A beach's cover is `pictures[0]`, chosen by eye.",
@@ -591,13 +590,9 @@
     "donts": [
       "Don't make the site look like a tourism-board brochure, with slogans over stock sunsets.",
       "Don't borrow booking or listing portal patterns such as urgency cues or ad-shaped modules.",
-      "Don't place a centered glass or `backdrop-blur` panel behind hero text.",
-      "Don't add a shadow or card box to static content.",
       "Don't use `gray-400` for text a person needs to read. It is 2.6:1 on white.",
       "Don't use link colors on non-link text.",
-      "Don't use traffic-light colors for neutral attributes.",
       "Don't use emoji as functional icons.",
-      "Don't apply hover transforms to buttons.",
       "Don't reuse the same hero photo on an index and its detail pages."
     ]
   }

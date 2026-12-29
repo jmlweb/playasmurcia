@@ -53,18 +53,9 @@ Detail pages take a beach photo instead. `/municipios/$slug` uses the best-score
 
 ## Breadcrumbs
 
-Present on every page except the homepage. On pages with a `PageHero` or `BeachHero` the breadcrumb is rendered **inside the hero**, above the eyebrow (or above the beach name), via the `breadcrumb` prop (`tone="onPhoto"`: `text-sm text-white`, `mb-4`; links underlined with `decoration-white/50`, current item `font-semibold`; solid white, because `white/80` measured 2.6:1 to 3.7:1 over bright sand on desktop heroes). Beach detail keeps the breadcrumb inside its hero even without a photo, over the compact gradient. Only pages with no hero at all place it in the main content area (light background).
-
-**Styling**: `text-sm text-gray-500` with separator `<span className="mx-2" aria-hidden="true">/</span>`. Links use `hover:text-ocean-600 focus-visible:text-ocean-600 focus-visible:underline`. Current page uses `text-gray-600` with `aria-current="page"`.
-
-**Spacing** (pages with no hero): `pt-6` (24px) above the breadcrumb and `mb-8` below it, before main content. Inside a hero the breadcrumb follows the hero's own padding and the `mb-4` above.
-
-**Depth**: Mirror the site hierarchy. Examples:
-
-- `/municipios/cartagena` → Inicio / Municipios / Cartagena
-- `/playas/playa-x` → Inicio / {Municipality} / {Beach name}
-- `/colecciones/slug` → Inicio / Colecciones / {Collection title}
-- `/explorar` → Inicio / Explorar playas
+- Use the `Breadcrumb` component on every page except the homepage. Mirror the site hierarchy, for example Inicio / Municipios / Cartagena, or Inicio / {Municipality} / {Beach name}.
+- On pages with a hero, pass it through the `breadcrumb` prop so it renders inside the hero, also when the beach has no photo. It is solid white there, because `white/80` measured 2.6:1 to 3.7:1 over bright sand.
+- Only pages with no hero place it in the main content, with `pt-6` above and `mb-8` below.
 
 ## Buttons and links
 
@@ -73,11 +64,7 @@ Present on every page except the homepage. On pages with a `PageHero` or `BeachH
 
 ### Back navigation links
 
-Pages that are children of an index (e.g. `/colecciones/$slug` → `/colecciones`) include a bottom back-link:
-
-- Position: `mt-12 text-center` below the main content
-- Style: **bordered pill button** — `border-ocean-200 text-ocean-600 hover:bg-ocean-50 hover:text-ocean-700 inline-flex items-center gap-1.5 rounded-full border px-5 py-2.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:outline-none`. The pill button provides better affordance and visual consistency than a plain text link.
-- Copy: Use the pattern `← Volver a {section}` consistently (e.g. "← Volver a colecciones", "← Volver a municipios"). Do not mix with "Ver todos/as" or other verbs.
+Pages that are children of an index close with a centered bordered pill back to it. Copy the classes from `src/routes/colecciones/$slug.tsx`. The text is always `← Volver a {section}`, never "Ver todos/as" or another verb.
 
 ### Focus states
 

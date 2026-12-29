@@ -51,9 +51,9 @@ It does this for the whole regional coast in one comparable directory, including
 
 ## Evidence on Hand
 
-- `data/beaches.json`: 193 beaches, all with hand-edited Spanish `description` and `access` copy.
-- Photos: `public/pictures/`, mirrored to `img.playasmurcia.com`. 139 of 193 beaches have pictures; 54 have none (TSK-194).
-- Official data coverage is partial: 126 of 193 beaches have an `aemetId` and 106 of 193 have an official `waterQuality` class.
+- `data/beaches.json`: every beach of the coast, all with hand-edited Spanish `description` and `access` copy.
+- Photos: `public/pictures/`, mirrored to `img.playasmurcia.com`. Coverage is partial: many beaches still have no picture (TSK-194).
+- Official data coverage is partial: many beaches have no `aemetId` or no official `waterQuality` class.
 - No testimonials, user reviews, press, traffic figures or partner endorsements exist in the repository. Do not fabricate them.
 
 ## Product Principles
