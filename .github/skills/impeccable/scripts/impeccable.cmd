@@ -125,18 +125,26 @@ goto run
 
 set "version="
 if exist "%~dp0VERSION" set /p version=<"%~dp0VERSION"
-set "bin=%~dp0bin\windows-%arch%\impeccable.exe"
-if not exist "%bin%" goto no_sibling
+set "sibling_arch=%arch%"
+:try_sibling
+set "bin=%~dp0bin\windows-%sibling_arch%\impeccable.exe"
+set "probe_version="
+if not exist "%bin%" goto next_sibling
 if defined IMPECCABLE_LAUNCHER_PROBE goto sibling_ok
 if not defined version goto sibling_ok
 call :probe "%bin%"
 if "%probe_version%"=="%version%" goto sibling_ok
 if not defined probe_version set "probe_version=unknown"
 echo impeccable: skipping "%bin%": it reports engine %probe_version% but this skill pins %version%; delete it to stop this warning 1>&2
-goto no_sibling
+goto next_sibling
 :sibling_ok
 set "run=%bin%"
 goto run
+:next_sibling
+rem Windows on ARM runs x64 binaries, and offline bundles ship only that one.
+if not "%sibling_arch%"=="arm64" goto no_sibling
+set "sibling_arch=x64"
+goto try_sibling
 :no_sibling
 
 set "home_bin=%USERPROFILE%\.impeccable\bin\impeccable.exe"
@@ -361,8 +369,10 @@ exit /b 0
 rem Sets actual to the sha256 of %~1, empty when certutil fails. %~2 is the
 rem scratch file for its output. Check certutil's status before parsing: its
 rem error text on stdout is not a digest.
+rem certutil is called by its full path: MSYS2 puts NSS's unrelated certutil
+rem ahead of System32 on PATH, which hashes nothing (#2236).
 set "actual="
-certutil -hashfile "%~1" SHA256 >"%~2" 2>nul
+"%SystemRoot%\System32\certutil.exe" -hashfile "%~1" SHA256 >"%~2" 2>nul
 if errorlevel 1 goto sha256_done
 for /f "usebackq skip=1 delims=" %%h in ("%~2") do if not defined actual set "actual=%%h"
 if not defined actual goto sha256_done
