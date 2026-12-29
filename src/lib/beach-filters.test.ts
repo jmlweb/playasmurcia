@@ -9,6 +9,7 @@ import {
   countActiveFilters,
   countResultsWith,
   filterBeaches,
+  needsListControls,
   photoFirst,
   sortBeaches,
 } from './beach-filters'
@@ -470,5 +471,17 @@ describe('filterBeaches search text in English', () => {
       countResultsWith(named, {}, { q: 'Cortina cove' }, undefined, 'en'),
     ).toBe(1)
     expect(countResultsWith(named, {}, { q: 'Cortina cove' })).toBe(0)
+  })
+})
+
+describe('needsListControls', () => {
+  it('drops the controls for a list of six beaches or fewer', () => {
+    expect(needsListControls(6, {})).toBe(false)
+    expect(needsListControls(7, {})).toBe(true)
+  })
+
+  it('keeps them for a short list whose URL carries a filter or an order', () => {
+    expect(needsListControls(2, { accessDifficulty: ['easy'] })).toBe(true)
+    expect(needsListControls(2, { sort: 'name' })).toBe(true)
   })
 })

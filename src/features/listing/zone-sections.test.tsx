@@ -42,6 +42,24 @@ describe('ZoneSections', () => {
     expect(within(capeSection).getByText('1 playa')).toBeTruthy()
   })
 
+  it('gives a zone as many columns as it has beaches, so short zones share a row', () => {
+    renderSections([
+      ...beaches,
+      ...['1', '2', '3'].map((code) => ({
+        code,
+        name: `Cala ${code}`,
+        zone: 'calblanque',
+      })),
+    ])
+    const spanOf = (name: string) =>
+      screen.getByRole('region', { name }).className
+
+    expect(spanOf('Cabo de Palos')).not.toContain('col-span')
+    expect(spanOf('Isla Plana')).toContain('sm:col-span-2')
+    expect(spanOf('Isla Plana')).not.toContain('xl:col-span-3')
+    expect(spanOf('Calblanque')).toContain('xl:col-span-3')
+  })
+
   it('folds the beaches after the third of a long zone into a native disclosure', () => {
     renderSections(
       Array.from({ length: 7 }, (_, index) => ({

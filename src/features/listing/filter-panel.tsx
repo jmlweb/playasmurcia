@@ -37,12 +37,13 @@ import {
 import { cn } from '@/lib/cn'
 import { sortMunicipalitiesAlphabetically } from '@/lib/nav-builders'
 
-import { FilterRow, SegmentedFilter, toggleValue } from './filter-controls'
-
-// Segment order; labels and titles come from the message sets per locale
-const AccessValues = ['easy', 'moderate', 'hard'] as const
-
-const OccupancyValues = ['low', 'medium', 'high'] as const
+import {
+  AccessValues,
+  FilterRow,
+  OccupancyValues,
+  SegmentedFilter,
+  toggleValue,
+} from './filter-controls'
 
 // Lifeguard lives in "Para hoy"; the other needs keep their own group
 const OtherNeedKeys = NeedFilterKeys.filter((key) => key !== 'lifeguard')
@@ -936,7 +937,7 @@ export function FilterPanel(
 // so containing it strands the wheel with the panel's end still off screen
 function DesktopSidebar({ children }: { children: ReactNode }) {
   return (
-    <div className="sticky top-20 max-h-[calc(100svh-6rem)] [scrollbar-width:thin] overflow-y-auto rounded-2xl border border-gray-200/60 bg-white p-6">
+    <div className="sticky top-20 max-h-[calc(100svh-6rem)] [scrollbar-width:thin] overflow-y-auto rounded-2xl border border-gray-200/60 bg-white p-6 pb-0 after:pointer-events-none after:sticky after:bottom-0 after:-mx-6 after:block after:h-10 after:bg-linear-to-t after:from-white">
       {children}
     </div>
   )

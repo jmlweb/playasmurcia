@@ -13,6 +13,8 @@ type ResponsiveImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> & {
   variant?: 'full' | 'thumb'
   /** Overrides the `full` variant's `sizes`, for images that crop rather than scale */
   fullSizes?: string
+  /** Overrides the `thumb` variant's `sizes`, for thumbnails narrower than a card */
+  thumbSizes?: string
 }
 
 /**
@@ -26,6 +28,7 @@ export function ResponsiveImage({
   priority = 'low',
   variant = 'full',
   fullSizes = '(max-width: 1024px) 100vw, 1200px',
+  thumbSizes = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px',
   alt = '',
   className,
   width,
@@ -58,12 +61,12 @@ export function ResponsiveImage({
     return (
       <picture style={{ display: 'contents' }}>
         <source
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+          sizes={thumbSizes}
           srcSet={`${opt}-thumb.avif 400w, ${opt}-medium.avif 800w, ${opt}-full.avif 1200w`}
           type="image/avif"
         />
         <source
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+          sizes={thumbSizes}
           srcSet={`${opt}-thumb.webp 400w, ${opt}-medium.webp 800w, ${opt}-full.webp 1200w`}
           type="image/webp"
         />

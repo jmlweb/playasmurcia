@@ -90,6 +90,20 @@ describe('BeachCard conditions', () => {
     expect(screen.getByText(/Cartagena · a 12 km/)).toBeTruthy()
   })
 
+  it('drops the municipality where the page already names it', () => {
+    renderCard({ showMunicipality: false })
+
+    expect(screen.queryByText('Cartagena')).toBeNull()
+    expect(screen.getByText('Arena')).toBeTruthy()
+  })
+
+  it('writes the conditions once, for the phone row and the photo card alike', () => {
+    renderCard({ flag: 'ROJA', weather: { temp: 24, icon: 'sunny' } })
+
+    expect(screen.getAllByText('Bandera roja')).toHaveLength(1)
+    expect(screen.getAllByText('24°')).toHaveLength(1)
+  })
+
   it('overlays at most 2 tags on the photo and moves extras to the body', () => {
     const tags = ['A', 'B', 'C'].map((name, id) => ({ id, name }))
     const { container } = renderCard({

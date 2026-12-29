@@ -113,6 +113,18 @@ export type BeachSearchParams = {
     | 'cercania'
 }
 
+/** A list this short is read faster than it is filtered */
+const MAX_UNFILTERED_BEACHES = 6
+
+/** A shared URL can carry filters or an order: then the controls stay, to undo them. */
+export const needsListControls = (
+  beachCount: number,
+  filters: BeachSearchParams,
+): boolean =>
+  beachCount > MAX_UNFILTERED_BEACHES ||
+  countActiveFilters(filters) > 0 ||
+  filters.sort !== undefined
+
 export function countActiveFilters(filters: BeachSearchParams): number {
   return (
     (filters.municipality?.length ?? 0) +

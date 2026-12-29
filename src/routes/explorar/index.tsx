@@ -358,13 +358,10 @@ function ExplorerPage() {
         size="compact"
         tone="soft"
       >
-        <p className="mb-3 hidden text-sm font-semibold tracking-widest text-white uppercase sm:block">
-          Costa Cálida
-        </p>
         <h1 className="mb-4 text-4xl font-normal tracking-tight text-white max-sm:mb-5 sm:text-5xl">
           {common.allBeaches}
         </h1>
-        <p className="mb-8 hidden max-w-xl text-lg text-ocean-100 sm:block">
+        <p className="mb-8 hidden max-w-4xl text-lg text-pretty text-ocean-100 sm:block">
           {explorer.intro(beaches.length)}
         </p>
         <div className="max-w-2xl">
@@ -509,7 +506,7 @@ function ExplorerPage() {
               </ClientOnly>
             ) : allFiltered.length > 0 ? (
               <>
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 xl:gap-6">
                   {filteredBeaches.map((beach) => {
                     const slug = slugMap.get(beach.code) ?? beachToSlug(beach)
                     return (

@@ -18,18 +18,38 @@ export const ZONE_PREVIEW_COUNT = 3
 /** Folding fewer cards than this saves less than the control costs */
 const MIN_FOLDED_COUNT = 3
 
-const gridClass =
-  'grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6'
+/** One column on phones, two from `sm`, three from `xl` */
+const columnsClass =
+  'grid grid-cols-1 gap-x-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-x-6'
+
+const gridClass = `${columnsClass} gap-y-3 sm:gap-y-5 xl:gap-y-6`
+
+/**
+ * A zone takes as many columns as it has beaches, so zones of one or two sit
+ * side by side instead of leaving the rest of the row empty.
+ */
+const zoneLayout = (beachCount: number) => {
+  if (beachCount === 1) return { span: '', grid: 'grid' }
+  if (beachCount === 2) {
+    return {
+      span: 'sm:col-span-2',
+      grid: 'grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2 xl:gap-x-6',
+    }
+  }
+  return { span: 'sm:col-span-2 xl:col-span-3', grid: gridClass }
+}
 
 function BeachGrid<T extends { code: string }>({
   beaches,
+  className = gridClass,
   renderBeach,
 }: {
   beaches: T[]
+  className?: string
   renderBeach: (beach: T) => ReactNode
 }) {
   return (
-    <ul className={gridClass}>
+    <ul className={className}>
       {beaches.map((beach) => (
         // grid stretches the card to the row height, like a direct grid child
         <li key={beach.code} className="grid">
@@ -48,7 +68,7 @@ export function ZoneSections<T extends { code: string; zone?: string }>({
   const { zones } = useMessages(listingMessages)
 
   return (
-    <div className="space-y-12">
+    <div className={`${columnsClass} gap-y-10 sm:gap-y-12`}>
       {groupBeachesByZone(beaches).map(({ zone, beaches: zoneBeaches }) => {
         const headingId = zoneAnchorId(zone?.id)
         const zoneName = zone?.name ?? zones.otherBeaches
@@ -60,9 +80,14 @@ export function ZoneSections<T extends { code: string; zone?: string }>({
         const foldedBeaches = isFolded
           ? zoneBeaches.slice(ZONE_PREVIEW_COUNT)
           : []
+        const layout = zoneLayout(zoneBeaches.length)
         return (
-          <section key={headingId} aria-labelledby={headingId}>
-            <div className="mb-5 flex items-baseline gap-3">
+          <section
+            key={headingId}
+            aria-labelledby={headingId}
+            className={`min-w-0 ${layout.span}`}
+          >
+            <div className="mb-4 flex items-baseline gap-3 sm:mb-5">
               <h2
                 // Below lg the zone jump bar also sticks under the navbar
                 className="text-2xl font-normal tracking-tight text-gray-900 max-lg:scroll-mt-14"
@@ -74,11 +99,15 @@ export function ZoneSections<T extends { code: string; zone?: string }>({
                 {beachCount(zoneBeaches.length)}
               </span>
             </div>
-            <BeachGrid beaches={previewBeaches} renderBeach={renderBeach} />
+            <BeachGrid
+              beaches={previewBeaches}
+              className={layout.grid}
+              renderBeach={renderBeach}
+            />
             {foldedBeaches.length > 0 && (
               // Native disclosure: the folded beaches open without JavaScript
               // and stay in the HTML for crawlers and find-in-page
-              <details className="group/zone mt-5 xl:mt-6">
+              <details className="group/zone mt-4 sm:mt-5 xl:mt-6">
                 <summary className="inline-flex min-h-11 list-none items-center gap-1.5 rounded-full border border-ocean-200 px-5 text-sm font-medium text-ocean-600 transition-colors hover:cursor-pointer hover:bg-ocean-50 hover:text-ocean-700 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:ring-offset-sand-50 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
                   <span className="group-open/zone:hidden">
                     {zones.showMore(foldedBeaches.length, zoneName)}
@@ -88,7 +117,7 @@ export function ZoneSections<T extends { code: string; zone?: string }>({
                   </span>
                   <ChevronDownIcon className="h-4 w-4 shrink-0 group-open/zone:rotate-180 motion-safe:transition-transform" />
                 </summary>
-                <div className="mt-5 xl:mt-6">
+                <div className="mt-4 sm:mt-5 xl:mt-6">
                   <BeachGrid
                     beaches={foldedBeaches}
                     renderBeach={renderBeach}

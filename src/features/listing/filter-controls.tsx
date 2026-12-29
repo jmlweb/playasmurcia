@@ -5,6 +5,11 @@ import { useMessages } from '@/i18n/locale-context'
 import { commonMessages } from '@/i18n/messages/common'
 import { cn } from '@/lib/cn'
 
+/** Segment order, shared by the explorer panel and the municipality bar */
+export const AccessValues = ['easy', 'moderate', 'hard'] as const
+
+export const OccupancyValues = ['low', 'medium', 'high'] as const
+
 const segmentStateClass = {
   pressed: 'bg-ocean-600 font-medium text-white',
   idle: 'text-gray-700 hover:bg-ocean-50 hover:text-ocean-700',

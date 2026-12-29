@@ -47,6 +47,7 @@ export function MunicipalityRow({
             baseName={baseName}
             className="h-full w-full object-cover"
             ext={ext}
+            thumbSizes="56px"
             variant="thumb"
           />
         )}

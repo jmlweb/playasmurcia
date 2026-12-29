@@ -10,7 +10,7 @@ describe('ChipFilterBar', () => {
     const onChange = vi.fn()
     render(<ChipFilterBar filters={{}} onChange={onChange} />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Acceso fácil' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Fácil' }))
 
     expect(onChange).toHaveBeenCalledWith({ accessDifficulty: ['easy'] })
   })
@@ -58,13 +58,13 @@ describe('ChipFilterBar in English', () => {
       </LocaleProvider>,
     )
 
-    expect(screen.getByRole('group', { name: 'Occupancy' })).toBeTruthy()
+    expect(screen.getByRole('group', { name: 'Summer occupancy' })).toBeTruthy()
     expect(
       screen
         .getByRole('button', { name: 'Dogs allowed' })
         .getAttribute('aria-pressed'),
     ).toBe('true')
-    fireEvent.click(screen.getByRole('button', { name: 'Easy access' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Easy' }))
     expect(onChange).toHaveBeenCalledWith({
       dogFriendly: true,
       accessDifficulty: ['easy'],

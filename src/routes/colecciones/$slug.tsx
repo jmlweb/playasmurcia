@@ -187,7 +187,7 @@ function CollectionPage() {
         <h1 className="mb-4 text-3xl font-normal tracking-tight text-white sm:text-4xl">
           {collection.title}
         </h1>
-        <p className="max-w-xl text-lg text-ocean-100">
+        <p className="max-w-4xl text-lg text-pretty text-ocean-100">
           {collection.description}
         </p>
       </PageHero>
@@ -211,7 +211,7 @@ function CollectionPage() {
           />
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 xl:gap-6">
               {visibleItems.map(({ beach, municipality, slug }) => (
                 <BeachCard
                   key={beach.code}

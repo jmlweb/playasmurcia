@@ -33,8 +33,6 @@ type ListingMessages = {
     skipToResults: string
   }
   chipBar: {
-    access: string
-    occupancy: string
     needs: string
     clear: (activeCount: number) => string
   }
@@ -128,8 +126,6 @@ export const listingMessages: Messages<ListingMessages> = {
       skipToResults: 'Saltar a los resultados',
     },
     chipBar: {
-      access: 'Acceso',
-      occupancy: 'Ocupación',
       needs: 'Necesidades',
       clear: (activeCount) => `Limpiar filtros (${activeCount})`,
     },
@@ -170,7 +166,7 @@ export const listingMessages: Messages<ListingMessages> = {
       heroAlt: 'Costa de Murcia',
       home: 'Inicio',
       intro: (beachCount) =>
-        `Filtra entre ${beachCount} playas y calas del litoral murciano`,
+        `Filtra entre ${beachCount} playas y calas del litoral murciano.`,
       view: 'Vista',
       list: 'Lista',
       map: 'Mapa',
@@ -226,8 +222,6 @@ export const listingMessages: Messages<ListingMessages> = {
       skipToResults: 'Skip to results',
     },
     chipBar: {
-      access: 'Access',
-      occupancy: 'Occupancy',
       needs: 'Needs',
       clear: (activeCount) => `Clear filters (${activeCount})`,
     },
@@ -269,7 +263,7 @@ export const listingMessages: Messages<ListingMessages> = {
       heroAlt: 'Murcia coast',
       home: 'Home',
       intro: (beachCount) =>
-        `Filter ${beachCount} beaches and coves on the Murcia coast`,
+        `Filter ${beachCount} beaches and coves on the Murcia coast.`,
       view: 'View',
       list: 'List',
       map: 'Map',

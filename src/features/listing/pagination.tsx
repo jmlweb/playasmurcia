@@ -48,7 +48,7 @@ const FocusRing =
   'focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:outline-none'
 
 const StepClass = cn(
-  'flex h-10 min-w-10 items-center justify-center rounded-lg px-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 disabled:pointer-events-none disabled:opacity-40 sm:px-3 pointer-coarse:h-11',
+  'flex h-10 min-w-10 items-center justify-center rounded-full px-2 text-sm font-medium text-gray-600 transition-colors hover:bg-ocean-50 hover:text-ocean-700 disabled:pointer-events-none disabled:opacity-40 sm:px-3 pointer-coarse:h-11',
   FocusRing,
 )
 
@@ -161,18 +161,26 @@ export function Pagination({
                 aria-current={page === currentPage ? 'page' : undefined}
                 aria-label={pagination.page(page)}
                 className={cn(
-                  'flex h-10 w-9 items-center justify-center rounded-lg text-sm font-medium transition-colors sm:w-10 pointer-coarse:h-11',
+                  'group flex h-10 w-9 items-center justify-center rounded-full sm:w-10 pointer-coarse:h-11',
                   FocusRing,
-                  page === currentPage
-                    ? 'bg-ocean-600 text-white'
-                    : 'text-gray-700 hover:bg-gray-100',
                 )}
                 href={getPageHref?.(page)}
                 onSelect={() => {
                   onPageChange(page)
                 }}
               >
-                {page}
+                {/* The circle is drawn inside the control: at 44px wide, seven
+                    pages and both arrows do not fit a 375px screen */}
+                <span
+                  className={cn(
+                    'flex size-9 items-center justify-center rounded-full text-sm font-medium transition-colors sm:size-10',
+                    page === currentPage
+                      ? 'bg-ocean-600 text-white'
+                      : 'text-gray-700 group-hover:bg-ocean-50 group-hover:text-ocean-700',
+                  )}
+                >
+                  {page}
+                </span>
               </PageControl>
             </li>
           ),

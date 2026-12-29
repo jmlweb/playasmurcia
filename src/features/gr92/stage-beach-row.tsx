@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 
+import { NoPhoto } from '@/components/ui/no-photo'
 import { ResponsiveImage } from '@/components/ui/responsive-image'
 import { useMessages } from '@/i18n/locale-context'
 import { gr92Messages } from '@/i18n/messages/gr92'
@@ -31,15 +32,18 @@ export function StageBeachRow({
       params={{ slug }}
       to="/playas/$slug"
     >
-      <div className="size-14 overflow-hidden rounded-xl bg-linear-to-br from-ocean-700 to-ocean-900">
-        {picture && (
+      <div className="size-14 overflow-hidden rounded-xl bg-ocean-900">
+        {picture ? (
           <ResponsiveImage
             alt=""
             baseName={baseName}
             className="h-full w-full object-cover"
             ext={ext}
+            thumbSizes="56px"
             variant="thumb"
           />
+        ) : (
+          <NoPhoto iconClassName="h-6 w-6" />
         )}
       </div>
       <div className="min-w-0">

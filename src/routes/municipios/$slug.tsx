@@ -6,7 +6,7 @@ import {
   useNavigate,
 } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { Fragment, useMemo } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 
 import type { BeachSearchParams } from '@/lib/beach-filters'
 
@@ -30,7 +30,12 @@ import { type Locale, toLocale } from '@/i18n/locale'
 import { useLocale, useMessages } from '@/i18n/locale-context'
 import { commonMessages } from '@/i18n/messages/common'
 import { municipalityMessages } from '@/i18n/messages/municipalities'
-import { filterBeaches, photoFirst, sortBeaches } from '@/lib/beach-filters'
+import {
+  filterBeaches,
+  needsListControls,
+  photoFirst,
+  sortBeaches,
+} from '@/lib/beach-filters'
 import { pageLinks, pageUrlMeta } from '@/lib/canonical'
 import { isFlagSeason } from '@/lib/coast-today'
 import { validateMunicipalitySearch } from '@/lib/explorer-search'
@@ -164,6 +169,8 @@ export const Route = createFileRoute('/municipios/$slug')({
   component: MunicipalityPage,
 })
 
+const PAGE_SIZE = 15
+
 function MunicipalityPage() {
   const {
     municipality,
@@ -180,10 +187,16 @@ function MunicipalityPage() {
   const locale = useLocale()
   const weatherData = useCardWeather(beaches)
   const flagData = useCardFlags(beaches)
-  const PAGE_SIZE = 15
   const filters = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
   const sort = filters.sort ?? 'recomendados'
+  // Kept from the first render: clearing the last filter must not remove the
+  // button that has the focus
+  const [openedWithControls] = useState(() =>
+    needsListControls(beaches.length, filters),
+  )
+  const hasListControls =
+    openedWithControls || needsListControls(beaches.length, filters)
   const sortedBeaches = useMemo(() => {
     const sorted = sortBeaches(filterBeaches(beaches, filters), sort)
     return sort === 'recomendados' ? photoFirst(sorted) : sorted
@@ -231,6 +244,7 @@ function MunicipalityPage() {
       beach={beach}
       flag={flagData[beach.code]}
       municipality={municipality}
+      showMunicipality={false}
       slug={beachToSlug(beach)}
       tags={tags}
       weather={weatherData[beach.code]}
@@ -288,7 +302,7 @@ function MunicipalityPage() {
           </span>
           {blueFlagCount > 0 && (
             <span>
-              <strong className="font-semibold text-ocean-300">
+              <strong className="font-semibold text-white">
                 {blueFlagCount}
               </strong>{' '}
               {blueFlagUnit(blueFlagCount)}
@@ -308,16 +322,23 @@ function MunicipalityPage() {
                 today={zoneToday}
               />
             )}
-            <ChipFilterBar filters={filters} onChange={handleFiltersChange} />
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-              <ResultsSummary
-                live
-                currentPage={currentPage}
-                totalItems={sortedBeaches.length}
-                totalPages={totalPages}
-              />
-              <SortSelect value={sort} onChange={handleSortChange} />
-            </div>
+            {hasListControls && (
+              <>
+                <ChipFilterBar
+                  filters={filters}
+                  onChange={handleFiltersChange}
+                />
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                  <ResultsSummary
+                    live
+                    currentPage={currentPage}
+                    totalItems={sortedBeaches.length}
+                    totalPages={totalPages}
+                  />
+                  <SortSelect value={sort} onChange={handleSortChange} />
+                </div>
+              </>
+            )}
             {sortedBeaches.length === 0 && (
               <EmptyState
                 description={detail.noResultsDescription}
@@ -335,7 +356,7 @@ function MunicipalityPage() {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 xl:gap-6">
                   {visibleBeaches.map((beach) => (
                     <Fragment key={beach.code}>
                       {renderBeachCard(beach)}

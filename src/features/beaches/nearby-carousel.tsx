@@ -4,6 +4,7 @@ import type { Locale } from '@/i18n/locale'
 import type { Beach, Municipality } from '@/types/beach'
 
 import { lightFocusRing } from '@/components/layout/focus-ring'
+import { NoPhoto } from '@/components/ui/no-photo'
 import { ResponsiveImage } from '@/components/ui/responsive-image'
 import { useLocale, useMessages } from '@/i18n/locale-context'
 import { beachMessages } from '@/i18n/messages/beach'
@@ -196,28 +197,7 @@ export function NearbyCarousel({ currentBeach, items }: NearbyCarouselProps) {
                     variant="thumb"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-ocean-700 to-ocean-900">
-                    <svg
-                      aria-hidden="true"
-                      className="h-8 w-8 text-ocean-200"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        d="M3 15c2.483 0 4.345-3 4.345-3s1.862 3 4.345 3c2.483 0 4.345-3 4.345-3s1.862 3 4.345 3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.5}
-                      />
-                      <path
-                        d="M3 19c2.483 0 4.345-3 4.345-3s1.862 3 4.345 3c2.483 0 4.345-3 4.345-3s1.862 3 4.345 3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.5}
-                      />
-                    </svg>
-                  </div>
+                  <NoPhoto iconClassName="h-8 w-8" />
                 )}
                 {beachWeather && (
                   <WeatherPill
