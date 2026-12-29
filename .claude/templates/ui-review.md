@@ -86,9 +86,9 @@ After all pages are reviewed:
 
 ## Phase 4: Update Guidelines
 
-1. **Review all directives** for patterns that reveal gaps or outdated rules in `docs/ui-guidelines.md`
+1. **Review all directives** for patterns that reveal gaps or outdated rules in `DESIGN.md` (visual rules) and `docs/ui-guidelines.md` (implementation)
 2. **Propose updates** to the user — show what you want to add/change and why
-3. **After user approval**, update `docs/ui-guidelines.md`
+3. **After user approval**, update the file that owns each rule, and the other one if it repeats it
 
 ## Phase 5: Cleanup
 

@@ -58,6 +58,16 @@ typography:
     fontSize: '0.8125rem'
     fontWeight: 400
     lineHeight: 1.54
+  chart-label:
+    fontFamily: 'Inter, SF Pro Display, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif'
+    fontSize: '0.6875rem'
+    fontWeight: 500
+    lineHeight: 1.45
+  chart-axis:
+    fontFamily: 'Inter, SF Pro Display, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif'
+    fontSize: '0.625rem'
+    fontWeight: 400
+    lineHeight: 1.6
   label:
     fontFamily: 'Inter, SF Pro Display, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif'
     fontSize: '0.75rem'
@@ -88,14 +98,6 @@ components:
     padding: '10px 20px'
   button-primary-hover:
     backgroundColor: '{colors.deep-channel}'
-  button-hero:
-    backgroundColor: '{colors.channel-teal}'
-    textColor: '{colors.chart-white}'
-    typography: '{typography.body}'
-    rounded: '{rounded.full}'
-    padding: '14px 32px'
-  button-hero-hover:
-    backgroundColor: '{colors.duotone-teal}'
   chip:
     backgroundColor: '{colors.chart-white}'
     textColor: '{colors.storm-ink}'
@@ -154,8 +156,8 @@ A cool teal scale taken from deep water, a warm sand neutral, and one small cora
 ### Primary
 
 - **Harbour Teal** (`ocean-600`): Links, selected filters, standard buttons and the overline text.
-- **Channel Teal** (`ocean-500`): The large call to action in heroes and the filled steps of neutral meters.
-- **Duotone Teal** (`ocean-400`): The multiply layer in duotone heroes and the hover of the hero button.
+- **Channel Teal** (`ocean-500`): Focus rings, count badges and the filled steps of neutral meters. Never a button fill.
+- **Duotone Teal** (`ocean-400`): The multiply layer in duotone heroes.
 - **Deep Channel** (`ocean-700`): Hover state of Harbour Teal surfaces and the top of the no-photo gradient.
 - **Night Water** (`ocean-900`): Footer, hero base color and the bottom of the no-photo gradient.
 - **Abyss** (`ocean-950`): Hero scrims over photographs.
@@ -166,7 +168,7 @@ A cool teal scale taken from deep water, a warm sand neutral, and one small cora
 ### Secondary
 
 - **Buoy Coral** (`coral-400`): The short overline bar before section labels. Nothing larger.
-- **Lantern Coral** (`coral-300`): Tracked eyebrows on solid dark surfaces only. It does not clear 4.5:1 over photographs: measured at 375px it dropped to 2.2:1 on the duotone hero and 1.6:1 on a true-color photo. Eyebrows over photographs are white over a scrim that reaches them.
+- **Lantern Coral** (`coral-300`): The tracked group labels of the footer only. It does not clear 4.5:1 over photographs: measured at 375px it dropped to 2.2:1 on the duotone hero and 1.6:1 on a true-color photo. Hero eyebrows are always white, over a scrim that reaches them.
 
 ### Neutral
 
@@ -207,6 +209,7 @@ A cool teal scale taken from deep water, a warm sand neutral, and one small cora
 - **Body** (400, 1rem to 1.125rem, line-height 1.5): Descriptions and practical notes.
 - **Caption** (400 to 500, 0.875rem): Metadata, filters and buttons.
 - **Meta** (400, 0.8125rem): Secondary facts and source lines, in Slate Ink or darker.
+- **Chart label** (400 to 500, 0.6875rem) and **Chart axis** (400, 0.625rem): Axis, scale, month and bar-value labels inside charts, plus the sea names of the Coast Chart on phones. Nothing else goes below 0.75rem.
 - **Label** (600, 0.75rem to 0.875rem, 0.05em to 0.2em tracking, uppercase): Eyebrows and field labels.
 
 ### Named Rules
@@ -236,7 +239,7 @@ Depth means interactivity. The page is flat tonal layering of sand, white and te
 ### Shadow Vocabulary
 
 - **Resting card** (`box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)`): Clickable cards, with a 1px `gray-200` ring at 60% alpha.
-- **Raised card** (`box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)`): Card hover, hero buttons and the hero search bar.
+- **Raised card** (`box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)`): Card hover and the hero search bar.
 - **Floating panel** (`box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25)`): The navigation popover.
 
 ### Named Rules
@@ -256,10 +259,9 @@ The whole set is smooth as beach pebbles: rounded, tactile and quiet, changing c
 ### Buttons
 
 - **Shape:** Full pill.
-- **Primary:** Harbour Teal with white text at 14px semibold, used on light pages.
-- **Hero:** Channel Teal with white text at 16px semibold and a raised shadow, used on dark heroes.
-- **Hover / Focus:** Color shift in 150ms with no transform. Focus uses a 2px ring in `ocean-500` with 2px offset. Hero variants use a matching ring offset against dark.
-- **Secondary:** Transparent on dark heroes with a `white/30` border. On light pages, a bordered pill with `ocean-200` border and Harbour Teal text that fills with Shallow Water on hover, used for back links.
+- **Primary:** Harbour Teal with white text at 14px semibold, used on every page. There is one filled button style: no larger or lighter variant, and no shadow.
+- **Hover / Focus:** Color shift in 150ms with no transform. Focus uses a 2px ring in `ocean-500` with 2px offset.
+- **Secondary:** A bordered pill with `ocean-200` border and Harbour Teal text that fills with Shallow Water on hover, used for back links.
 
 ### Chips
 

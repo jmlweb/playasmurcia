@@ -1,11 +1,11 @@
 # UI Design Guidelines
 
-How to build the interface with this project's classes and components. The visual rules and tokens that impeccable reads are in [`DESIGN.md`](../DESIGN.md), and the product context is in [`PRODUCT.md`](../PRODUCT.md). A change to a visual rule updates both this file and `DESIGN.md`.
+How to build the interface with this project's classes and components. [`DESIGN.md`](../DESIGN.md) owns the visual rules and tokens, and [`PRODUCT.md`](../PRODUCT.md) owns the product context. If this file contradicts `DESIGN.md` on a visual rule, `DESIGN.md` wins: fix this file.
 
 ## General Principles
 
 - Clean, minimalist design prioritizing images and data over decoration
-- Fresh, Mediterranean visual style inspired by Spanish coastal tourism websites
+- Calm, sunlit coastal reference in the voice of a printed pilot book, never a tourism brochure (see `DESIGN.md`, _Overview_)
 - Content-first approach: beach information and imagery are the primary focus
 - Clear visual hierarchy through alternating section backgrounds and consistent spacing
 
@@ -15,8 +15,8 @@ Custom coastal palette defined in `src/styles.css` via `@theme` (Tailwind v4 CSS
 
 | Token       | Hex                          | Usage                                |
 | ----------- | ---------------------------- | ------------------------------------ |
-| `ocean-500` | `#1a7d9e`                    | Primary CTAs, buttons                |
-| `ocean-600` | `#14637e`                    | Links, interactive elements, accents |
+| `ocean-500` | `#1a7d9e`                    | Focus rings, badges, meter steps     |
+| `ocean-600` | `#14637e`                    | Buttons, links, interactive accents  |
 | `ocean-700` | `#104f65`                    | Hover states                         |
 | `ocean-800` | `#0c3c4d`                    | Hero gradients, section backgrounds  |
 | `ocean-900` | `#082935`                    | Dark backgrounds, footer             |
@@ -115,9 +115,8 @@ Each major section follows a pattern:
 
 ### Buttons
 
-- Primary: solid ocean (`bg-ocean-500 text-white` or `bg-ocean-600 text-white`) with rounded-full shape
-- Outlined/secondary: transparent with `border border-white/20` or text-only link style
-- Consistent padding (`px-8 py-3.5`) and pill shape (`rounded-full`)
+- Primary: `rounded-full bg-ocean-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-ocean-700`, with no shadow. It is the only filled button
+- Secondary: the bordered pill in [Back Navigation Links](#back-navigation-links), or a text-only link
 
 ### Tags and Badges
 
@@ -164,7 +163,7 @@ Each major section follows a pattern:
 - "Hoy en la costa" (`CoastTodayStrip`) is the chart's key, not a section of its own: a two-column block above the chart (one column on phones) inside the same hairlines. Pointing at or focusing a sea row recedes the other sea's dots. It carries `id="hoy"` for the navbar's "Hoy" link.
 - When 112 has published flags today, each dot takes its beach's flag colour (the same hues as the flag counts in the key, which is the legend) and beaches without a flag go `gray-400`; receding then lowers stroke opacity instead of changing hue. Colour is never the only carrier: the counts are text, and a dot's hover label names its flag. Yellow on `sand-50` is below 3:1, accepted because the dots are a pointer-only extra.
 - Town names are the links. Pointing at or focusing a town, or its card below, keeps that town's dots in `ocean-600` and recedes the rest to `ocean-200`. Dots are a pointer-only extra (name on hover, beach page on click) and stay out of the accessibility tree.
-- Dots are zero-length round strokes with `vector-effect: non-scaling-stroke`, so they keep their pixel size (4px on phones, 7px from `sm`) at any chart width. Labels are HTML over the SVG, never below 12px (sea names 10px on phones), placed by eye per town in `LabelPlacements`.
+- Dots are zero-length round strokes with `vector-effect: non-scaling-stroke`, so they keep their pixel size (4px on phones, 7px from `sm`) at any chart width. Labels are HTML over the SVG. Town names and counts are never below 12px; degree and scale labels are 10px, and so are sea names on phones. They are placed by eye per town in `LabelPlacements`.
 - On reveal the dots fade in west to east, 4 ms apart. Reduced motion shows them at once.
 
 ## Hero Sections
@@ -218,7 +217,7 @@ Inner pages follow two sub-tiers for `h1` size:
 **Structure** (inner pages):
 
 1. Gradient background: `bg-linear-to-br from-ocean-900 via-ocean-800 to-ocean-700`
-2. Optional uppercase label: `text-sm font-medium uppercase tracking-widest text-ocean-300`
+2. Optional uppercase label: `text-sm font-semibold uppercase tracking-widest text-white`
 3. Page title: sized per sub-tier above
 4. Optional subtitle: `text-lg text-ocean-200`
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T12:03:19Z",
+  "generatedAt": "2026-12-29T14:59:58Z",
   "title": "Design System: Playas de Murcia",
   "extensions": {
     "colorMeta": {
@@ -356,6 +356,14 @@
       "meta": {
         "displayName": "Meta",
         "purpose": "Secondary facts and source lines at 13px."
+      },
+      "chart-label": {
+        "displayName": "Chart label",
+        "purpose": "Month and bar-value labels inside charts."
+      },
+      "chart-axis": {
+        "displayName": "Chart axis",
+        "purpose": "Degree and scale labels, and sea names on phones."
       }
     },
     "shadows": [
@@ -367,7 +375,7 @@
       {
         "name": "raised-card",
         "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
-        "purpose": "Card hover, hero buttons and the hero search bar."
+        "purpose": "Card hover and the hero search bar."
       },
       {
         "name": "floating-panel",
@@ -438,14 +446,6 @@
       "description": "Standard action on light pages, such as Cómo llegar.",
       "html": "<button class=\"ds-btn-primary\">Cómo llegar <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button>",
       "css": ".ds-btn-primary { font-family: Inter, 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border: 0; border-radius: 9999px; background: var(--color-ocean-600, #14637e); color: #fff; font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; transition: background-color 150ms ease; } .ds-btn-primary:hover { background: var(--color-ocean-700, #104f65); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-ocean-500, #1a7d9e); }"
-    },
-    {
-      "name": "Hero Button",
-      "kind": "button",
-      "refersTo": "button-hero",
-      "description": "The large call to action on dark heroes.",
-      "html": "<div class=\"ds-hero-stage\"><button class=\"ds-btn-hero\">Explorar todas las playas <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button></div>",
-      "css": ".ds-hero-stage { padding: 24px; background: #082935; border-radius: 16px; } .ds-btn-hero { font-family: Inter, 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: inline-flex; align-items: center; gap: 8px; padding: 14px 32px; border: 0; border-radius: 9999px; background: var(--color-ocean-500, #1a7d9e); color: #fff; font-size: 16px; line-height: 24px; font-weight: 600; cursor: pointer; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); transition: background-color 150ms ease, box-shadow 150ms ease; } .ds-btn-hero:hover { background: var(--color-ocean-400, #2e9aba); box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1); } .ds-btn-hero:focus-visible { outline: none; box-shadow: 0 0 0 2px #082935, 0 0 0 4px var(--color-ocean-400, #2e9aba); }"
     },
     {
       "name": "Back Link Button",

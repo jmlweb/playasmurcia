@@ -24,8 +24,8 @@ Project documentation is in `docs/`:
 - [Data Schema](./docs/data-schema.md) — Data files and validation rules
 - [Business Rules](./docs/business-rules.md) — Data processing logic
 - [Development](./docs/development.md) — Commands and workflow
-- [UI Guidelines](./docs/ui-guidelines.md) — Visual design, colors, typography, accessibility
-- [PRODUCT.md](./PRODUCT.md) and [DESIGN.md](./DESIGN.md) — Product and design-system context that the `/impeccable` skill and its design hook read. When a UI change alters a visual rule, update `DESIGN.md` and `docs/ui-guidelines.md` together, then refresh `.impeccable/design.json` with `/impeccable document`
+- [UI Guidelines](./docs/ui-guidelines.md) — How to implement the design: classes, components, accessibility
+- [PRODUCT.md](./PRODUCT.md) and [DESIGN.md](./DESIGN.md) — Product and design-system context that the `/impeccable` skill and its design hook read. `DESIGN.md` owns the visual rules and wins over the UI guidelines when they disagree. When a UI change alters a visual rule, update `DESIGN.md` and `docs/ui-guidelines.md` together, then refresh `.impeccable/design.json` with `/impeccable document`
 - **Reports & UI reviews** — See [Reports, UI reviews, and audits (mandatory for agents)](#reports-ui-reviews-and-audits-mandatory-for-agents) in this file (`.backlog/reports/`).
 
 ## Project state
@@ -55,7 +55,7 @@ Tasks, ideas, reports and learnings live in `.backlog/`, managed by the **flowst
 1. **`/ui-review`**: Run the workflow in [`.claude/templates/ui-review.md`](./.claude/templates/ui-review.md) under the role in [`.claude/agents/ui-designer.md`](./.claude/agents/ui-designer.md). **Visual audit evidence** must use **Playwright** via `pnpm tsx scripts/screenshot.ts` (desktop + `--mobile`, both `--full-page --scroll` per page) — see the template’s _Screenshots: Playwright only_ section. File directives with `/flowstate:report` (they land in `.backlog/reports/pending/`); after creating backlog tasks, triage them (`flowstate report-move RPT-NNN --status triaged --task-id TSK-NNN`) and link each new task to the final path in `.backlog/reports/complete/`.
 2. **Other reports** (QA findings, audits): use `/flowstate:report`; when tasks reference the report, triage it and put the repo-relative path in the task body.
 3. **Moves/renames**: Search the repo for the old path and update the tasks and docs that linked to it.
-4. **Guidelines**: UI work still defers to [`docs/ui-guidelines.md`](./docs/ui-guidelines.md); propose updates per the UI review template Phase 4 when appropriate.
+4. **Guidelines**: UI work defers to [`DESIGN.md`](./DESIGN.md) for visual rules and to [`docs/ui-guidelines.md`](./docs/ui-guidelines.md) for implementation; propose updates per the UI review template Phase 4 when appropriate.
 
 ### Slash-style commands
 
