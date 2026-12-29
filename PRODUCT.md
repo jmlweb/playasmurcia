@@ -38,9 +38,9 @@ It does this for the whole regional coast in one comparable directory, including
 - Weather comes from AEMET where a beach has an `aemetId`, with Open-Meteo for coordinates elsewhere.
 - Agents can use WebMCP tools (Chrome origin trial, token expires 2027-03-30) and request any page as markdown with `Accept: text/markdown`.
 - Crawl policy: `ai-train=no`, `search=yes`, `ai-input=yes`. Agents may use the content to answer; training on it is declined.
-- The site is Spanish only. EN/FR/DE `translations` exist in the data but are older machine output and are not shown.
+- The site is published in Spanish (default, unprefixed URLs) and English (under `/en`). English copy lives in `data/translations/en/` and `src/i18n/messages/`. The EN/FR/DE `translations` field inside `beaches.json` is older machine output and is not shown.
 - Runtime is Cloudflare Workers (workerd), so no Node built-ins and no `file:` database URLs.
-- Terminology: playa, municipio, zona, colección, Mar Menor, Costa Cálida. Keep public URLs and UI copy in Spanish with correct diacritics.
+- Terminology: playa, municipio, zona, colección, Mar Menor, Costa Cálida. Spanish is the source language: write it with correct diacritics and add every new interface text in both languages.
 - The Mares and Comparar sections were removed on purpose. Do not recreate them.
 
 ## Brand Commitments
@@ -52,8 +52,8 @@ It does this for the whole regional coast in one comparable directory, including
 ## Evidence on Hand
 
 - `data/beaches.json`: 193 beaches, all with hand-edited Spanish `description` and `access` copy.
-- Photos: `public/pictures/`, mirrored to `img.playasmurcia.com`. 140 of 193 beaches have pictures; 53 have none (TSK-142). The provenance of the El Rincón hero is unverified (TSK-162).
-- Official data coverage is partial: 64 of 193 beaches have an `aemetId` and 106 of 193 have an official `waterQuality` class.
+- Photos: `public/pictures/`, mirrored to `img.playasmurcia.com`. 139 of 193 beaches have pictures; 54 have none (TSK-194).
+- Official data coverage is partial: 126 of 193 beaches have an `aemetId` and 106 of 193 have an official `waterQuality` class.
 - No testimonials, user reviews, press, traffic figures or partner endorsements exist in the repository. Do not fabricate them.
 
 ## Product Principles
@@ -66,7 +66,7 @@ It does this for the whole regional coast in one comparable directory, including
 
 ## Accessibility & Inclusion
 
-- Text meets a 4.5:1 contrast floor, including text over photos and secondary captions (`docs/ui-guidelines.md`).
+- Text meets a 4.5:1 contrast floor, including text over photos and secondary captions (`DESIGN.md`, `docs/ui-guidelines.md`).
 - All animation respects `prefers-reduced-motion`.
 - Pages must work well on phones, since that is a common decision scene.
 - `aria-*` labels and all other Spanish copy keep correct orthography and diacritics.

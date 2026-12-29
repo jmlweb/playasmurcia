@@ -39,7 +39,7 @@ Present the page list to the user and ask for confirmation before proceeding.
 For each page in the list, sequentially:
 
 1. **Read the source** — route file + every component it imports
-2. **Read `docs/ui-guidelines.md`** (first iteration only, then reference as needed)
+2. **Read `docs/ui-guidelines.md`, `DESIGN.md` and `PRODUCT.md`** (first iteration only, then reference as needed). Report any contradiction between them as a cross-cutting finding
 3. **Read `src/styles.css`** for theme tokens (first iteration only)
 4. **Fetch the rendered page** from localhost:3000 to see the actual HTML output
 5. **Take Playwright screenshots** via `scripts/screenshot.ts` (see _Screenshots: Playwright only_ above). Required commands per page:
@@ -49,8 +49,14 @@ For each page in the list, sequentially:
    ```
    `--scroll` walks the page before the capture. Without it, lazy images and scroll-reveal sections below the fold come out blank.
    Read the PNG outputs to visually inspect the page before drafting the directive.
-6. **Produce a Design Directive** following the format in the agent definition (Critical / Important / Refinement / What Works Well)
-7. **File the directive** with `flowstate report-create --type finding --body -` (title: page name); it lands in `.backlog/reports/pending/`
+6. **Run the design detector** on the rendered page, at both widths, one scan at a time:
+   ```bash
+   .github/skills/impeccable/scripts/impeccable detect --json --viewport 1280x800 'http://localhost:3000/path'
+   .github/skills/impeccable/scripts/impeccable detect --json --viewport 375x812 'http://localhost:3000/path'
+   ```
+   Treat its output as leads, not verdicts: confirm each one in the screenshots, and drop those that `DESIGN.md` sanctions (sand background, teal gradients, tracked eyebrows). It supplements the Playwright evidence and does not replace it.
+7. **Produce a Design Directive** following the format in the agent definition (Critical / Important / Refinement / What Works Well)
+8. **File the directive** with `flowstate report-create --type finding --body -` (title: page name); it lands in `.backlog/reports/pending/`
 
 ### Rules During Audit
 

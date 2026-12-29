@@ -1,5 +1,7 @@
 # UI Design Guidelines
 
+How to build the interface with this project's classes and components. The visual rules and tokens that impeccable reads are in [`DESIGN.md`](../DESIGN.md), and the product context is in [`PRODUCT.md`](../PRODUCT.md). A change to a visual rule updates both this file and `DESIGN.md`.
+
 ## General Principles
 
 - Clean, minimalist design prioritizing images and data over decoration
@@ -87,7 +89,7 @@ Each major section follows a pattern:
 - **One card style per object type.** A page must not mix card treatments for the same kind of item (e.g. image-strip, image-top and icon-only collection cards on `/colecciones`). Collections and seas share one card: 4:3 photo, title, short description, beach count; covers are picked by `pictureQualityScore` and kept distinct per card.
 - **Filters**: the explorer sidebar opens with Para hoy as hairline rows, groups Acceso and Ocupación as segmented controls, and lists Mar, Necesidades and Municipio as hairline rows. Option counts stay out of view at rest with a mouse: rows reveal theirs on hover or keyboard focus, segments carry theirs in `title` and for screen readers. On touch screens every count stays visible, because hover does not exist there. An option with no results stays greyed out. It is sticky at `top-20` and scrolls inside its own viewport-capped box. Pages with already-scoped beaches (e.g. `/municipios/$slug`) use the horizontal `ChipFilterBar` instead. Show count and page in one results line (`35 playas · página 1 de 3`). On phones the sticky filter bar carries the count instead, and that line stays only for screen readers.
 - White background with subtle shadow (`shadow-sm` or `shadow`)
-- Rounded corners (`rounded-lg` or `rounded-xl`)
+- Rounded corners (`rounded-2xl`, 16px)
 - Image at top, content below with padding
 - **Photo overlays**: at most one chip group per corner and **max 2 tag pills** on the image; pills must never wrap to a second row at any grid width. Extra tags go in the card body as 12px outline chips (`gray-200` border, `gray-700` text).
 - Clear link or CTA at the bottom ("Ver playa →"), pinned with `mt-auto` so CTAs align across a row even when optional meta lines are missing
@@ -254,7 +256,7 @@ All animations and hover transforms **must** respect `prefers-reduced-motion: re
 
 ### Hover effects
 
-- **Cards**: `motion-safe:hover:-translate-y-1` + `hover:shadow-lg` + `hover:ring-ocean-200`. Duration: 300ms.
+- **Cards**: `motion-safe:hover:-translate-y-1` + `hover:shadow-lg` + `hover:ring-ocean-200`. Duration: 500ms. Compact rows do not lift: `hover:shadow-md` + `hover:ring-ocean-300`, 200ms.
 - **Images inside cards**: `motion-safe:group-hover:scale-105`. Duration: 500ms.
 - **Buttons**: color shift only, no transform. Duration: 150ms.
 - **Text links**: `hover:text-ocean-600` or `hover:text-white` (on dark backgrounds).

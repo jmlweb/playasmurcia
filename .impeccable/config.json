@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-29T12:02:19.000Z",
+        "reason": "Agent: DESIGN.md names Inter as the body font; it is loaded on purpose in src/routes/__root.tsx"
+      }
+    ]
+  }
+}

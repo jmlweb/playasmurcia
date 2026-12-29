@@ -53,6 +53,11 @@ typography:
     fontSize: '0.875rem'
     fontWeight: 400
     lineHeight: 1.43
+  meta:
+    fontFamily: 'Inter, SF Pro Display, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif'
+    fontSize: '0.8125rem'
+    fontWeight: 400
+    lineHeight: 1.54
   label:
     fontFamily: 'Inter, SF Pro Display, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif'
     fontSize: '0.75rem'
@@ -201,6 +206,7 @@ A cool teal scale taken from deep water, a warm sand neutral, and one small cora
 - **Title** (600, 1.125rem): All card titles and sidebar sub-headings set in Inter.
 - **Body** (400, 1rem to 1.125rem, line-height 1.5): Descriptions and practical notes.
 - **Caption** (400 to 500, 0.875rem): Metadata, filters and buttons.
+- **Meta** (400, 0.8125rem): Secondary facts and source lines, in Slate Ink or darker.
 - **Label** (600, 0.75rem to 0.875rem, 0.05em to 0.2em tracking, uppercase): Eyebrows and field labels.
 
 ### Named Rules
@@ -213,9 +219,9 @@ A cool teal scale taken from deep water, a warm sand neutral, and one small cora
 
 Content sits in a centered container of 1280px (`max-w-7xl`) with side padding of 16px, 24px and 32px as width grows. Backgrounds run full-bleed while content stays inside. Sections stack on a 64px to 80px vertical rhythm, and static blocks inside a page use a 48px rhythm separated by hairlines.
 
-Card grids run three columns on desktop, two on tablet and one on mobile. The homepage municipality list runs four columns from `lg`, and on phones each card becomes a compact row, so eight cards do not fill several screens. The `/municipios` and `/colecciones` indexes do the same below `sm`: compact rows with a thumbnail, the name and the count, and photo cards from `sm` up. On `/colecciones` the two seas share a two-column row of wide cards. Collection descriptions stay at 60 characters or fewer so a card never cuts them. The beach detail page uses a two-thirds main column plus a sticky side rail for today's decision: the directions button, any lifeguard warning, the forecast and the 112 flag. On phones the rail comes first, directly under the hero. The main column runs description, practical facts, gallery, services, activities, one "Cómo llegar" section (access text, map and directions) and contact. The explorer uses a sticky filter sidebar at desktop widths and a slide-in filter panel on mobile. Layouts are mobile-first and checked at 375px, 768px and 1280px.
+Card grids run three columns on desktop, two on tablet and one on mobile. On the homepage the towns are compact rows beside the coast chart from `lg`, and below it in two columns from `sm` and one on phones. The `/municipios` and `/colecciones` indexes use compact rows below `sm`, with a thumbnail, the name and the count, and photo cards from `sm` up. On `/colecciones` the two seas share a two-column row of wide cards. Collection descriptions stay at 60 characters or fewer so a card never cuts them. The beach detail page uses a two-thirds main column plus a sticky side rail for today's decision: the directions button, any lifeguard warning, the forecast and the 112 flag. On phones the rail comes first, directly under the hero. The main column runs description, practical facts, gallery, services, activities, one "Cómo llegar" section (access text, map and directions) and contact. The explorer uses a sticky filter sidebar at desktop widths and a slide-in filter panel on mobile. Layouts are mobile-first and checked at 375px, 768px and 1280px.
 
-Heroes come in four height tiers: homepage `min(44svh, 400px)` on phones and `min(56svh, 480px)` from `sm` up, enough photo above the text to set the place without pushing Coast Today down, beach detail `min(38svh, 300px)` on phones and `min(60svh, 560px)` from `sm` up, photo listing 320px on phones and 420px from `sm` up, and compact gradient for pages and beaches with no photo. Text anchors bottom-left inside the container. The first content after any hero starts 32px below it, 48px from `sm` up, on every route. The homepage Coast Today strip is the one exception: it sits 16px below, 24px from `sm` up, because it must clear the fold.
+Heroes come in four height tiers: homepage `min(44svh, 400px)` on phones and `min(56svh, 480px)` from `sm` up, enough photo above the text to set the place without pushing the coast chart section down, beach detail `min(38svh, 300px)` on phones and `min(60svh, 560px)` from `sm` up, photo listing 320px on phones and 420px from `sm` up, and compact gradient for pages and beaches with no photo. Text anchors bottom-left inside the container. The first content after any hero starts 32px below it, 48px from `sm` up, on every route.
 
 ### Named Rules
 
@@ -270,7 +276,7 @@ The whole set is smooth as beach pebbles: rounded, tactile and quiet, changing c
 - **Shadow Strategy:** Resting card, raised on hover. Used for clickable items only.
 - **Border:** Ring of `gray-200` at 60% alpha, shifting to `ocean-200` on hover.
 - **Internal Padding:** 24px under a 3:2 photo.
-- **Hover:** Shadow and ring over 500ms, photo scale to 1.05 under `motion-safe`, title shifts to Harbour Teal.
+- **Hover:** A 4px lift under `motion-safe` with shadow and ring over 500ms. Compact rows do not lift: shadow and ring only, over 200ms. The photo scales to 1.05 under `motion-safe` and the title shifts to Harbour Teal.
 - **No photo:** An intentional Deep Channel to Night Water gradient with a quiet icon, never a gray box.
 - **Homepage lead card:** Text on the photo over a scrim that belongs to the text block, so it reaches the white label at any card height and leaves the rest of the photo clear, with the same weather and flag pills as a Beach Card along the top and the same length and sand fact line. The "Imprescindible" label disappears on a red flag or closure.
 
@@ -284,7 +290,7 @@ The whole set is smooth as beach pebbles: rounded, tactile and quiet, changing c
 ### Navigation
 
 - **Bar:** Sticky Chart Night bar with a `white/10` bottom border, slightly translucent from `sm` up.
-- **Links:** Hoy, Todas las playas, Municipios, Colecciones and Guías, in that order. Between `sm` and `md` the brand shows only its wave mark, so the five links fit on one line. 14px medium in Sounding Blue, white on hover and focus. Hoy leads to the homepage coast strip and carries no live data itself.
+- **Links:** Hoy, Todas las playas, Municipios, Colecciones and Guías, in that order. Between `sm` and `md` the brand shows only its wave mark, so the five links fit on one line. 14px medium in Sounding Blue, white on hover and focus. Hoy leads to the homepage coast strip and carries no live data itself. A language switch and a search icon that opens the explorer search close the bar.
 - **Colecciones popover:** Night-blue panel (`ocean-800`) with 12px corners, a Floating panel shadow and a single list with count pills, closing on a link to `/colecciones`. It scrolls within the viewport on short screens.
 - **Guías popover:** The same panel with three links and no counts: Cuándo ir, Dónde alojarse and GR-92. The entry shows the active underline on the three guide routes. Hover, keyboard and Esc behave as in the Colecciones popover.
 - **Mobile:** A hamburger opens a panel under the bar with the same five items in 44px rows. Colecciones and Guías are collapsible groups, each open by default inside its section. It scrolls on its own, locks the page behind it and closes on navigation or Esc.
@@ -296,15 +302,15 @@ The signature data element. A solid `white/95` pill in the top-left of the photo
 
 ### Coast Today
 
-The homepage strip under the hero, headed "Hoy en la costa". Two link rows, Mar Menor first, side by side from `sm` up, unboxed on sand between hairlines. Each row carries the sea name and beach count in Title and Slate Ink, then temperature and wind as ranges in tabular numerals, then flag counts as dots beside text labels. A sources line closes the strip and states how many beaches reported a flag today. Room for flag lines is reserved only from June to September, when the 112 feed publishes them. The heading is set in Inter at Label size, like the Zone Today heading, because a Headline would outrank the data. The sky glyph appears only when every reference point agrees. Only facts with data appear. If no source answers, the rows remain as links and the heading becomes "La costa por mares".
+The key of the Coast Chart, not a section of its own: a block headed "Hoy en la costa" above the chart, inside the same hairlines. Pointing at or focusing a sea row recedes the other sea's dots. Two link rows, Mar Menor first, side by side from `sm` up, unboxed on sand between hairlines. Each row carries the sea name and beach count in Title and Slate Ink, then temperature and wind as ranges in tabular numerals, then flag counts as dots beside text labels. A sources line closes the strip and states how many beaches reported a flag today. Room for flag lines is reserved only from June to September, when the 112 feed publishes them. The heading is set in Inter at Label size, like the Zone Today heading, because a Headline would outrank the data. The sky glyph appears only when every reference point agrees. Only facts with data appear. If no source answers, the rows remain as links and the sources line says that the data is unavailable.
 
 ### Ask Bar
 
-The homepage hero search, and the hero's one primary action: the links to all beaches and to collections sit under it as underlined white text links, not buttons, so the hero stays short and Coast Today clears the fold on a laptop. The home hero also uses 36px of vertical padding from `lg`, where other heroes use 48px. A white pill like the explorer search, with the submit button inside it in Harbour Teal. The visitor writes a wish in plain words and lands on the explorer with filters applied. The placeholder types example wishes in turn and holds still on focus, on input and under reduced motion. While the wish is read, the button shows three dots rising in turn. The explorer then quotes the wish in one Slate Ink line above the chips and invites the visitor to remove what does not fit.
+The homepage hero search, and the hero's one primary action: the links to all beaches and to collections sit under it as underlined white text links, not buttons, so the hero stays short and the coast chart section starts above the fold on a laptop. The home hero also uses 36px of vertical padding from `lg`, where other heroes use 48px. A white pill like the explorer search, with the submit button inside it in Harbour Teal. The visitor writes a wish in plain words and lands on the explorer with filters applied. The placeholder types example wishes in turn and holds still on focus, on input and under reduced motion. While the wish is read, the button shows three dots rising in turn. The explorer then quotes the wish in one Slate Ink line above the chips and invites the visitor to remove what does not fit.
 
 ### Coast Chart
 
-The municipality section opens with the coast as a pilot-book chart, unboxed between hairlines. Each beach is a Harbour Teal dot at its real position, so the dots trace the coast with no drawn shoreline. Town names sit on the land side in Title weight with a Slate Ink count, the seas are named on the water in tracked italic caps, and a Hairline graticule carries degree labels with a 10 km scale bar in open sea. Pointing at a town or its card keeps its dots and recedes the others to Sounding Blue. On reveal the dots appear west to east, like a pen stroke along the shore.
+The municipality section comes right after the hero and is the homepage's main way in. It draws the coast as a pilot-book chart, unboxed between hairlines, two thirds wide from `lg` with the towns beside it. Each beach is a Harbour Teal dot at its real position, so the dots trace the coast with no drawn shoreline. Town names sit on the land side in Title weight with a Slate Ink count, the seas are named on the water in tracked italic caps, and a Hairline graticule carries degree labels with a 10 km scale bar in open sea. Pointing at a town or its card keeps its dots and recedes the others to Sounding Blue. When the 112 has published flags today, each dot takes its beach's flag color, with Coast Today as the legend, and beaches without a flag go gray. On reveal the dots appear west to east, like a pen stroke along the shore.
 
 ### Zone Today
 
@@ -320,7 +326,7 @@ A 24px Buoy Coral bar followed by a tracked, uppercase Harbour Teal label. It si
 
 ### Beach Hero
 
-Full-color photo at the detail tier with an Abyss scrim from 85% at the base to 10% at the top, or to 55% on phones, where the shorter hero puts the breadcrumb and title high on the photo. Breadcrumb, serif title, locality and tags stack bottom-left. Without a photo, it falls back to the night-water gradient.
+Full-color photo at the detail tier with an Abyss scrim from 85% at the base to 20% at the top, or to 55% on phones, where the shorter hero puts the breadcrumb and title high on the photo. Breadcrumb, serif title, locality and tags stack bottom-left. Without a photo, it falls back to the night-water gradient.
 
 ### Explorer Map
 
@@ -328,7 +334,7 @@ Clusters are solid Harbour Teal circles of 44px with a white ring and a tabular 
 
 ### Empty State
 
-A dashed Hairline container with 16px corners, a large pale icon, a semibold title and a Fog description.
+A dashed Hairline container with 16px corners, a large pale icon, a serif title in Regular and a Fog description.
 
 ### Beach Facts
 
