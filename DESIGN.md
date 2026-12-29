@@ -6,6 +6,7 @@ colors:
   channel-teal: '#1a7d9e'
   duotone-teal: '#2e9aba'
   deep-channel: '#104f65'
+  hull-teal: '#0c3c4d'
   night-water: '#082935'
   abyss: '#041a23'
   chart-night: '#0a1927'
@@ -159,6 +160,7 @@ A cool teal scale taken from deep water, a warm sand neutral, and one small cora
 - **Channel Teal** (`ocean-500`): Focus rings, count badges and the filled steps of neutral meters. Never a button fill.
 - **Duotone Teal** (`ocean-400`): The multiply layer in duotone heroes.
 - **Deep Channel** (`ocean-700`): Hover state of Harbour Teal surfaces and the top of the no-photo gradient.
+- **Hull Teal** (`ocean-800`): The middle of the compact hero gradient, which runs from Night Water to Deep Channel, and the navigation popovers.
 - **Night Water** (`ocean-900`): Footer, hero base color and the bottom of the no-photo gradient.
 - **Abyss** (`ocean-950`): Hero scrims over photographs.
 - **Chart Night** (`nav`): The navigation bar. The source value is a `color-mix` in oklab of `ocean-950` and `slate-900`.
@@ -192,7 +194,7 @@ A cool teal scale taken from deep water, a warm sand neutral, and one small cora
 
 **The Single Buoy Rule.** Coral is a marker, not a surface. It never fills a button, card or section.
 
-**The Coastal Hues Rule.** Thematic variation stays inside `ocean`, `sand`, `coral`, `teal`, `cyan`, `sky` and `amber`. Purple, pink, indigo and other unrelated hues do not enter.
+**The Coastal Hues Rule.** Thematic variation stays inside `ocean`, `sand`, `coral`, `teal`, `cyan`, `sky` and `amber`. Purple, pink, indigo, rose and other unrelated hues do not enter. Categories differ by lightness and saturation inside this set.
 
 ## Typography
 
@@ -227,6 +229,8 @@ Card grids run three columns on desktop, two on tablet and one on mobile. On the
 Heroes come in four height tiers: homepage `min(44svh, 400px)` on phones and `min(56svh, 480px)` from `sm` up, enough photo above the text to set the place without pushing the coast chart section down, beach detail `min(38svh, 300px)` on phones and `min(60svh, 560px)` from `sm` up, photo listing 320px on phones and 420px from `sm` up, and compact gradient for pages and beaches with no photo. Text anchors bottom-left inside the container. The first content after any hero starts 32px below it, 48px from `sm` up, on every route.
 
 ### Named Rules
+
+A duotone hero multiplies the grayscale photo by `ocean-400` under a bottom-weighted Abyss gradient, so white text passes contrast on any photo. Photos that end up too dark take the `soft` tone (explorer) or the brighter `lifted` tone (Lorca and Mazarrón). A hero subtitle stays at one line on desktop and about two on phones.
 
 **The True Color Rule.** A specific beach appears in real color. Duotone treatment belongs to index and listing heroes, which speak for a place rather than one beach.
 
@@ -269,7 +273,7 @@ The whole set is smooth as beach pebbles: rounded, tactile and quiet, changing c
 - **Segmented control:** One outlined pill split by hairlines, used for Acceso and Ocupación.
 - **Filter row:** Full-width row split by hairlines, with the label left and a tabular Slate Ink count right that appears on hover or keyboard focus, and stays visible on touch screens, where hover does not exist. It selects to Harbour Teal text with a check on a Shallow Water fill. Used for unordered options in the explorer.
 - **Photo pill:** `white/95` with Ink text at 12px, maximum two per card and never wrapping.
-- **Body tag:** 12px outline chip with a Hairline border.
+- **Body tag:** 12px outline chip with a Hairline border. It carries the tags that do not fit on the photo.
 
 ### Cards / Containers
 
@@ -280,6 +284,8 @@ The whole set is smooth as beach pebbles: rounded, tactile and quiet, changing c
 - **Internal Padding:** 24px under a 3:2 photo.
 - **Hover:** A 4px lift under `motion-safe` with shadow and ring over 500ms. Compact rows do not lift: shadow and ring only, over 200ms. The photo scales to 1.05 under `motion-safe` and the title shifts to Harbour Teal.
 - **No photo:** An intentional Deep Channel to Night Water gradient with a quiet icon, never a gray box.
+- **Collection and sea cards:** One treatment for both: a 4:3 photo, title, short description and beach count. No two cards share a cover.
+- **Municipality card:** A 4:3 photo with the name and beach count over a scrim at its base.
 - **Homepage lead card:** Text on the photo over a scrim that belongs to the text block, so it reaches the white label at any card height and leaves the rest of the photo clear, with the same weather and flag pills as a Beach Card along the top and the same length and sand fact line. The "Imprescindible" label disappears on a red flag or closure.
 
 ### Inputs / Fields
@@ -308,15 +314,21 @@ The key of the Coast Chart, not a section of its own: a block headed "Hoy en la 
 
 ### Ask Bar
 
-The homepage hero search, and the hero's one primary action: the links to all beaches and to collections sit under it as underlined white text links, not buttons, so the hero stays short and the coast chart section starts above the fold on a laptop. The home hero also uses 36px of vertical padding from `lg`, where other heroes use 48px. A white pill like the explorer search, with the submit button inside it in Harbour Teal. The visitor writes a wish in plain words and lands on the explorer with filters applied. The placeholder types example wishes in turn and holds still on focus, on input and under reduced motion. While the wish is read, the button shows three dots rising in turn. The explorer then quotes the wish in one Slate Ink line above the chips and invites the visitor to remove what does not fit.
+The homepage hero search, and the hero's one primary action: the links to all beaches and to collections sit under it as underlined white text links, not buttons, so the hero stays short and the coast chart section starts above the fold on a laptop. The home hero also uses 36px of vertical padding from `lg`, where other heroes use 48px. A white pill like the explorer search, with the submit button inside it in Harbour Teal. The visitor writes a wish in plain words and lands on the explorer with filters applied. The placeholder types example wishes in turn and holds still on focus, on input and under reduced motion. While the wish is read, the button shows three dots rising in turn. The explorer then quotes the wish in one Slate Ink line above the chips and invites the visitor to remove what does not fit. It never presents the reading as certain.
 
 ### Coast Chart
 
 The municipality section comes right after the hero and is the homepage's main way in. It draws the coast as a pilot-book chart, unboxed between hairlines, two thirds wide from `lg` with the towns beside it. Each beach is a Harbour Teal dot at its real position, so the dots trace the coast with no drawn shoreline. Town names sit on the land side in Title weight with a Slate Ink count, the seas are named on the water in tracked italic caps, and a Hairline graticule carries degree labels with a 10 km scale bar in open sea. Pointing at a town or its card keeps its dots and recedes the others to Sounding Blue. When the 112 has published flags today, each dot takes its beach's flag color, with Coast Today as the legend, and beaches without a flag go gray. On reveal the dots appear west to east, like a pen stroke along the shore.
 
+Town names are the links. The dots are a pointer-only extra, with the name on hover and the beach page on click, and stay out of the accessibility tree. That is why flag yellow below 3:1 on sand is accepted there: the counts are text, and a dot's hover label names its flag. Dots keep 4px on phones and 7px from `sm` at any chart width.
+
 ### Zone Today
 
 The municipality page opens with "Hoy en {municipio}", the Coast Today pattern scoped to the zone sections below. One row per zone links to that zone's heading with a down arrow. Every zone keeps its row while filters change, so the chips below never move under the finger. Under filters the count reads "3 de 15", the same width as "15 playas", and a zone the filters emptied stays as a muted row with no link. Each row carries the zone name and beach count, then temperature and wind as ranges from the cards' Open-Meteo readings, then flag counts in season. Rows run one column on phones, with temperature and wind beside the zone name so every row keeps one height, two columns from `sm` and three from `lg`. A sources line states Open-Meteo with the reading time once for the page, and out of season it says when the 112 publishes flags. Single-zone municipalities get no strip. Below `lg`, a sticky zone bar lists the zones the filters leave, with their filtered counts, under the navigation bar while the zones are on screen, fading at its right edge to show that it scrolls. The beach cards keep their weather pills. The municipality facts panel follows the zones, because the town profile is not what a visitor came to choose.
+
+### Zone Sections
+
+A zone with six or more beaches shows its first three cards and folds the rest into a native disclosure, so the page stays short on phones and every beach opens without JavaScript. Shorter zones show whole, because a control that hides one or two cards costs more than it saves. The control is an outline pill at least 44px tall that names the count and the zone. The zone heading keeps the full count.
 
 ### Beach Conditions
 
@@ -329,6 +341,10 @@ A 24px Buoy Coral bar followed by a tracked, uppercase Harbour Teal label. It si
 ### Beach Hero
 
 Full-color photo at the detail tier with an Abyss scrim from 85% at the base to 20% at the top, or to 55% on phones, where the shorter hero puts the breadcrumb and title high on the photo. Breadcrumb, serif title, locality and tags stack bottom-left. Without a photo, it falls back to the night-water gradient.
+
+### Explorer Filters
+
+The sidebar opens with Para hoy as filter rows, then Acceso and Ocupación as segmented controls, then Mar, Necesidades and Municipio as filter rows. An option with no results stays, greyed out. The panel is sticky and scrolls inside its own viewport-capped box. Pages whose beaches are already scoped, such as a municipality, use filter chips instead. One line gives count and page ("35 playas · página 1 de 3"). On phones the sticky filter bar carries the count and that line stays for screen readers only.
 
 ### Explorer Map
 
@@ -372,7 +388,7 @@ One zone per band, photo and text swapping sides from `lg`. The photo is the tru
 
 ### Motion
 
-Motion is slow and settled. Entrances use `cubic-bezier(0.16, 1, 0.3, 1)` over 600ms to 700ms, duotone heroes drift with a 20s zoom to 1.06, and CTA arrows nudge 4px on hover. The Ask Bar placeholder types at reading pace, the Coast Chart dots fade in west to east, the Year Chart bars rise month by month and the Stage Route strip draws from start to end. Everything that moves is disabled under `prefers-reduced-motion`.
+Motion is slow and settled. Hover and focus take 150ms to 200ms, color and opacity 200ms to 300ms, and accordions and panels 200ms to 300ms. Entrances use `cubic-bezier(0.16, 1, 0.3, 1)` over 600ms to 700ms, duotone heroes drift with a 20s zoom to 1.06, and CTA arrows nudge 4px on hover. The Ask Bar placeholder types at reading pace, the Coast Chart dots fade in west to east, the Year Chart bars rise month by month and the Stage Route strip draws from start to end. Everything that moves is disabled under `prefers-reduced-motion`.
 
 ## Do's and Don'ts
 

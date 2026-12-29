@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T14:59:58Z",
+  "generatedAt": "2026-12-29T15:03:22Z",
   "title": "Design System: Playas de Murcia",
   "extensions": {
     "colorMeta": {
@@ -326,6 +326,20 @@
           "#f7b2bb",
           "#ffe5e9"
         ]
+      },
+      "hull-teal": {
+        "role": "primary",
+        "displayName": "Hull Teal",
+        "tonalRamp": [
+          "#041a23",
+          "#082935",
+          "#0c3c4d",
+          "#104f65",
+          "#14637e",
+          "#2e9aba",
+          "#a3d5e8",
+          "#f0f7fa"
+        ]
       }
     },
     "typographyMeta": {
@@ -535,7 +549,7 @@
       },
       {
         "name": "The Coastal Hues Rule",
-        "body": "Thematic variation stays inside `ocean`, `sand`, `coral`, `teal`, `cyan`, `sky` and `amber`. Purple, pink, indigo and other unrelated hues do not enter.",
+        "body": "Thematic variation stays inside `ocean`, `sand`, `coral`, `teal`, `cyan`, `sky` and `amber`. Purple, pink, indigo, rose and other unrelated hues do not enter. Categories differ by lightness and saturation inside this set.",
         "section": "colors"
       },
       {
