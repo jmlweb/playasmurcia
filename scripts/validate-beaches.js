@@ -76,10 +76,25 @@ const requiredFields = [
   'nudist',
   'promenade',
   'anchorageZone',
+  'dogFriendly',
+  'lifeguard',
   'description',
   'access',
   'nearby',
+  'orientation',
+  'instagramHashtag',
 ]
+
+// Optional fields with a closed set of values (docs/data-schema.md); the filters match them exactly,
+// so a typo would silently drop the beach from every option
+const allowedValues = {
+  accessDifficulty: ['easy', 'moderate', 'hard'],
+  occupancyLevel: ['low', 'medium', 'high'],
+}
+const allowedListValues = {
+  bestSeason: ['spring', 'summer', 'autumn', 'winter'],
+  certifications: ['blue-flag', 'q-quality', 'ecoplayas'],
+}
 
 const isIndexInto = (list, value) =>
   Number.isInteger(value) && value >= 0 && value < list.length
@@ -125,6 +140,26 @@ beaches.forEach((beach, index) => {
     indices.forEach((entry) => {
       if (!isIndexInto(list, entry)) {
         errors.push(`${prefix}: invalid ${field} index '${entry}'`)
+      }
+    })
+  })
+
+  Object.entries(allowedValues).forEach(([field, allowed]) => {
+    const value = beach[field]
+    if (value !== undefined && !allowed.includes(value)) {
+      errors.push(`${prefix}: invalid ${field} '${value}'`)
+    }
+  })
+  Object.entries(allowedListValues).forEach(([field, allowed]) => {
+    const values = beach[field]
+    if (values === undefined) return
+    if (!Array.isArray(values)) {
+      errors.push(`${prefix}: '${field}' must be an array`)
+      return
+    }
+    values.forEach((value) => {
+      if (!allowed.includes(value)) {
+        errors.push(`${prefix}: invalid ${field} '${value}'`)
       }
     })
   })

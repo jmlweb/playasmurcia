@@ -33,6 +33,14 @@ type EditableBeach = {
   services?: unknown
   activities?: unknown
   tags?: unknown
+  dogFriendly?: unknown
+  lifeguard?: unknown
+  orientation?: unknown
+  instagramHashtag?: unknown
+  accessDifficulty?: unknown
+  occupancyLevel?: unknown
+  bestSeason?: unknown
+  certifications?: unknown
 }
 
 const findStepIndex = (steps: readonly string[], marker: string) =>
@@ -166,6 +174,58 @@ describe('CI beach data validation', () => {
       expect(result.status).toBe(1)
       expect(result.stdout).toContain("Beach 528: invalid municipality index '")
       expect(result.stdout).toContain("invalid sea index '0.5'")
+    })
+
+    const runWithFirstBeach = (changes: Partial<EditableBeach>) => {
+      const dir = copyDataTo()
+      writeBeaches(dir, ([first, ...rest]) => [
+        { ...first!, ...changes },
+        ...rest,
+      ])
+      return runValidator(dir)
+    }
+
+    // NOT NULL columns: migrate-to-database.ts throws on the insert after it clears the tables
+    it.each(['dogFriendly', 'lifeguard', 'orientation', 'instagramHashtag'])(
+      'fails when %s is missing',
+      (field) => {
+        const result = runWithFirstBeach({ [field]: undefined })
+
+        expect(result.status).toBe(1)
+        expect(result.stdout).toContain('Errors: 1\n')
+        expect(result.stdout).toContain(`missing required field '${field}'`)
+      },
+    )
+
+    // An unknown value migrates cleanly and drops the beach out of the matching filter
+    it.each([
+      ['accessDifficulty', 'Easy', "invalid accessDifficulty 'Easy'"],
+      ['occupancyLevel', 'baja', "invalid occupancyLevel 'baja'"],
+      ['bestSeason', ['summer', 'verano'], "invalid bestSeason 'verano'"],
+      [
+        'certifications',
+        ['blue-flag', 'bandera-azul'],
+        "invalid certifications 'bandera-azul'",
+      ],
+      ['bestSeason', 'summer', "'bestSeason' must be an array"],
+      ['certifications', 'blue-flag', "'certifications' must be an array"],
+    ])('fails when %s is %j', (field, value, message) => {
+      const result = runWithFirstBeach({ [field]: value })
+
+      expect(result.status).toBe(1)
+      expect(result.stdout).toContain('Errors: 1\n')
+      expect(result.stdout).toContain(message)
+    })
+
+    it('passes when the optional enum fields are left out', () => {
+      const result = runWithFirstBeach({
+        accessDifficulty: undefined,
+        occupancyLevel: undefined,
+        bestSeason: undefined,
+        certifications: undefined,
+      })
+
+      expect(result.status, result.stdout).toBe(0)
     })
   })
 })

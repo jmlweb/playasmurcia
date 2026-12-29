@@ -507,6 +507,21 @@ beaches ──< beach_tags >── tags
 - Base URL: `https://www.turismoregiondemurcia.es/webs/murciaturistica/fotos/1/playas/`
 - Minimum size: 640x480 pixels
 
+### Required Fields
+
+`validate-beaches.js` rejects a beach when any of these is missing, `null` or an empty string: `code`, `name`, `municipality`, `sea`, `coordinates`, `soilType`, `nudist`, `promenade`, `anchorageZone`, `dogFriendly`, `lifeguard`, `description`, `access`, `nearby`, `orientation`, `instagramHashtag`. Their database columns are `NOT NULL`, so `migrate-to-database.ts` would throw after clearing every table. `false` is a valid value for the boolean fields.
+
+### Enumerated Fields
+
+| Field              | Type  | Allowed values                         |
+| ------------------ | ----- | -------------------------------------- |
+| `accessDifficulty` | Value | `easy`, `moderate`, `hard`             |
+| `occupancyLevel`   | Value | `low`, `medium`, `high`                |
+| `bestSeason`       | Array | `spring`, `summer`, `autumn`, `winter` |
+| `certifications`   | Array | `blue-flag`, `q-quality`, `ecoplayas`  |
+
+All four are optional: leave the field out when the value is unknown (`null` is rejected). `validate-beaches.js` rejects any other value, and a `bestSeason` or `certifications` that is not an array. The filters match exact values, so a typo would hide the beach from every option. When adding a value, update this table, the `Beach` type and the validator together.
+
 ### Codes
 
 | Field           | Format                        | Example     |

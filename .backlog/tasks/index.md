@@ -4,10 +4,10 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 7 |
+| Pending | 6 |
 | Active | 0 |
 | Blocked | 2 |
-| Complete | 212 |
+| Complete | 213 |
 
 ## Active Tasks
 
@@ -19,7 +19,6 @@
 |----|-------|----------|------|---------|
 | TSK-172 | Fix: Search flushSync exception unverified on real phones | P4 | bug, navbar, needs-device | 2026-11-06 |
 | TSK-217 | Fix: Ask keyword rules turn beach names starting with Cala into a coves filter | P4 | bug, ask | 2026-12-23 |
-| TSK-218 | Fix: validate-beaches.js accepts missing NOT NULL fields and unknown enum values | P3 | bug, data, validation | 2026-12-26 |
 | TSK-219 | Fix: WebMCP get_beach_weather answers in Spanish on English pages | P4 | bug, webmcp, i18n | 2026-12-26 |
 | TSK-221 | Fix: null Open-Meteo forecast values show as 0 | P3 | bug, weather | 2026-12-28 |
 | TSK-222 | Fix: Cached markdown pages show the first caller's query string as their URL | P3 | bug, cache, markdown | 2026-12-29 |
@@ -30,6 +29,7 @@
 
 | ID | Title | Completed |
 |----|-------|-----------|
+| TSK-218 | Fix: validate-beaches.js accepts missing NOT NULL fields and unknown enum values | 2026-12-29 |
 | TSK-220 | Upgrade oxlint-config-react and keep the enum ban in tsconfig | 2026-12-28 |
 | TSK-216 | Fix: Ask keyword rules read negated wishes as the opposite filter | 2026-12-26 |
 | TSK-215 | English version of the site under /en/ | 2026-12-18 |
@@ -39,4 +39,3 @@
 | TSK-212 | Photo-first order and better covers for collections and stay zones | 2026-12-17 |
 | TSK-213 | Readable season, hours and category in the beach accessibility panel | 2026-12-17 |
 | TSK-214 | Show the beaches in the GR-92 closing band | 2026-12-17 |
-| TSK-188 | Lifeguard season per beach from the COPLA 2025 BORM annex | 2026-12-16 |

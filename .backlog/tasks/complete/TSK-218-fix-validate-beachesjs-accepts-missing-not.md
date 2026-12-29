@@ -1,12 +1,14 @@
 ---
 id: TSK-218
 title: Fix: validate-beaches.js accepts missing NOT NULL fields and unknown enum values
-status: pending
+status: complete
 priority: P3
 tags: [bug, data, validation]
 created: 2026-12-26
 source: report/RPT-093
 depends-on: []
+started: 2026-12-29
+completed: 2026-12-29
 ---
 
 # Fix: validate-beaches.js accepts missing NOT NULL fields and unknown enum values
@@ -57,11 +59,11 @@ Source report: `.backlog/reports/complete/RPT-093-validate-beachesjs-accepts-mis
 
 ## Acceptance Criteria
 
-- [ ] validate-beaches.js exits 1 when dogFriendly, lifeguard, orientation or instagramHashtag is missing from a beach
-- [ ] validate-beaches.js exits 1 when accessDifficulty, occupancyLevel, bestSeason or certifications holds a value outside the ones documented in docs/data-schema.md; leaving out an optional field stays valid
-- [ ] The committed data/beaches.json still validates with 0 errors
-- [ ] Regression tests run the validator on a temporary copy of the data for both groups
-- [ ] docs/data-schema.md Validation Rules lists the new checks
+- [x] validate-beaches.js exits 1 when dogFriendly, lifeguard, orientation or instagramHashtag is missing from a beach
+- [x] validate-beaches.js exits 1 when accessDifficulty, occupancyLevel, bestSeason or certifications holds a value outside the ones documented in docs/data-schema.md; leaving out an optional field stays valid
+- [x] The committed data/beaches.json still validates with 0 errors
+- [x] Regression tests run the validator on a temporary copy of the data for both groups
+- [x] docs/data-schema.md Validation Rules lists the new checks
 
 ## Notes
 
@@ -70,3 +72,10 @@ Source report: `.backlog/reports/complete/RPT-093-validate-beachesjs-accepts-mis
 ## Progress Log
 
 - [2026-12-26] Created
+- [2026-12-29] Started
+- [2026-12-29] criterion 1 — evidence: pnpm vitest run src/lib/ci-data-validation.test.ts → 4 'fails when <field> is missing' cases pass (failed before the fix) (2026-12-29)
+- [2026-12-29] criterion 2 — evidence: pnpm vitest run src/lib/ci-data-validation.test.ts → 6 bad-value cases and the 'optional enum fields are left out' case pass (the 6 failed before the fix) (2026-12-29)
+- [2026-12-29] criterion 3 — evidence: node scripts/validate-beaches.js → Errors: 0, Warnings: 0 (2026-12-29)
+- [2026-12-29] criterion 4 — evidence: pnpm vitest run src/lib/ci-data-validation.test.ts → both groups spawn the validator on a mkdtemp copy of data/; 17 tests pass (2026-12-29)
+- [2026-12-29] criterion 5 — evidence: git diff docs/data-schema.md → new 'Required Fields' and 'Enumerated Fields' subsections under Validation Rules (2026-12-29)
+- [2026-12-29] Completed
