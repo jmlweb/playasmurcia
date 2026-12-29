@@ -80,7 +80,7 @@ export function MunicipalityFactsPanel({
                 rows={getFactComparison(FactMetric.POPULATION)}
               />
             </dd>
-            <dd className="mt-3 text-xs text-gray-600">
+            <dd className="mt-3 max-w-prose text-xs text-gray-600">
               {messages.source}
               <a
                 className={linkClass}
@@ -113,7 +113,7 @@ export function MunicipalityFactsPanel({
                 rows={getFactComparison(FactMetric.APPRAISED_VALUE)}
               />
             </dd>
-            <dd className="mt-3 text-xs text-gray-600">
+            <dd className="mt-3 max-w-prose text-xs text-gray-600">
               {messages.appraisedNote}
               <a
                 className={linkClass}
@@ -146,7 +146,7 @@ export function MunicipalityFactsPanel({
                 rows={getFactComparison(FactMetric.INCOME)}
               />
             </dd>
-            <dd className="mt-3 text-xs text-gray-600">
+            <dd className="mt-3 max-w-prose text-xs text-gray-600">
               {messages.source}
               <a
                 className={linkClass}
@@ -180,7 +180,7 @@ export function MunicipalityFactsPanel({
                 rows={getFactComparison(FactMetric.TOURIST_HOUSING_SHARE)}
               />
             </dd>
-            <dd className="mt-3 text-xs text-gray-600">
+            <dd className="mt-3 max-w-prose text-xs text-gray-600">
               {messages.housingNote(
                 formatPopulation(touristHousing.beds, locale),
                 formatPercent(touristHousing.sharePercent, locale),
@@ -199,7 +199,7 @@ export function MunicipalityFactsPanel({
         )}
       </dl>
       {touristOffices.length > 0 && (
-        <div className="mt-6">
+        <div className="mt-10">
           <h3 className="mb-2 text-base font-medium text-gray-900">
             {messages.touristOffices(touristOffices.length)}
           </h3>
@@ -220,13 +220,15 @@ export function MunicipalityFactsPanel({
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-gray-600">
-            {messages.officesVerified(factSources.touristOfficesVerifiedOn)}
+          <p className="mt-2 max-w-prose text-xs text-gray-600">
+            {messages.officesVerified(
+              formatFactDate(factSources.touristOfficesVerifiedOn, locale),
+            )}
           </p>
         </div>
       )}
       {fiestas.length > 0 && (
-        <div className="mt-6">
+        <div className="mt-10">
           <h3 className="mb-2 text-base font-medium text-gray-900">
             {messages.fiestasHeading}
           </h3>
@@ -236,7 +238,7 @@ export function MunicipalityFactsPanel({
             linkClass={linkClass}
             locale={locale}
           />
-          <p className="mt-2 text-xs text-gray-600">
+          <p className="mt-2 max-w-prose text-xs text-gray-600">
             {messages.source}
             <a
               className={linkClass}
@@ -251,7 +253,7 @@ export function MunicipalityFactsPanel({
         </div>
       )}
       {summerHealth.length > 0 && (
-        <div className="mt-6">
+        <div className="mt-10">
           <h3 className="mb-2 text-base font-medium text-gray-900">
             {messages.summerHealthHeading(factSources.summerHealth.season)}
           </h3>
@@ -271,7 +273,7 @@ export function MunicipalityFactsPanel({
               )
             })}
           </ul>
-          <p className="mt-2 text-xs text-gray-600">
+          <p className="mt-2 max-w-prose text-xs text-gray-600">
             {messages.summerHealthNote(
               factSources.summerHealth.season,
               formatFactDate(factSources.summerHealth.planEndsOn, locale),

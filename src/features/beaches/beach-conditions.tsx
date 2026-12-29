@@ -39,8 +39,10 @@ export function BeachConditions({
     weather !== undefined || waveHeight !== undefined || flagBadge !== undefined
 
   return (
-    // Height reserved so the hero does not jump when data arrives after mount
-    <div className="mt-3 min-h-13 sm:min-h-6">
+    // Height reserved so the hero does not jump when data arrives after mount.
+    // The line sits at the bottom of it, so the spare room separates it from
+    // the name and not from the tags below
+    <div className="mt-3 flex min-h-13 flex-col justify-end sm:min-h-6">
       {hasData && (
         <ul
           aria-label={messages.label}

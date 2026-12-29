@@ -66,11 +66,11 @@ export function SeasonSummaryBlock({
         {season.monthsLabel}
       </p>
       <p className="mt-3 text-base text-pretty text-gray-800">{verdict}</p>
-      <dl className="mt-auto space-y-3 pt-5">
+      <dl className="mt-auto grid grid-cols-3 gap-x-4 pt-5 sm:block sm:space-y-3">
         {headline.map(({ label, value }) => (
-          <div key={label} className="flex flex-col-reverse">
+          <div key={label} className="flex flex-col-reverse justify-end">
             <dt className="text-sm text-gray-600">{label}</dt>
-            <dd className="text-2xl font-semibold tracking-tight text-gray-900 tabular-nums">
+            <dd className="text-lg font-semibold tracking-tight text-gray-900 tabular-nums sm:text-2xl">
               {value}
             </dd>
           </div>

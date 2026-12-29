@@ -24,7 +24,8 @@ export function FigureRow({ figures, size = 'display' }: FigureRowProps) {
     <dl
       className={
         size === 'display'
-          ? 'grid gap-x-10 gap-y-8 sm:grid-cols-3'
+          ? // Phones: the first figure leads and the other two share a row
+            'grid grid-cols-[minmax(6rem,auto)_1fr] gap-x-6 gap-y-8 *:first:col-span-2 sm:grid-cols-3 sm:gap-x-10 sm:*:first:col-span-1'
           : 'grid grid-cols-3 gap-x-6'
       }
     >

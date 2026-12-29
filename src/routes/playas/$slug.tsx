@@ -242,6 +242,9 @@ function BeachPage() {
   const protectedAreas = getProtectedAreas(beach.code)
   const dimensions = getBeachDimensions(beach.code)
 
+  const hasListedActivities =
+    listedActivityIndices(beach.activities, activities).length > 0
+
   const pictures = beach.pictures ?? []
 
   return (
@@ -344,26 +347,21 @@ function BeachPage() {
               </div>
             )}
 
-            {beach.services.length > 0 && (
-              <div>
+            {(beach.services.length > 0 || hasListedActivities) && (
+              <div className="space-y-10">
                 <ServicesGrid
                   allServices={services}
                   serviceIndices={beach.services}
+                />
+                <ActivitiesGrid
+                  activityIndices={beach.activities}
+                  allActivities={activities}
                 />
               </div>
             )}
 
             {accessibilitySheet && (
               <AccessibilityPanel sheet={accessibilitySheet} />
-            )}
-
-            {listedActivityIndices(beach.activities, activities).length > 0 && (
-              <div>
-                <ActivitiesGrid
-                  activityIndices={beach.activities}
-                  allActivities={activities}
-                />
-              </div>
             )}
 
             <LocationMap

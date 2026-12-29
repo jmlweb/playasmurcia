@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import type { LifeguardSeason } from '@/lib/lifeguard-season'
 import type { WaterQuality, WaterQualitySource } from '@/types/beach'
 
+import { INTL_LOCALE, type Locale } from '@/i18n/locale'
 import { useLocale, useMessages } from '@/i18n/locale-context'
 import { beachMessages } from '@/i18n/messages/beach'
 import { formatBeachLength, formatUsualWaves } from '@/lib/beach-facts'
@@ -15,6 +16,12 @@ import {
   OccupancyStyleMessages,
   WaterQualityStyleMessages,
 } from '@/lib/status-styles'
+
+/** "Primavera, verano y otoño": season names are common nouns in both languages */
+const sentenceList = (items: readonly string[], locale: Locale): string =>
+  new Intl.ListFormat(INTL_LOCALE[locale], { type: 'conjunction' }).format(
+    items.map((item, index) => (index === 0 ? item : item.toLowerCase())),
+  )
 
 const OccupancySteps = { low: 1, medium: 2, high: 3 } as const
 
@@ -245,7 +252,10 @@ export function PracticalInfoCard({
       ? [
           {
             label: messages.bestSeason,
-            value: bestSeason.map((s) => messages.seasons[s]).join(', '),
+            value: sentenceList(
+              bestSeason.map((s) => messages.seasons[s]),
+              locale,
+            ),
           },
         ]
       : []),

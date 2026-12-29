@@ -86,6 +86,8 @@ type PlanningMessages = {
     lifeguardSource: string
     bedsSource: string
     sourcesTail: string
+    /** Zones cross municipal borders, so their counts differ from the town pages */
+    figuresNote: string
   }
   needFilter: {
     matching: (count: number, total: number) => string
@@ -145,7 +147,7 @@ export const planningMessages: Messages<PlanningMessages> = {
         'Para bañarse, de junio a septiembre. Para pasear, primavera y otoño.',
       yearTitle: 'El año de un vistazo',
       yearLead: (from, to) =>
-        `En teal oscuro, los meses de baño. Medias de ${String(from)} a ${String(to)}, no una previsión.`,
+        `En tono oscuro, los meses de baño. Medias de ${String(from)} a ${String(to)}, no una previsión.`,
       fullTable: 'Ver la tabla completa',
       tableNote: (lifeguardSource, easterBeaches) =>
         `Temperatura del aire: media de las máximas y de las mínimas diarias. Días de lluvia: días con 1 mm o más. Playas con socorrista: las que tienen servicio al menos un día del mes según el ${lifeguardSource}; aparte, ${String(easterBeaches)} playas lo tienen en Semana Santa. Las fechas se publican cada verano y pueden cambiar.`,
@@ -203,12 +205,13 @@ export const planningMessages: Messages<PlanningMessages> = {
       nextTitle: 'Ahora, elige fechas',
       lifeguardSource: 'Playas con socorrista según el',
       bedsSource: 'Plazas en viviendas turísticas:',
+      figuresNote: 'Las cifras cuentan las playas de cada zona en esta guía.',
       sourcesTail:
         '; la cifra es de todo el municipio, no de la zona. Las descripciones son propias.',
     },
     needFilter: {
       matching: (count, total) => `${String(count)} de ${String(total)} zonas:`,
-      hint: 'Las cifras cuentan las playas de cada zona en esta guía.',
+      hint: 'El número indica cuántas zonas encajan. Elige una opción para ver solo esas.',
     },
     baseCard: {
       beaches: 'Playas',
@@ -265,7 +268,7 @@ export const planningMessages: Messages<PlanningMessages> = {
         'For swimming, June to September. For walking, spring and autumn.',
       yearTitle: 'The year at a glance',
       yearLead: (from, to) =>
-        `In dark teal, the bathing months. Averages from ${String(from)} to ${String(to)}, not a forecast.`,
+        `The bathing months are the darker bars. Averages from ${String(from)} to ${String(to)}, not a forecast.`,
       fullTable: 'See the full table',
       tableNote: (lifeguardSource, easterBeaches) =>
         `Air temperature: average of the daily highs and of the daily lows. Rainy days: days with 1 mm or more. Beaches with a lifeguard: those with service on at least one day of the month according to the ${lifeguardSource}; in addition, ${String(easterBeaches)} beaches have it at Easter. The dates are published every summer and may change.`,
@@ -323,12 +326,13 @@ export const planningMessages: Messages<PlanningMessages> = {
       nextTitle: 'Now choose your dates',
       lifeguardSource: 'Beaches with a lifeguard according to the',
       bedsSource: 'Beds in tourist housing:',
+      figuresNote: 'The figures count the beaches of each area in this guide.',
       sourcesTail:
         '; the figure covers the whole municipality, not the area. The descriptions are our own.',
     },
     needFilter: {
       matching: (count, total) => `${String(count)} of ${String(total)} areas:`,
-      hint: 'The figures count the beaches of each area in this guide.',
+      hint: 'The number shows how many areas fit. Choose one to see only those.',
     },
     baseCard: {
       beaches: 'Beaches',

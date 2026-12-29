@@ -61,7 +61,7 @@ export function CertificationsBadge({
               key={cert}
               className="flex max-w-[58ch] items-start gap-2.5 text-gray-900"
             >
-              <config.icon className="mt-0.5 h-5 w-5 text-ocean-600" />
+              <config.icon className="mt-0.5 h-5 w-5 shrink-0 text-ocean-600" />
               <div>
                 <p className="text-sm font-semibold">{messages.names[cert]}</p>
                 {seasonYear !== undefined && (

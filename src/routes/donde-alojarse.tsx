@@ -140,7 +140,7 @@ function WhereToStayPage() {
         <h1 className="mb-4 text-3xl font-normal tracking-tight text-white sm:text-5xl">
           {text.heading}
         </h1>
-        <p className="max-w-xl text-lg text-ocean-100 sm:text-xl">
+        <p className="max-w-4xl text-lg text-pretty text-ocean-100 sm:text-xl">
           {text.heroLead(bases.length)}
         </p>
       </PageHero>
@@ -204,7 +204,7 @@ function WhereToStayPage() {
             >
               {factSources.touristHousing.label}
             </a>
-            {text.sourcesTail}
+            {text.sourcesTail} {text.figuresNote}
           </p>
         </Disclosure>
       </Band>

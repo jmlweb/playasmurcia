@@ -100,7 +100,7 @@ function Gr92Page() {
         <h1 className="mb-4 text-3xl font-normal tracking-tight text-white sm:text-5xl">
           {text.heading}
         </h1>
-        <p className="max-w-xl text-lg text-ocean-100 sm:text-xl">
+        <p className="max-w-4xl text-lg text-pretty text-ocean-100 sm:text-xl">
           {text.heroLead(gr92.start, gr92.end)}
         </p>
       </PageHero>

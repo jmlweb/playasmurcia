@@ -108,7 +108,7 @@ describe('PracticalInfoCard', () => {
 
   it('renders best season as translated names', () => {
     render(<PracticalInfoCard bestSeason={['summer', 'spring']} />)
-    expect(screen.getByText('Verano, Primavera')).toBeTruthy()
+    expect(screen.getByText('Verano y primavera')).toBeTruthy()
   })
 
   it('does not render best season when empty array is passed', () => {
@@ -224,6 +224,6 @@ describe('PracticalInfoCard in English', () => {
     expect(screen.getByText('1.3 km')).toBeTruthy()
     expect(screen.getByText('Calm')).toBeTruthy()
     expect(screen.getByText('Southeast')).toBeTruthy()
-    expect(screen.getByText('Spring, Autumn')).toBeTruthy()
+    expect(screen.getByText('Spring and autumn')).toBeTruthy()
   })
 })

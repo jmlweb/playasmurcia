@@ -149,7 +149,7 @@ export function BaseCard({
             <FigureRow figures={figures} size="compact" />
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             {base.municipalities.map((municipality) => (
               <Link
                 key={municipality.slug}
