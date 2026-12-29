@@ -22,15 +22,16 @@ Inner pages follow three sub-tiers for `h1` size:
 **Structure** (inner pages):
 
 1. Gradient background: `bg-linear-to-br from-ocean-900 via-ocean-800 to-ocean-700`
-2. Optional uppercase label: `text-sm font-semibold uppercase tracking-widest text-white`
-3. Page title: sized per sub-tier above
-4. Optional subtitle: `text-lg text-ocean-200`
+2. Page title: sized per sub-tier above
+3. Optional subtitle: `max-w-4xl text-lg text-pretty text-ocean-100`, one line on desktop
+
+No label goes above a page title or a section heading: the breadcrumb and the heading already say where the visitor is. `overline-accent` marks a label that is itself the heading of a data block, such as "Hoy en Cartagena".
 
 Decorative blur circles are optional — use `opacity-20` minimum if present, otherwise remove.
 
 ## Heroes and images
 
-- `PageHero` takes `size="home"` for the homepage tier, `tone` (`soft`, `lifted`) for dark photos, and a `breadcrumb` prop rendered above the eyebrow. Subtitles use `text-ocean-100`. `BeachHero` serves `/playas/$slug`.
+- `PageHero` takes `size="home"` for the homepage tier, `tone` (`soft`, `lifted`) for dark photos, and a `breadcrumb` prop rendered above the title. Subtitles use `text-ocean-100`. `BeachHero` serves `/playas/$slug`.
 - Use `ResponsiveImage` for photos. Its default `priority="low"` lazy-loads; pass `high` above the fold only.
 - **Photo selection**: heroes, featured slots and collection or municipality covers use photos with `pictureQualityScore` 3 (daylight, water and sand visible). Never pick by data order alone: signposts, high-rise close-ups and backlit silhouettes undersell the coast.
 - Write `alt` text that describes the beach or scene.
@@ -56,6 +57,15 @@ Detail pages take a beach photo instead. `/municipios/$slug` uses the best-score
 - Use the `Breadcrumb` component on every page except the homepage. Mirror the site hierarchy, for example Inicio / Municipios / Cartagena, or Inicio / {Municipality} / {Beach name}.
 - On pages with a hero, pass it through the `breadcrumb` prop so it renders inside the hero, also when the beach has no photo. It is solid white there, because `white/80` measured 2.6:1 to 3.7:1 over bright sand.
 - Only pages with no hero place it in the main content, with `pt-6` above and `mb-8` below.
+
+## Beach lists
+
+- `BeachCard` is a compact row below `sm` and a photo card from `sm`. It is one set of elements placed on a grid, so conditions and flags are never written twice. When a grid item changes its row span at a breakpoint, set its row start again there: Tailwind's `row-span-*` resets it.
+- Pass `showMunicipality={false}` where every beach belongs to the page's municipality.
+- `ZoneSections` gives a zone as many columns as it has beaches, up to three, so zones of one or two beaches share a row.
+- A municipality with six beaches or fewer shows no filters or sort control, unless the URL carries a filter or an order.
+- Use `NoPhoto` (`src/components/ui/no-photo.tsx`) where a beach has no picture, with no scrim over it.
+- `ResponsiveImage` takes `thumbSizes` for thumbnails narrower than a card, so phones do not download card-sized photos for them.
 
 ## Buttons and links
 
@@ -105,6 +115,7 @@ On dark chrome, use `darkFocusRing` from `src/components/layout/focus-ring.ts`.
 
 Pages such as **404 Not Found** or route-level **not found** often sit on the default **`sand-50`** page background (same as the main shell). Light ocean tints (**`ocean-100`–`ocean-300`**) on that background fail WCAG contrast for text, including large display numerals.
 
+- **Root error**: `RootErrorDocument` in `src/routes/__root.tsx` renders its own `<html>` and links the stylesheet, so it does not depend on the route that failed.
 - **Display codes** (e.g. “404”): use **`text-gray-900`** or **`text-ocean-800` / `text-ocean-700`** — same emphasis band as empty-state titles.
 - **Primary heading** (e.g. “Página no encontrada”): **`text-gray-900`** with clear hierarchy above body copy.
 - **Supporting copy**: **`text-gray-500`** or **`text-gray-600`**; links and buttons follow normal button/link tokens (`ocean-600`, etc.).

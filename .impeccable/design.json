@@ -365,7 +365,7 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Uppercase eyebrows and field labels."
+        "purpose": "Uppercase data-block headings and field labels."
       },
       "meta": {
         "displayName": "Meta",
@@ -518,11 +518,11 @@
       "css": ".ds-conditions { font-family: Inter, 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 16px; background: linear-gradient(to top, #041a23, #104f65); color: #fff; } .ds-conditions ul { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 24px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums; } .ds-conditions li { display: flex; align-items: center; gap: 6px; } .ds-conditions svg { flex-shrink: 0; width: 20px; height: 20px; } .ds-conditions b { font-size: 16px; line-height: 24px; font-weight: 600; } .ds-conditions-flag { width: 10px; height: 10px; border-radius: 9999px; background: var(--color-emerald-500, #00bc7d); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.6); }"
     },
     {
-      "name": "Overline Heading",
+      "name": "Overline",
       "kind": "custom",
       "refersTo": "headline",
-      "description": "Coral bar, tracked label and serif section heading.",
-      "html": "<div class=\"ds-section-head\"><p class=\"ds-overline\">Selección destacada</p><h2>Playas que no te puedes perder</h2></div>",
+      "description": "Coral bar and tracked label that head a data block, never a label above another heading.",
+      "html": "<h2 class=\"ds-overline\">Hoy en Cartagena</h2>",
       "css": ".ds-overline { font-family: Inter, 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--color-ocean-600, #14637e); font-size: 14px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; } .ds-overline::before { content: ''; width: 24px; height: 2px; border-radius: 1px; background: var(--color-coral-400, #f0806e); } .ds-section-head h2 { margin: 0; color: #101828; font-family: 'DM Serif Display', Georgia, 'Times New Roman', serif; font-size: 36px; line-height: 40px; font-weight: 400; letter-spacing: -0.025em; }"
     }
   ],
