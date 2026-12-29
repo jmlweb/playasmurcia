@@ -66,6 +66,7 @@
     font-family: var(--font-family-display);
     font-weight: 400;
     font-synthesis-weight: none;
+    text-wrap: balance;
   }
 
   /* Scrollbar styling for carousels */

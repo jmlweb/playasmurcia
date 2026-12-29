@@ -99,6 +99,15 @@ const rowClass = `group flex min-h-11 items-center justify-between gap-2 text-sm
 
 const indexRowClass = `${rowClass} underline decoration-ocean-400 underline-offset-2`
 
+const quickLinkClass = `inline-flex min-h-11 items-center text-sm text-ocean-200 underline decoration-ocean-400 underline-offset-2 sm:min-h-6 ${linkBaseClass}`
+
+const QUICK_LINKS = [
+  '/explorar',
+  '/gr-92',
+  '/cuando-ir',
+  '/donde-alojarse',
+] as const
+
 function CountPill({ count }: { count: number }) {
   return (
     <span className="shrink-0 rounded-full bg-ocean-700/60 px-2 py-0.5 text-xs font-medium text-ocean-200 tabular-nums transition-colors group-hover:text-white group-aria-[current=page]:text-white">
@@ -152,6 +161,12 @@ export function SiteFooter({
   const { beachCount, municipalityCount } = summarizeCoast(municipalities)
   const common = useMessages(commonMessages)
   const { footer, nav } = useMessages(layoutMessages)
+  const quickLinkLabels: Record<(typeof QUICK_LINKS)[number], string> = {
+    '/explorar': common.allBeaches,
+    '/gr-92': footer.gr92,
+    '/cuando-ir': nav.whenToGo,
+    '/donde-alojarse': nav.whereToStay,
+  }
   // An aria-label, not sr-only spans: browsers add a space around out-of-flow
   // text, which would read "Cartagena , 69 playas"
   const countedName = (name: string, count: number) =>
@@ -167,7 +182,7 @@ export function SiteFooter({
               className={`inline-flex min-h-11 scroll-mt-20 items-center gap-2 text-lg font-bold text-white transition-opacity hover:opacity-80 sm:min-h-0 ${darkFocusRing}`}
               to="/"
             >
-              <WaveMarkIcon className="h-6 w-6 shrink-0 text-ocean-400" />
+              <WaveMarkIcon className="-ml-0.5 h-6 w-6 shrink-0 text-ocean-400" />
               {common.siteName}
             </Link>
             {beachCount > 0 && (
@@ -175,40 +190,22 @@ export function SiteFooter({
                 {footer.summary(beachCount, municipalityCount)}
               </p>
             )}
-            <Link
-              activeOptions={{ exact: true, includeSearch: false }}
-              className={`mr-4 inline-flex min-h-11 items-center text-sm text-ocean-200 underline decoration-ocean-400 underline-offset-2 aria-[current=page]:font-semibold aria-[current=page]:text-white sm:mt-2 sm:min-h-6 ${linkBaseClass}`}
-              to="/explorar"
-            >
-              {common.allBeaches}
-            </Link>
-            <Link
-              activeOptions={{ exact: true, includeSearch: false }}
-              className={`mr-4 inline-flex min-h-11 items-center text-sm text-ocean-200 underline decoration-ocean-400 underline-offset-2 aria-[current=page]:font-semibold aria-[current=page]:text-white sm:min-h-6 ${linkBaseClass}`}
-              to="/gr-92"
-            >
-              {footer.gr92}
-            </Link>
-            <Link
-              activeOptions={{ exact: true, includeSearch: false }}
-              className={`mr-4 inline-flex min-h-11 items-center text-sm text-ocean-200 underline decoration-ocean-400 underline-offset-2 aria-[current=page]:font-semibold aria-[current=page]:text-white sm:min-h-6 ${linkBaseClass}`}
-              to="/cuando-ir"
-            >
-              {nav.whenToGo}
-            </Link>
-            <Link
-              activeOptions={{ exact: true, includeSearch: false }}
-              className={`inline-flex min-h-11 items-center text-sm text-ocean-200 underline decoration-ocean-400 underline-offset-2 aria-[current=page]:font-semibold aria-[current=page]:text-white sm:min-h-6 ${linkBaseClass}`}
-              to="/donde-alojarse"
-            >
-              {nav.whereToStay}
-            </Link>
-            <div>
-              <LanguageSwitch
-                className={`inline-flex min-h-11 items-center text-sm text-ocean-200 underline decoration-ocean-400 underline-offset-2 sm:min-h-6 ${linkBaseClass}`}
-                variant="full"
-              />
-            </div>
+            <ul className="grid grid-cols-2 gap-x-4 sm:mt-2 sm:flex sm:flex-wrap">
+              {QUICK_LINKS.map((to) => (
+                <li key={to}>
+                  <Link
+                    activeOptions={{ exact: true, includeSearch: false }}
+                    className={`aria-[current=page]:font-semibold aria-[current=page]:text-white ${quickLinkClass}`}
+                    to={to}
+                  >
+                    {quickLinkLabels[to]}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <LanguageSwitch className={quickLinkClass} variant="full" />
+              </li>
+            </ul>
           </div>
 
           <FooterLinkGroup

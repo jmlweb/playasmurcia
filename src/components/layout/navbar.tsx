@@ -437,9 +437,9 @@ export function Navbar({ navData }: { navData: NavData }) {
             to="/"
             onClick={closeMenu}
           >
-            <WaveMarkIcon className="h-6 w-6 shrink-0 text-ocean-400" />
-            {/* Five links do not fit beside the name between sm and md */}
-            <span className="whitespace-nowrap sm:max-md:sr-only">
+            <WaveMarkIcon className="-ml-0.5 h-6 w-6 shrink-0 text-ocean-400" />
+            {/* Five links do not fit beside the name until 52rem */}
+            <span className="whitespace-nowrap sm:max-[52rem]:sr-only">
               {common.siteName}
             </span>
           </Link>
