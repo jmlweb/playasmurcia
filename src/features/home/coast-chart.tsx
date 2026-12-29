@@ -36,10 +36,10 @@ const LabelPlacements: Record<string, LabelPlacement> = {
   lorca: { dx: -8, dy: -40, align: 'end' },
   mazarron: { dx: 0, dy: -50, align: 'middle' },
   cartagena: { dx: -30, dy: -52, align: 'end' },
-  'la-union': { dx: 10, dy: -38, align: 'end' },
-  'los-alcazares': { dx: -34, dy: 0, align: 'end' },
+  'la-union': { dx: 10, dy: -34, align: 'end' },
+  'los-alcazares': { dx: -34, dy: 14, align: 'end' },
   'san-javier': { dx: -80, dy: -58, align: 'end' },
-  'san-pedro-del-pinatar': { dx: -34, dy: -12, align: 'end' },
+  'san-pedro-del-pinatar': { dx: -34, dy: -14, align: 'end' },
 }
 const DefaultPlacement: LabelPlacement = { dx: 0, dy: -44, align: 'middle' }
 
@@ -265,7 +265,7 @@ export function CoastChart({
             }}
           >
             {label.name}{' '}
-            <span className="text-[11px] font-normal text-gray-600 tabular-nums max-sm:hidden">
+            <span className="text-xs font-normal text-gray-600 tabular-nums max-sm:hidden">
               {commonMessages[locale].beachCount(label.beachCount)}
             </span>
           </Link>

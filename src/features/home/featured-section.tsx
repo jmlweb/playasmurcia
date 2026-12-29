@@ -88,13 +88,13 @@ export function FeaturedSection({
 
       <div className="mt-8 text-center">
         <Link
-          className="inline-flex items-center gap-2 rounded-full bg-ocean-500 px-8 py-3.5 text-base font-semibold text-white shadow-sm transition-all hover:bg-ocean-600 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="inline-flex items-center gap-2 rounded-full bg-ocean-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-ocean-700 focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2 focus-visible:outline-none pointer-coarse:min-h-11"
           to="/explorar"
         >
           {allBeaches}
           <svg
             aria-hidden="true"
-            className="arrow-nudge h-5 w-5"
+            className="arrow-nudge h-4 w-4"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
