@@ -59,6 +59,14 @@ jobs:
         env:
           DATABASE_URL: file:./local.db
 
+      # Before the deploy: while it spreads, old and new versions ask each other for files
+      - name: Archive hashed assets in R2
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: pnpm archive:assets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
       # Same job as the build: wrangler reads the config the Cloudflare Vite plugin wrote to .wrangler/deploy/
       - name: Deploy
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

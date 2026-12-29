@@ -6,6 +6,10 @@
   "main": "src/server.ts",
   // Deploy version id keys the rendered-HTML edge cache (src/lib/html-cache.ts)
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  // Hashed files of every deploy, for pages of another version (src/lib/asset-archive.ts)
+  "r2_buckets": [
+    { "binding": "ASSET_ARCHIVE", "bucket_name": "playasmurcia-assets" }
+  ],
   // Workers AI reads free-text questions as explorer filters (src/features/ask/)
   "ai": { "binding": "AI" },
   // Per-visitor cap on uncached questions, the only ones that reach the model

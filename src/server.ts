@@ -4,10 +4,12 @@ import {
   defaultStreamHandler,
 } from '@tanstack/react-start/server'
 
+import type { AssetArchive } from '@/lib/asset-archive'
 import type { CacheVariant } from '@/lib/html-cache'
 
 import { runWithDbScope } from '@/db/request-scope'
 import { canonicalPublicPath } from '@/i18n/paths'
+import { isAssetRequest, serveArchivedAsset } from '@/lib/asset-archive'
 import { withBeachConditions } from '@/lib/beach-conditions-markdown'
 import { isCacheableRequest, withHtmlCache } from '@/lib/html-cache'
 import {
@@ -21,6 +23,7 @@ import { withSecurityHeaders } from '@/lib/security-headers'
 
 // Minimal Cloudflare Worker types: the project does not ship workers-types
 type WorkerEnv = {
+  ASSET_ARCHIVE?: AssetArchive
   CF_VERSION_METADATA?: { id: string }
 }
 type WorkerContext = {
@@ -66,6 +69,14 @@ const handleRequest = async (
   env: WorkerEnv,
   ctx: WorkerContext,
 ) => {
+  // Files of this deploy never reach the Worker, so this one is from another
+  if (isAssetRequest(request)) {
+    return withSecurityHeaders(
+      await serveArchivedAsset(request, env.ASSET_ARCHIVE),
+      request.url,
+    )
+  }
+
   const redirect = redirectToCanonicalPath(request)
   if (redirect) return redirect
 

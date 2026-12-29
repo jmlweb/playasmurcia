@@ -383,10 +383,11 @@ Maintenance and data scripts are listed in [development.md](./development.md).
 | --------------- | -------------------------------------------------------------------- |
 | **Hosting**     | Cloudflare Workers (`www.playasmurcia.com`, apex redirects to `www`) |
 | **Images**      | Cloudflare R2 bucket on `img.playasmurcia.com`                       |
+| **Old assets**  | Private R2 bucket `playasmurcia-assets` (hashed files of every deploy) |
 | **Database**    | Turso (libSQL)                                                       |
 | **Vite plugin** | `@cloudflare/vite-plugin` (workerd SSR)                              |
 | **CI/CD**       | GitHub Actions (`.github/workflows/ci.yml`)                          |
 
-Deployment: every push to `main` runs `pnpm check`, `pnpm test` and `pnpm build`, then `wrangler deploy`. Pull requests run the same checks without deploying. Manual deploys use `pnpm run deploy` (plain `pnpm deploy` is a pnpm built-in) from a machine with `.env` set and `VITE_PICTURES_BASE_URL=https://img.playasmurcia.com` exported. Images are deployed separately with `pnpm sync:pictures`.
+Deployment: every push to `main` runs `pnpm check`, `pnpm test` and `pnpm build`, then `wrangler deploy`. Pull requests run the same checks without deploying. Just before the deploy, `pnpm archive:assets` copies the build's hashed files to the private R2 bucket `playasmurcia-assets`. Each Worker version serves only its own `/assets/` files, and for a short time after a deploy both versions answer requests, so a page can ask the wrong version for its CSS or JavaScript. `src/server.ts` serves such a file from the bucket (`src/lib/asset-archive.ts`), which also covers rollbacks and tabs left open. Nothing is deleted from the bucket. Manual deploys use `pnpm run deploy` (plain `pnpm deploy` is a pnpm built-in) from a machine with `.env` set and `VITE_PICTURES_BASE_URL=https://img.playasmurcia.com` exported. Images are deployed separately with `pnpm sync:pictures`.
 
 The workerd runtime is not Node.js: `@libsql/client` uses the web client and does not support `file:` database URLs. See [development.md](./development.md) for environment setup.

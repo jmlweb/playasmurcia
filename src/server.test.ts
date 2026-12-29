@@ -49,6 +49,23 @@ describe('Worker entry', () => {
     )
   })
 
+  it('serves a file of another deploy from the archive, not a page', async () => {
+    const { default: worker } = await import('./server')
+    const get = vi.fn(async () => ({
+      body: new Response('body{}').body,
+      httpEtag: '"abc"',
+    }))
+    const response = await worker.fetch(
+      new Request('https://www.playasmurcia.com/assets/styles-old.css'),
+      { ASSET_ARCHIVE: { get } },
+      { waitUntil: () => undefined },
+    )
+
+    expect(get).toHaveBeenCalledWith('assets/styles-old.css')
+    expect(await response.text()).toBe('body{}')
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff')
+  })
+
   it('does not redirect a canonical English URL', async () => {
     vi.stubEnv('DATABASE_URL', 'http://db.test')
     const { default: worker } = await import('./server')

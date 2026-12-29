@@ -83,7 +83,7 @@ Copy `.env.example` to `.env` and set real Turso credentials.
 
 | Name                     | Kind     | Purpose                                                      |
 | ------------------------ | -------- | ------------------------------------------------------------ |
-| `CLOUDFLARE_API_TOKEN`   | Secret   | Deploy (Cloudflare "Edit Cloudflare Workers" token template) |
+| `CLOUDFLARE_API_TOKEN`   | Secret   | Deploy and R2 asset archive (Cloudflare "Edit Cloudflare Workers" token template) |
 | `CLOUDFLARE_ACCOUNT_ID`  | Secret   | Deploy                                                       |
 | `VITE_MAPBOX_TOKEN`      | Secret   | Inlined into the client bundle at build time                 |
 | `TURSO_DATABASE_URL`     | Secret   | The sitemap step of `pnpm build` queries the database        |
@@ -195,6 +195,7 @@ pnpm tsx scripts/script-name.ts
 | `source-wikimedia-pictures.ts`   | Search and review Wikimedia Commons CC photos for beaches. `--search` fills `data/source/wikimedia-candidates/`; `--review` is interactive; `--pick 544=1,567=2` approves candidate numbers non-interactively. Approved pictures are copied to `public/pictures/` and credited in `data/picture-credits.json` (author, licence, source). Accepted licences: CC BY, CC BY-SA, CC0, public domain | Ad hoc (when beaches need photos)                     |
 | `download-playas-nexo-images.ts` | Download beach images from CARM Nexo open data portal                                             | One-off (initial image sourcing)                      |
 | `sync-pictures-to-r2.sh`         | Mirror `public/pictures/` to the R2 bucket with rclone (uploads changes, deletes removed files)    | After any script that adds, prunes or re-encodes pictures |
+| `archive-assets.js` | Copy the hashed files of the build in `dist/client/assets` to the R2 bucket `playasmurcia-assets`. Needs `CLOUDFLARE_API_TOKEN` with R2 write access (or a wrangler login) | Every deploy, before `wrangler deploy`; CI and `pnpm run deploy` do it |
 
 `sync-pictures-to-r2.sh` needs `rclone` (`brew install rclone`) and `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` in `.env`. Create the keys as a bucket-scoped R2 API token (Object Read & Write) in the Cloudflare dashboard. Run it **before** deploying code that references new pictures. Uploads get `Cache-Control: public, max-age=604800`, so a picture replaced in place can take up to a week to refresh for returning visitors. Prefer new file names for replacements.
 
