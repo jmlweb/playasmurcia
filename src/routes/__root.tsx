@@ -1,9 +1,11 @@
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import {
   createRootRouteWithContext,
+  type ErrorComponentProps,
   HeadContent,
   Outlet,
   Scripts,
+  useRouter,
 } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { createServerFn } from '@tanstack/react-start'
@@ -55,7 +57,7 @@ const CF_BEACON_TOKEN = import.meta.env.VITE_CF_BEACON_TOKEN
 export const Route = createRootRouteWithContext<RouterContext>()({
   loader: ({ context }) =>
     fetchNavData({ data: { locale: context.i18n.locale } }),
-  errorComponent: RootErrorComponent,
+  errorComponent: RootErrorDocument,
   notFoundComponent: NotFound,
   head: ({ match }) => {
     const messages = layoutMessages[match.context.i18n.locale]
@@ -121,6 +123,29 @@ function RootComponent() {
     <LocaleProvider locale={locale}>
       <RootDocument />
     </LocaleProvider>
+  )
+}
+
+/**
+ * The error screen replaces the whole root, so it brings its own document. The
+ * stylesheet is linked by hand, so it does not depend on the route that failed.
+ */
+function RootErrorDocument(props: ErrorComponentProps) {
+  const { locale } = useRouter().options.context.i18n
+  const { rootError } = layoutMessages[locale]
+  return (
+    <html lang={locale}>
+      <head>
+        <meta charSet="utf-8" />
+        <meta content="width=device-width, initial-scale=1" name="viewport" />
+        <title>{rootError.title}</title>
+        <link href={appCss} rel="stylesheet" />
+      </head>
+      <body className="bg-sand-50">
+        <RootErrorComponent {...props} />
+        <Scripts />
+      </body>
+    </html>
   )
 }
 
