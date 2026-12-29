@@ -59,9 +59,9 @@ export function MunicipalityCard({
           aria-hidden="true"
           className="absolute inset-0 bg-linear-to-t from-black/80 via-black/55 via-30% to-transparent to-60%"
         />
-        <h3 className="absolute inset-x-0 bottom-0 p-5 text-lg font-semibold text-white">
+        <h2 className="absolute inset-x-0 bottom-0 p-5 font-sans text-lg font-semibold text-white">
           {name}
-        </h3>
+        </h2>
       </div>
       <div className="flex flex-1 flex-col p-5">
         <p className="text-sm text-gray-600">

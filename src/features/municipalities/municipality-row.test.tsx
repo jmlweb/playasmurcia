@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { LocaleProvider } from '@/i18n/locale-context'
 
-import { formatMunicipalityMeta } from './municipality-card'
+import { formatMunicipalityMeta, MunicipalityCard } from './municipality-card'
 import { MunicipalityRow } from './municipality-row'
 
 vi.mock('@tanstack/react-router', () => ({
@@ -55,6 +55,22 @@ describe('MunicipalityRow', () => {
     ).toBeTruthy()
     expect(formatMunicipalityMeta(1, 2, 'en')).toBe('1 beach · 2 Blue Flags')
     expect(formatMunicipalityMeta(3, 0, 'en')).toBe('3 beaches')
+  })
+
+  it('takes the heading level of the list it sits in', () => {
+    const props = {
+      beachCount: 2,
+      blueFlagCount: 0,
+      name: 'La Unión',
+      slug: 'la-union',
+    }
+    const { rerender } = render(<MunicipalityRow {...props} />)
+    expect(screen.getByRole('heading', { level: 3 })).toBeTruthy()
+    rerender(<MunicipalityRow {...props} headingLevel="h2" />)
+    expect(screen.getByRole('heading', { level: 2 })).toBeTruthy()
+    // Only the municipalities index renders the card, right under its h1
+    rerender(<MunicipalityCard {...props} />)
+    expect(screen.getByRole('heading', { level: 2 })).toBeTruthy()
   })
 
   it('marks the row when it is active', () => {

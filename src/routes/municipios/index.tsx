@@ -79,7 +79,7 @@ function MunicipiosPage() {
         <ul className="grid grid-cols-1 gap-3 sm:hidden">
           {municipalities.map((municipality) => (
             <li key={municipality.slug}>
-              <MunicipalityRow {...municipality} />
+              <MunicipalityRow {...municipality} headingLevel="h2" />
             </li>
           ))}
         </ul>

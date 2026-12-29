@@ -14,6 +14,8 @@ type MunicipalityRowProps = {
   coverPicture?: string
   /** Marked from outside, e.g. while its label on the coast chart is pointed at */
   isActive?: boolean
+  /** One level below the heading above the list, so no level is skipped */
+  headingLevel?: 'h2' | 'h3'
 }
 
 /**
@@ -27,6 +29,7 @@ export function MunicipalityRow({
   blueFlagCount,
   coverPicture,
   isActive = false,
+  headingLevel: Heading = 'h3',
 }: MunicipalityRowProps) {
   const { baseName, ext } = parseImageFilename(coverPicture ?? '')
   const locale = useLocale()
@@ -49,9 +52,9 @@ export function MunicipalityRow({
         )}
       </div>
       <div className="min-w-0">
-        <h3 className="font-sans text-lg leading-snug font-semibold text-gray-900 transition-colors group-hover:text-ocean-600 lg:max-xl:text-base">
+        <Heading className="font-sans text-lg leading-snug font-semibold text-gray-900 transition-colors group-hover:text-ocean-600 lg:max-xl:text-base">
           {name}
-        </h3>
+        </Heading>
         <p className="text-sm text-gray-600">
           {formatMunicipalityMeta(beachCount, blueFlagCount, locale)}
         </p>
