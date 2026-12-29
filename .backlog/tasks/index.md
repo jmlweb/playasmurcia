@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 4 |
+| Pending | 7 |
 | Active | 0 |
 | Blocked | 2 |
 | Complete | 212 |
@@ -22,6 +22,9 @@
 | TSK-218 | Fix: validate-beaches.js accepts missing NOT NULL fields and unknown enum values | P3 | bug, data, validation | 2026-12-26 |
 | TSK-219 | Fix: WebMCP get_beach_weather answers in Spanish on English pages | P4 | bug, webmcp, i18n | 2026-12-26 |
 | TSK-221 | Fix: null Open-Meteo forecast values show as 0 | P3 | bug, weather | 2026-12-28 |
+| TSK-222 | Fix: Cached markdown pages show the first caller's query string as their URL | P3 | bug, cache, markdown | 2026-12-29 |
+| TSK-223 | Fix: Sunset collection lists 8 beaches that do not face the sunset | P3 | bug, collections, data | 2026-12-29 |
+| TSK-224 | Fix: HEAD requests for markdown answer 406 while GET answers 200 | P4 | bug, markdown, http | 2026-12-29 |
 
 ## Recently Completed
 
