@@ -503,3 +503,109 @@ describe('fetchOpenMeteoForecast', () => {
     ])
   })
 })
+
+describe('fetchOpenMeteoForecast with null values', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  const daily = {
+    time: ['2026-10-27', '2026-10-28'],
+    weather_code: [0, 3],
+    temperature_2m_max: [24.2, 22.8],
+    temperature_2m_min: [15.1, 14.6],
+    wind_speed_10m_max: [10.4, 12.9],
+    wind_direction_10m_dominant: [90, 180],
+    uv_index_max: [5.2, 4.1],
+    precipitation_probability_max: [0, 30],
+  }
+  const current = {
+    time: '2026-10-27T11:15',
+    temperature_2m: 21.4,
+    apparent_temperature: 20.6,
+    weather_code: 0,
+    wind_speed_10m: 7.2,
+    wind_direction_10m: 90,
+    uv_index: 3.1,
+  }
+  const mockResponse = (body: unknown) => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => body,
+    })
+  }
+
+  // Own latitude per case: the edge cache is shared across tests
+  it.each([
+    ['temperature_2m_max', 43.01],
+    ['temperature_2m_min', 43.02],
+    ['wind_speed_10m_max', 43.03],
+    ['wind_direction_10m_dominant', 43.04],
+    ['uv_index_max', 43.05],
+  ] as const)('drops a day whose %s is null', async (field, latitude) => {
+    mockResponse({ daily: { ...daily, [field]: [daily[field][0], null] } })
+
+    const result = await fetchOpenMeteoForecast(latitude, -1.5)
+
+    expect(result?.days.map((d) => d.fecha)).toEqual([Date.UTC(2026, 9, 27)])
+  })
+
+  it('leaves the rain probability out of a day when it is null', async () => {
+    mockResponse({
+      daily: { ...daily, precipitation_probability_max: [0, null] },
+    })
+
+    const result = await fetchOpenMeteoForecast(43.06, -1.5)
+
+    expect(result?.days.map((d) => d.precipitationProbability)).toEqual([
+      0,
+      undefined,
+    ])
+  })
+
+  it.each([
+    ['temperature_2m', 43.11],
+    ['apparent_temperature', 43.12],
+    ['wind_speed_10m', 43.13],
+    ['wind_direction_10m', 43.14],
+    ['uv_index', 43.15],
+  ] as const)(
+    'drops the current block and its time when %s is null',
+    async (field, latitude) => {
+      mockResponse({ daily, current: { ...current, [field]: null } })
+
+      const result = await fetchOpenMeteoForecast(latitude, -1.5)
+
+      expect(result?.days).toHaveLength(2)
+      expect(result?.current).toBeUndefined()
+      expect(result?.observedAt).toBeUndefined()
+    },
+  )
+
+  it('keeps real zeros in the current block', async () => {
+    mockResponse({
+      daily,
+      current: {
+        ...current,
+        temperature_2m: 0,
+        apparent_temperature: 0,
+        wind_speed_10m: 0,
+        wind_direction_10m: 0,
+        uv_index: 0,
+      },
+    })
+
+    const result = await fetchOpenMeteoForecast(43.16, -1.5)
+
+    expect(result?.observedAt).toBe('2026-10-27T11:15')
+    expect(result?.current).toEqual({
+      temp: 0,
+      apparentTemp: 0,
+      skyDescription: 'Despejado',
+      skyIcon: 'sunny',
+      windSpeed: 0,
+      windDirection: 'N',
+      uvIndex: 0,
+    })
+  })
+})

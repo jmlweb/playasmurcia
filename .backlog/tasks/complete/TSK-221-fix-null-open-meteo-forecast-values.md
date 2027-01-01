@@ -1,12 +1,14 @@
 ---
 id: TSK-221
 title: Fix: null Open-Meteo forecast values show as 0
-status: pending
+status: complete
 priority: P3
 tags: [bug, weather]
 created: 2026-12-28
 source: manual
 depends-on: []
+started: 2027-01-01
+completed: 2027-01-01
 ---
 
 # Fix: null Open-Meteo forecast values show as 0
@@ -34,10 +36,10 @@ Compare with `== null` and type the series as `(number | null)[]`. For `current`
 
 ## Acceptance Criteria
 
-- [ ] A forecast day with a null temperature, wind speed, wind direction or UV value is dropped, as a day with a missing value already is
-- [ ] A null value in the current block is never shown as 0
-- [ ] The daily and current fields in OpenMeteoResponse are typed as nullable
-- [ ] Unit tests in src/lib/open-meteo.test.ts cover null in the daily series and in the current block, and fail before the fix
+- [x] A forecast day with a null temperature, wind speed, wind direction or UV value is dropped, as a day with a missing value already is
+- [x] A null value in the current block is never shown as 0
+- [x] The daily and current fields in OpenMeteoResponse are typed as nullable
+- [x] Unit tests in src/lib/open-meteo.test.ts cover null in the daily series and in the current block, and fail before the fix
 
 ## Notes
 
@@ -46,3 +48,9 @@ Compare with `== null` and type the series as `(number | null)[]`. For `current`
 ## Progress Log
 
 - [2026-12-28] Created
+- [2027-01-01] Started
+- [2027-01-01] criterion 1 — evidence: pnpm vitest run src/lib/open-meteo.test.ts → 5 'drops a day whose <field> is null' cases pass (2027-01-01)
+- [2027-01-01] criterion 2 — evidence: pnpm vitest run src/lib/open-meteo.test.ts → 5 'drops the current block and its time when <field> is null' cases pass, real zeros kept (2027-01-01)
+- [2027-01-01] criterion 3 — evidence: pnpm check → exit 0 with every daily and current reading in OpenMeteoResponse typed number | null (2027-01-01)
+- [2027-01-01] criterion 4 — evidence: pnpm vitest run src/lib/open-meteo.test.ts → 11 failed before the fix, 37 passed after (2027-01-01)
+- [2027-01-01] Completed
