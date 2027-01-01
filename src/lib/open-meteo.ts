@@ -39,11 +39,11 @@ export const WmoDescriptions: Record<
 
 export const UNKNOWN_SKY_DESCRIPTION = 'Desconocido'
 
-function wmoToDescription(code: number | undefined): string {
+function wmoToDescription(code: number | null | undefined): string {
   return WmoDescriptions[code ?? NaN]?.description ?? UNKNOWN_SKY_DESCRIPTION
 }
 
-function wmoToIcon(code: number | undefined): string {
+function wmoToIcon(code: number | null | undefined): string {
   return WmoDescriptions[code ?? NaN]?.icon ?? 'unknown'
 }
 
@@ -70,7 +70,8 @@ export type OpenMeteoForecastDay = {
   windSpeed: number
   windDirection: string
   uvIndex: number
-  precipitationProbability: number
+  /** Absent when the model gives none: a 0 would read as "no rain" */
+  precipitationProbability?: number
 }
 
 export type OpenMeteoCurrent = {
@@ -119,22 +120,22 @@ export type CardWeather = {
 type OpenMeteoResponse = {
   current?: {
     time?: string
-    temperature_2m: number
-    apparent_temperature: number
-    weather_code: number
-    wind_speed_10m: number
-    wind_direction_10m: number
-    uv_index: number
+    temperature_2m: number | null
+    apparent_temperature: number | null
+    weather_code: number | null
+    wind_speed_10m: number | null
+    wind_direction_10m: number | null
+    uv_index: number | null
   }
   daily?: {
     time?: string[]
-    weather_code: number[]
-    temperature_2m_max: number[]
-    temperature_2m_min: number[]
-    wind_speed_10m_max: number[]
-    wind_direction_10m_dominant: number[]
-    uv_index_max: number[]
-    precipitation_probability_max: number[]
+    weather_code: (number | null)[]
+    temperature_2m_max: (number | null)[]
+    temperature_2m_min: (number | null)[]
+    wind_speed_10m_max: (number | null)[]
+    wind_direction_10m_dominant: (number | null)[]
+    uv_index_max: (number | null)[]
+    precipitation_probability_max: (number | null)[]
   }
 }
 
@@ -172,6 +173,38 @@ export function parseOpenMeteoDate(dateStr: string): number | undefined {
     date.getUTCMonth() === month - 1 &&
     date.getUTCDate() === day
   return isSameDay ? fecha : undefined
+}
+
+// One missing reading drops the block: its readers show every field, and
+// Math.round(null) is 0, which would pass for data
+function mapForecastCurrent(
+  current: NonNullable<OpenMeteoResponse['current']>,
+): OpenMeteoCurrent | undefined {
+  const {
+    temperature_2m: temp,
+    apparent_temperature: apparentTemp,
+    wind_speed_10m: wind,
+    wind_direction_10m: windDegrees,
+    uv_index: uv,
+  } = current
+  if (
+    temp == null ||
+    apparentTemp == null ||
+    wind == null ||
+    windDegrees == null ||
+    uv == null
+  ) {
+    return undefined
+  }
+  return {
+    temp: Math.round(temp),
+    apparentTemp: Math.round(apparentTemp),
+    skyDescription: wmoToDescription(current.weather_code),
+    skyIcon: wmoToIcon(current.weather_code),
+    windSpeed: Math.round(wind),
+    windDirection: degreesToDirection(windDegrees),
+    uvIndex: Math.round(uv),
+  }
 }
 
 export async function fetchOpenMeteoForecast(
@@ -223,14 +256,15 @@ export async function fetchOpenMeteoForecast(
         const wind = daily.wind_speed_10m_max[i]
         const windDegrees = daily.wind_direction_10m_dominant[i]
         const uv = daily.uv_index_max[i]
-        // A series shorter than the dates drops the day: a 0 would pass for data
+        // A null, or a series shorter than the dates, drops the day: a 0 would
+        // pass for data
         if (
           fecha === undefined ||
-          max === undefined ||
-          min === undefined ||
-          wind === undefined ||
-          windDegrees === undefined ||
-          uv === undefined
+          max == null ||
+          min == null ||
+          wind == null ||
+          windDegrees == null ||
+          uv == null
         ) {
           return []
         }
@@ -245,7 +279,7 @@ export async function fetchOpenMeteoForecast(
             windDirection: degreesToDirection(windDegrees),
             uvIndex: Math.round(uv),
             precipitationProbability:
-              daily.precipitation_probability_max[i] ?? 0,
+              daily.precipitation_probability_max[i] ?? undefined,
           },
         ]
       }),
@@ -257,18 +291,10 @@ export async function fetchOpenMeteoForecast(
       return null
     }
 
-    if (data.current) {
-      const c = data.current
-      forecast.observedAt = c.time
-      forecast.current = {
-        temp: Math.round(c.temperature_2m),
-        apparentTemp: Math.round(c.apparent_temperature),
-        skyDescription: wmoToDescription(c.weather_code),
-        skyIcon: wmoToIcon(c.weather_code),
-        windSpeed: Math.round(c.wind_speed_10m),
-        windDirection: degreesToDirection(c.wind_direction_10m),
-        uvIndex: Math.round(c.uv_index),
-      }
+    const current = data.current && mapForecastCurrent(data.current)
+    if (current) {
+      forecast.observedAt = data.current?.time
+      forecast.current = current
     }
 
     await edgeCacheSet(CACHE_NS, cacheKey, forecast, CACHE_TTL_SECONDS)
