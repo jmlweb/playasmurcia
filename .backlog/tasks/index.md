@@ -4,7 +4,7 @@
 
 | Status | Count |
 |--------|-------|
-| Pending | 6 |
+| Pending | 8 |
 | Active | 0 |
 | Blocked | 2 |
 | Complete | 213 |
@@ -24,6 +24,8 @@
 | TSK-222 | Fix: Cached markdown pages show the first caller's query string as their URL | P3 | bug, cache, markdown | 2026-12-29 |
 | TSK-223 | Fix: Sunset collection lists 8 beaches that do not face the sunset | P3 | bug, collections, data | 2026-12-29 |
 | TSK-224 | Fix: HEAD requests for markdown answer 406 while GET answers 200 | P4 | bug, markdown, http | 2026-12-29 |
+| TSK-225 | Fix: COPLA lookup hides a red flag or closure on the second segment of two San Pedro beaches | P3 | bug, beach-status, copla | 2027-01-01 |
+| TSK-226 | Fix: Ask keyword rules list every beach when the question is a beach name of four words or more | P4 | bug, ask | 2027-01-01 |
 
 ## Recently Completed
 
